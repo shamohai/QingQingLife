@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 
@@ -29,90 +30,82 @@ class HomeBottomRecommendSection extends ConsumerWidget {
 
     final items = pagingData.items;
 
-    // 分离左右两列元素
-    final leftCards = <Widget>[];
-    final rightCards = <Widget>[];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // 列数依据父容器实际可用宽度（而非整个窗口宽度）
+        final columns = AppBreakpoints.getGridCrossAxisCountByWidth(constraints.maxWidth, compactCount: 2, mediumCount: 3, expandedCount: 4);
 
-    for (int i = 0; i < items.length; i++) {
-      final card = _ProductCard(product: items[i]);
-      if (i % 2 == 0) {
-        leftCards.add(card);
-      } else {
-        rightCards.add(card);
-      }
-    }
+        // 按顺序分发商品到各列
+        final columnCards = List.generate(columns, (_) => <Widget>[]);
+        for (int i = 0; i < items.length; i++) {
+          columnCards[i % columns].add(_ProductCard(product: items[i]));
+        }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 左侧列：偶数索引商品
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (int i = 0; i < leftCards.length; i++) ...[if (i > 0) const SizedBox(height: 12), leftCards[i]],
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (int col = 0; col < columns; col++) ...[
+                  if (col > 0) const SizedBox(width: AppSpacing.compactItemGap),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (int i = 0; i < columnCards[col].length; i++) ...[if (i > 0) const SizedBox(height: 12), columnCards[col][i]],
+                      ],
+                    ),
+                  ),
                 ],
-              ),
+              ],
             ),
-            const SizedBox(width: AppSpacing.compactItemGap),
-            // 右侧列：奇数索引商品
-            Expanded(
+
+            // 底部加载状态指示
+            if (pagingData.isLoading) ...[
+              const SizedBox(height: 20),
+              const Center(
+                child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white70)),
+              ),
+            ],
+
+            // 错误重试指示
+            if (pagingData.isError && items.isEmpty) ...[
+              const SizedBox(height: 20),
+              Center(
+                child: TextButton.icon(
+                  onPressed: () => ref.read(homeRecommendCreditProductsProvider.notifier).refresh(),
+                  icon: const Icon(Icons.refresh, size: 16, color: Colors.white),
+                  label: const Text('加载失败，点击重试', style: TextStyle(color: Colors.white, fontSize: 12)),
+                ),
+              ),
+            ],
+
+            const SizedBox(height: 30),
+
+            // 底部居中的 bottom.png (67x20) 及下箭头，整体水平居中
+            Center(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (int i = 0; i < rightCards.length; i++) ...[if (i > 0) const SizedBox(height: 12), rightCards[i]],
+                  Image.asset(
+                    'assets/images/home/bottom.png',
+                    width: 67,
+                    height: 20,
+                    fit: BoxFit.contain,
+                    errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+                  ),
+                  const SizedBox(height: 4),
+                  if (!pagingData.hasMore && items.isNotEmpty)
+                    const Text('没有更多了', style: TextStyle(fontSize: 10, color: Colors.white70))
+                  else
+                    const SizedBox(width: 24, height: 14, child: Icon(Icons.keyboard_arrow_down, size: 24, color: Colors.white)),
                 ],
               ),
             ),
           ],
-        ),
-
-        // 底部加载状态指示
-        if (pagingData.isLoading) ...[
-          const SizedBox(height: 20),
-          const Center(
-            child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white70)),
-          ),
-        ],
-
-        // 错误重试指示
-        if (pagingData.isError && items.isEmpty) ...[
-          const SizedBox(height: 20),
-          Center(
-            child: TextButton.icon(
-              onPressed: () => ref.read(homeRecommendCreditProductsProvider.notifier).refresh(),
-              icon: const Icon(Icons.refresh, size: 16, color: Colors.white),
-              label: const Text('加载失败，点击重试', style: TextStyle(color: Colors.white, fontSize: 12)),
-            ),
-          ),
-        ],
-
-        const SizedBox(height: 30),
-
-        // 底部居中的 bottom.png (67x20) 及下箭头，整体水平居中
-        Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Image.asset(
-                'assets/images/home/bottom.png',
-                width: 67,
-                height: 20,
-                fit: BoxFit.contain,
-                errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
-              ),
-              const SizedBox(height: 4),
-              if (!pagingData.hasMore && items.isNotEmpty)
-                const Text('没有更多了', style: TextStyle(fontSize: 10, color: Colors.white70))
-              else
-                const SizedBox(width: 24, height: 14, child: Icon(Icons.keyboard_arrow_down, size: 24, color: Colors.white)),
-            ],
-          ),
-        ),
-      ],
+        );
+      },
     );
   }
 }

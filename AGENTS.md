@@ -497,6 +497,17 @@ BottomNavigation 的每个 Tab 必须保持独立：
 
 禁止为了实现某个页面而破坏已有导航结构。
 
+### 12.1 iPhone Duo 系统标签栏例外（已批准）
+
+为适配 iPhone Duo，允许在 iOS 平台上以原生 `UITabBarController` 承载主 Tab（系统标签栏放入竖状态栏），替代 Flutter 绘制的底部导航。该例外需同时满足：
+
+- 仅作用于 iOS 且 iOS 27.1 及以上；其余平台继续使用现有 Flutter 导航。
+- 每个 Tab 的 Navigation Stack、页面状态、滚动位置仍须保持独立，切换 Tab 不得重建或清空。
+- 原生层仅负责承载与切换，业务页面和路由仍由 go_router 管理，不得在原生层新建业务路由。
+- 必须通过 GitHub Actions 的 `xcode-27` 工作流（iOS 27 SDK）编译，并在 iPhone Duo 真机或模拟器上验证第 12 条中的状态保持要求后，方可合入主干。
+
+本例外由项目负责人授权，依据见 `.agents/skills/flutter-navigation/SKILL.md`（如有更新）。
+
 ---
 
 # 13. State Management
