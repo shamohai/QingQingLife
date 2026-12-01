@@ -11,6 +11,7 @@ import '../widgets/cart_design_tokens.dart';
 import '../widgets/cart_item_card.dart';
 import '../widgets/cart_page_header.dart';
 import '../widgets/cart_recommendation_card.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 class CartPage extends ConsumerWidget {
   const CartPage({super.key});
@@ -24,11 +25,13 @@ class CartPage extends ConsumerWidget {
       backgroundColor: CartDesignTokens.pageBackground,
       bottomNavigationBar: state.items.isEmpty
           ? null
-          : CartBottomBar(
-              state: state,
-              onToggleAll: controller.toggleAll,
-              onPrimaryAction: () => state.isManaging ? _confirmDelete(context, ref) : _showCheckoutSummary(context, state),
-              onClearAll: () => _confirmClearAll(context, ref),
+          : RightBarInsetPadding(
+              child: CartBottomBar(
+                state: state,
+                onToggleAll: controller.toggleAll,
+                onPrimaryAction: () => state.isManaging ? _confirmDelete(context, ref) : _showCheckoutSummary(context, state),
+                onClearAll: () => _confirmClearAll(context, ref),
+              ),
             ),
       body: Column(
         children: [

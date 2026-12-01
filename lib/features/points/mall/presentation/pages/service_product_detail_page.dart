@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../../app/router/main_shell_layout.dart';
 import '../../../../../app/router/route_names.dart';
 import '../../../../../core/widgets/app_loading.dart';
 import '../../../../../core/widgets/app_error.dart';
@@ -13,6 +14,8 @@ import '../../../../../app/theme/app_spacing.dart';
 import '../widgets/product_info_card.dart';
 import '../widgets/product_visual_card.dart';
 import '../../data/models/service_product_detail_model.dart';
+import '../../../../../app/theme/app_breakpoints.dart';
+import '../../../../../core/widgets/side_action_rail.dart';
 
 /// 积分商城服务商品详情页
 ///
@@ -50,6 +53,8 @@ class ServiceProductDetailPage extends ConsumerWidget {
 
   Widget _buildContent(BuildContext context, WidgetRef ref, ServiceProductDetail product) {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    // iPhone Duo 合上时右侧竖状态栏占用的宽度；头图背景仍铺满，内容与按钮让开它
+    final rightInset = AppBreakpoints.sideBarInset(context, right: true);
 
     return Stack(
       children: [
@@ -60,37 +65,56 @@ class ServiceProductDetailPage extends ConsumerWidget {
               child: HeroSection(
                 product: product,
                 onBack: () => context.pop(),
-                onShare: () => AppShareSheet.showAppPage(
-                  context: context,
-                  title: product.title,
-                  description: product.description,
-                  location: RouteNames.serviceProductDetailPath(productId: productId),
-                  imageUrl: product.mainImageUrl.isEmpty ? null : product.mainImageUrl,
-                ),
+                onShare: () => _share(context, product),
+                // 合上态返回、分享按钮移入右侧操作列
+                showNavButtons: rightInset == 0,
               ),
             ),
-            SliverToBoxAdapter(
-              child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: 12),
-                child: ProductInfoCard(product: product, isBenefit: _isBenefit),
+            SliverPadding(
+              padding: EdgeInsets.only(right: rightInset),
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  SliverToBoxAdapter(
+                    child: Container(
+                      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: 12),
+                      child: ProductInfoCard(product: product, isBenefit: _isBenefit),
+                    ),
+                  ),
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: AppSpacing.compactPageMargin, right: AppSpacing.compactPageMargin, top: 6, bottom: 6),
+                      child: ProductVisualCard(product: product),
+                    ),
+                  ),
+                  SliverToBoxAdapter(child: SizedBox(height: 72 + bottomInset)),
+                ],
               ),
             ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.only(left: AppSpacing.compactPageMargin, right: AppSpacing.compactPageMargin, top: 6, bottom: 6),
-                child: ProductVisualCard(product: product),
-              ),
-            ),
-            SliverToBoxAdapter(child: SizedBox(height: 72 + bottomInset)),
           ],
         ),
         Positioned(
           left: 0,
-          right: 0,
+          right: rightInset,
           bottom: 0,
           child: BottomActionBar(product: product, productId: productId, userServiceId: userServiceId),
         ),
+        SideActionRail(
+          actions: [
+            SideRailAction(icon: Icons.arrow_back_ios_new, tooltip: '返回', onTap: () => context.pop()),
+            SideRailAction(icon: Icons.share_outlined, tooltip: '分享', onTap: () => _share(context, product)),
+          ],
+        ),
       ],
+    );
+  }
+
+  void _share(BuildContext context, ServiceProductDetail product) {
+    AppShareSheet.showAppPage(
+      context: context,
+      title: product.title,
+      description: product.description,
+      location: RouteNames.serviceProductDetailPath(productId: productId),
+      imageUrl: product.mainImageUrl.isEmpty ? null : product.mainImageUrl,
     );
   }
 }

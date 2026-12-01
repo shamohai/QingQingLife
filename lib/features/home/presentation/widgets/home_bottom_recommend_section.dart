@@ -33,7 +33,7 @@ class HomeBottomRecommendSection extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         // 列数依据父容器实际可用宽度（而非整个窗口宽度）
-        final columns = AppBreakpoints.getGridCrossAxisCountByWidth(constraints.maxWidth, compactCount: 2, mediumCount: 3, expandedCount: 4);
+        final columns = AppBreakpoints.getGridCrossAxisCountByWidth(constraints.maxWidth, compactCount: 2, mediumCount: 3, expandedCount: 3);
 
         // 按顺序分发商品到各列
         final columnCards = List.generate(columns, (_) => <Widget>[]);

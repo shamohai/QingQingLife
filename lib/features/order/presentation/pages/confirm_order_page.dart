@@ -16,6 +16,7 @@ import '../widgets/confirm_order/confirm_order_invoice_info_page.dart';
 import '../widgets/confirm_order/confirm_order_payment_card.dart';
 import '../widgets/confirm_order/confirm_order_product_card.dart';
 import 'mall_payment_success_page.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 class ConfirmOrderPage extends ConsumerStatefulWidget {
   const ConfirmOrderPage({super.key});
@@ -69,7 +70,9 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
             ],
           ),
         ),
-        bottomNavigationBar: MallConfirmOrderBottomBar(state: state, onSubmit: state.canSubmit ? () => _submit(context) : null),
+        bottomNavigationBar: RightBarInsetPadding(
+          child: MallConfirmOrderBottomBar(state: state, onSubmit: state.canSubmit ? () => _submit(context) : null),
+        ),
       ),
     );
   }

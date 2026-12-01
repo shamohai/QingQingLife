@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/auth_redirect.dart';
+import '../../../../app/router/main_shell_layout.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/providers/session_provider.dart';
@@ -15,6 +16,7 @@ import '../providers/offline_activity_detail_provider.dart';
 import '../widgets/activity_detail_info_card.dart';
 import '../widgets/project_detail_hero_image.dart';
 import '../pages/service_activity_booking_form_page.dart';
+import '../../../../app/theme/app_breakpoints.dart';
 
 /// 活动详情页面（活动报名 tab - 真实 API 数据）
 ///
@@ -42,7 +44,7 @@ class ActivityDetailPage extends ConsumerWidget {
         error: (_, _) => Center(
           child: AppError(message: '加载失败，请稍后重试', onRetry: () => ref.invalidate(offlineActivityDetailProvider(activityId))),
         ),
-        data: (detail) => _buildBody(detail),
+        data: (detail) => _buildBody(detail, AppBreakpoints.sideBarInset(context, right: true)),
       ),
       bottomNavigationBar: detailAsync.when(
         loading: () => const SizedBox.shrink(),
@@ -77,7 +79,9 @@ class ActivityDetailPage extends ConsumerWidget {
   /// 底部固定操作栏：已报名时按钮置灰显示"已报名"，可点击时跳转报名表单
   Widget _buildBottomBar(BuildContext context, WidgetRef ref, OfflineActivityDetail detail) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final btnWidth = screenWidth - 60;
+    // iPhone Duo 合上时右侧竖状态栏占用的宽度，按钮需要让开它
+    final rightInset = AppBreakpoints.sideBarInset(context, right: true);
+    final btnWidth = screenWidth - 60 - rightInset;
 
     return Container(
       height: 80,
@@ -118,25 +122,28 @@ class ActivityDetailPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildBody(OfflineActivityDetail detail) {
-    return CustomScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [
-        SliverToBoxAdapter(
-          child: SizedBox(
-            width: double.infinity,
-            child: Column(
-              children: [
-                ProjectDetailHeroImage(heroAsset: detail.postUrl, imageUrls: detail.bannerImages, horizontalPadding: AppSpacing.lg, aspectRatio: 412 / 180),
-                Transform.translate(
-                  offset: const Offset(0, -20),
-                  child: ActivityDetailInfoCard(detail: detail),
-                ),
-              ],
+  Widget _buildBody(OfflineActivityDetail detail, double rightInset) {
+    return Padding(
+      padding: EdgeInsets.only(right: rightInset),
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                children: [
+                  ProjectDetailHeroImage(heroAsset: detail.postUrl, imageUrls: detail.bannerImages, horizontalPadding: AppSpacing.lg, aspectRatio: 412 / 180),
+                  Transform.translate(
+                    offset: const Offset(0, -20),
+                    child: ActivityDetailInfoCard(detail: detail),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

@@ -13,6 +13,7 @@ import '../providers/reservation_service_detail_provider.dart';
 import '../widgets/project_detail_hero_image.dart';
 import '../widgets/reservation_service_detail_info_card.dart';
 import '../widgets/reservation_service_detail_bottom_bar.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 预约服务详情页面（服务预约 tab - 真实 API 数据）
 ///
@@ -49,7 +50,7 @@ class ReservationServiceDetailPage extends ConsumerWidget {
       bottomNavigationBar: detailAsync.when(
         loading: () => const SizedBox.shrink(),
         error: (_, _) => const SizedBox.shrink(),
-        data: (detail) => ReservationServiceDetailBottomBar(detail: detail),
+        data: (detail) => RightBarInsetPadding(child: ReservationServiceDetailBottomBar(detail: detail)),
       ),
     );
   }

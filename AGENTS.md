@@ -439,6 +439,8 @@ Loading
 
 如果确实需要新的公共组件，应判断其是否具有跨页面复用价值。
 
+**侧边安全区统一规则**：凡判断左右侧 inset 是否属于竖状态栏（iPhone Duo），只允许经由 `AppBreakpoints.sideBarInset`；需要让开右侧竖栏的内容，只允许使用 `RightBarInsetPadding`。禁止在页面中直接读取 `viewPadding` 后自行判断阈值。
+
 ---
 
 # 11. 电商 UI
@@ -497,16 +499,15 @@ BottomNavigation 的每个 Tab 必须保持独立：
 
 禁止为了实现某个页面而破坏已有导航结构。
 
-### 12.1 iPhone Duo 系统标签栏例外（已批准）
+### 12.1 iPhone Duo 专项适配（不受本文件其他条款约束）
 
-为适配 iPhone Duo，允许在 iOS 平台上以原生 `UITabBarController` 承载主 Tab（系统标签栏放入竖状态栏），替代 Flutter 绘制的底部导航。该例外需同时满足：
+iPhone Duo 为折叠屏 iPhone，其适配属于专项例外，以下规则优先于本文件第 10–12 条中与之冲突的内容：
 
-- 仅作用于 iOS 且 iOS 27.1 及以上；其余平台继续使用现有 Flutter 导航。
-- 每个 Tab 的 Navigation Stack、页面状态、滚动位置仍须保持独立，切换 Tab 不得重建或清空。
-- 原生层仅负责承载与切换，业务页面和路由仍由 go_router 管理，不得在原生层新建业务路由。
-- 必须通过 GitHub Actions 的 `xcode-27` 工作流（iOS 27 SDK）编译，并在 iPhone Duo 真机或模拟器上验证第 12 条中的状态保持要求后，方可合入主干。
-
-本例外由项目负责人授权，依据见 `.agents/skills/flutter-navigation/SKILL.md`（如有更新）。
+- 侧边竖状态栏（合上态右侧 inset）的所有判断，统一经由 `AppBreakpoints.sideBarInset(context, right: ...)`，不得在页面或组件中另写阈值。
+- 需要让开竖栏的正文用 `RightBarInsetPadding` 包裹；背景层（全屏头图、遮罩）不得包裹，保持铺满。
+- iOS 原生层（方向修正、系统标签栏）可按需修改，但需通过 GitHub Actions 的 `xcode-27` 工作流（iOS 27 SDK）编译后方可合入。
+- 系统标签栏（`UITabBarController`）尚未移植，当前底部导航仍为 Flutter 绘制；移植前不得改动导航结构，移植时必须保持第 12 条的 Tab 状态保持要求。
+- 本例外的依据：项目负责人授权，适用于 iPhone Duo 的适配工作。
 
 ---
 
