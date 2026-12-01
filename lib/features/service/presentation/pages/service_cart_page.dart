@@ -32,8 +32,10 @@ class ServiceCartPage extends ConsumerStatefulWidget {
   final String headImg;
   final int cartId;
   final int userServiceId;
+  final String? cartCode;
 
-  const ServiceCartPage({super.key, required this.templateId, String? headImg, required this.cartId, required this.userServiceId}) : headImg = headImg ?? '';
+  const ServiceCartPage({super.key, required this.templateId, String? headImg, required this.cartId, required this.userServiceId, this.cartCode})
+    : headImg = headImg ?? '';
 
   @override
   ConsumerState<ServiceCartPage> createState() => _ServiceCartPageState();
@@ -51,6 +53,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
       headImg: widget.headImg,
       existingCartId: widget.cartId,
       userServiceId: widget.userServiceId,
+      cartCode: widget.cartCode,
     );
     final asyncState = ref.watch(serviceCartProvider(params));
 
@@ -87,7 +90,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
     return CustomScrollView(
       slivers: [
         _buildTopBar(context),
-        _buildBanner(),
+        _buildBanner(state.headImg),
         _buildAddressBar(context, state, ref, params),
         _buildContinueAddSection(context, state, ref, params),
         const SliverToBoxAdapter(child: SizedBox(height: 96)),
@@ -120,7 +123,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
 
   // ─── Banner ──────────────────────────────────────────────────────
 
-  Widget _buildBanner() {
+  Widget _buildBanner(String headImg) {
     return SliverToBoxAdapter(
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -129,26 +132,26 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
           final aspectRatio = 554 / 1080;
           final calculatedHeight = screenWidth * aspectRatio;
           final bannerHeight = calculatedHeight > maxHeight ? maxHeight : calculatedHeight;
+          Widget placeholder() => Container(
+            width: double.infinity,
+            height: bannerHeight,
+            color: AppColors.surfaceVariant,
+            child: const Center(child: Text('活动介绍banner图', style: AppTextStyles.labelSmall)),
+          );
           return Container(
             margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.md)),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              child: widget.headImg.isNotEmpty
+              child: headImg.isNotEmpty
                   ? Image.network(
-                      widget.headImg,
+                      headImg,
                       width: double.infinity,
                       height: bannerHeight,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => Container(
-                        color: AppColors.surfaceVariant,
-                        child: const Center(child: Text('活动介绍banner图', style: AppTextStyles.labelSmall)),
-                      ),
+                      errorBuilder: (_, _, _) => placeholder(),
                     )
-                  : Container(
-                      color: AppColors.surfaceVariant,
-                      child: const Center(child: Text('活动介绍banner图', style: AppTextStyles.labelSmall)),
-                    ),
+                  : placeholder(),
             ),
           );
         },
@@ -434,7 +437,8 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
         return;
       }
 
-      final uri = Uri(path: RouteNames.customerService, queryParameters: {'templateId': widget.templateId.toString()});
+      final templateId = ref.read(serviceCartProvider(params)).value?.templateId ?? widget.templateId;
+      final uri = Uri(path: RouteNames.customerService, queryParameters: {'templateId': templateId.toString()});
       await showDialog<void>(
         context: context,
         barrierDismissible: false,

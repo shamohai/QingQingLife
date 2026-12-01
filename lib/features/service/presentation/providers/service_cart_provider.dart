@@ -16,6 +16,8 @@ import '../../data/datasources/service_remote_datasource.dart';
 class ServiceCartState {
   /// 有效的 shareCartId（0 表示尚未创建）
   final int shareCartId;
+  final int templateId;
+  final String headImg;
 
   /// 购物车中的商品列表
   final List<ShareCartProduct> cartProducts;
@@ -43,6 +45,8 @@ class ServiceCartState {
 
   const ServiceCartState({
     required this.shareCartId,
+    this.templateId = 0,
+    this.headImg = '',
     this.cartProducts = const [],
     this.canSubmit = true,
     this.verifyMsg = '',
@@ -76,6 +80,8 @@ class ServiceCartState {
 
   ServiceCartState copyWith({
     int? shareCartId,
+    int? templateId,
+    String? headImg,
     List<ShareCartProduct>? cartProducts,
     bool? canSubmit,
     String? verifyMsg,
@@ -87,6 +93,8 @@ class ServiceCartState {
   }) {
     return ServiceCartState(
       shareCartId: shareCartId ?? this.shareCartId,
+      templateId: templateId ?? this.templateId,
+      headImg: headImg ?? this.headImg,
       cartProducts: cartProducts ?? this.cartProducts,
       canSubmit: canSubmit ?? this.canSubmit,
       verifyMsg: verifyMsg ?? this.verifyMsg,
@@ -104,11 +112,12 @@ class ServiceCartInitialParams {
   final int templateId;
   final String headImg;
   final int userServiceId;
+  final String? cartCode;
 
   /// 0 表示购物车尚未创建，需要调用 createShareCart
   final int existingCartId;
 
-  const ServiceCartInitialParams({required this.templateId, required this.headImg, required this.userServiceId, this.existingCartId = 0});
+  const ServiceCartInitialParams({required this.templateId, required this.headImg, required this.userServiceId, this.existingCartId = 0, this.cartCode});
 
   @override
   bool operator ==(Object other) {
@@ -117,11 +126,12 @@ class ServiceCartInitialParams {
             other.templateId == templateId &&
             other.headImg == headImg &&
             other.userServiceId == userServiceId &&
-            other.existingCartId == existingCartId;
+            other.existingCartId == existingCartId &&
+            other.cartCode == cartCode;
   }
 
   @override
-  int get hashCode => Object.hash(templateId, headImg, userServiceId, existingCartId);
+  int get hashCode => Object.hash(templateId, headImg, userServiceId, existingCartId, cartCode);
 }
 
 /// 服务购物车 Provider（family，按参数对象隔离）
@@ -144,12 +154,47 @@ class ServiceCartNotifier extends AsyncNotifier<ServiceCartState> {
   Future<ServiceCartState> _load() async {
     final ds = ref.read(serviceRemoteDataSourceProvider);
 
+    var templateId = _params.templateId;
+    var headImg = _params.headImg;
+    var requestedCartId = _params.existingCartId;
+    final cartCode = _params.cartCode?.trim();
+    if (cartCode != null) {
+      try {
+        final response = await ds.getSharedCartInfo(requestedCartId, cartCode);
+        if (!response.success) {
+          return ServiceCartState(
+            shareCartId: 0,
+            templateId: templateId,
+            headImg: headImg,
+            canSubmit: false,
+            cartError: response.displayMessage,
+          );
+        }
+        final sharedCart = response.requireData;
+        if (sharedCart.templateId <= 0 || sharedCart.shareCartId <= 0) {
+          return ServiceCartState(
+            shareCartId: 0,
+            templateId: templateId,
+            headImg: headImg,
+            canSubmit: false,
+            cartError: '共享购物车信息无效，请稍后重试',
+          );
+        }
+        templateId = sharedCart.templateId;
+        headImg = sharedCart.headImg;
+        requestedCartId = sharedCart.shareCartId;
+      } catch (error) {
+        final message = error is NetworkException ? error.toDisplayMessage() : '网络异常，请稍后重试';
+        return ServiceCartState(shareCartId: 0, templateId: templateId, headImg: headImg, canSubmit: false, cartError: message);
+      }
+    }
+
     // Step 1: 确定 shareCartId
-    final shareCartId = _createdShareCartId ?? _params.existingCartId;
+    final shareCartId = _createdShareCartId ?? requestedCartId;
     if (shareCartId > 0) {
       _createdShareCartId = shareCartId;
     } else {
-      final createResp = await ds.createShareCart(_params.templateId);
+      final createResp = await ds.createShareCart(templateId);
       _createdShareCartId = createResp.requireData;
     }
 
@@ -164,6 +209,8 @@ class ServiceCartNotifier extends AsyncNotifier<ServiceCartState> {
 
     return ServiceCartState(
       shareCartId: effectiveShareCartId,
+      templateId: templateId,
+      headImg: headImg,
       cartProducts: productList.list,
       canSubmit: productList.canSubmit,
       verifyMsg: productList.verifyMsg,

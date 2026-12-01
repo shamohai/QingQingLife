@@ -11,6 +11,7 @@ import '../models/share_cart_template_detail_model.dart';
 import '../models/share_cart_product_model.dart';
 import '../models/share_cart_candidate_model.dart';
 import '../models/service_submit_order_model.dart';
+import '../models/shared_cart_info_model.dart';
 
 /// 服务中心仓库接口
 abstract class ServiceRepository {
@@ -61,6 +62,9 @@ abstract class ServiceRepository {
   /// 请求 body：{templateid: templateId}
   /// 响应：{sharecartid: int}
   Future<ApiResponse<int>> createShareCart(int templateId);
+
+  /// 根据分享码校验共享购物车，并返回其模板及购物车信息。
+  Future<ApiResponse<SharedCartInfo>> getSharedCartInfo(int shareCartId, String cartCode);
 
   /// 获取购物车中的商品列表
   /// 请求 body：{sharecartid: shareCartId, listtype: 1}
