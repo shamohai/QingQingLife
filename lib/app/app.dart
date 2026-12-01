@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iphone_duo_ui_pro/iphone_duo_ui_pro.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -77,7 +78,11 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
           routerConfig: router,
           localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
           supportedLocales: const [Locale('zh', 'CN')],
-          builder: (context, child) => DefaultAssetBundle(bundle: _hotAssetBundle, child: child ?? const SizedBox.shrink()),
+          builder: (context, child) => DuoScope(
+            child: DuoDisplayFeatures(
+              child: DefaultAssetBundle(bundle: _hotAssetBundle, child: child ?? const SizedBox.shrink()),
+            ),
+          ),
         ),
       ),
     );

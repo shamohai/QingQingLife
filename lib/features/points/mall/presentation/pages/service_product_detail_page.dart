@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iphone_duo_ui_pro/iphone_duo_ui_pro.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -119,48 +120,40 @@ class ServiceProductDetailPage extends ConsumerWidget {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     final topInset = MediaQuery.viewPaddingOf(context).top;
     final leftWidth = (available / 2).floorToDouble();
-    final rightWidth = available - leftWidth;
 
+    // 铰链分屏由 FoldAwareTwoPane 决定：平展时按 startFraction，折叠时对齐铰链。
     return Padding(
       padding: EdgeInsets.only(right: rightInset),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SizedBox(
+      child: FoldAwareTwoPane(
+        startFraction: 0.5,
+        startPane: SingleChildScrollView(
+          child: HeroSection(
+            product: product,
+            onBack: () => context.pop(),
+            onShare: () => _share(context, product),
+            // 双栏时返回、分享由右侧操作列承担
+            showNavButtons: false,
             width: leftWidth,
-            child: SingleChildScrollView(
-              child: HeroSection(
-                product: product,
-                onBack: () => context.pop(),
-                onShare: () => _share(context, product),
-                // 双栏时返回、分享由右侧操作列承担
-                showNavButtons: false,
-                width: leftWidth,
-              ),
-            ),
           ),
-          SizedBox(
-            width: rightWidth,
-            child: Stack(
-              children: [
-                CustomScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  slivers: [
-                    SliverPadding(padding: EdgeInsets.only(top: topInset)),
-                    _infoSliver(product),
-                    SliverToBoxAdapter(child: SizedBox(height: 72 + bottomInset)),
-                  ],
-                ),
-                Positioned(
-                  left: 0,
-                  right: 0,
-                  bottom: 0,
-                  child: BottomActionBar(product: product, productId: productId, userServiceId: userServiceId),
-                ),
+        ),
+        endPane: Stack(
+          children: [
+            CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(padding: EdgeInsets.only(top: topInset)),
+                _infoSliver(product),
+                SliverToBoxAdapter(child: SizedBox(height: 72 + bottomInset)),
               ],
             ),
-          ),
-        ],
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: BottomActionBar(product: product, productId: productId, userServiceId: userServiceId),
+            ),
+          ],
+        ),
       ),
     );
   }

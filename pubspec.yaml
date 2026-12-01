@@ -74,6 +74,7 @@ dependencies:
   # Social login
   fluwx: ^6.0.6
   talker_flutter: ^5.1.20
+  iphone_duo_ui_pro: ^1.0.0
 
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4
