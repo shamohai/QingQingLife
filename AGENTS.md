@@ -503,14 +503,12 @@ BottomNavigation 的每个 Tab 必须保持独立：
 
 iPhone Duo 为折叠屏 iPhone，其适配属于专项例外，以下规则优先于本文件第 10–12 条中与之冲突的内容：
 
-- 侧边竖状态栏（合上态右侧 inset）的所有判断，统一经由 `AppBreakpoints.sideBarInset(context, right: ...)`，不得在页面或组件中另写阈值。
-- 需要让开竖栏的正文用 `RightBarInsetPadding` 包裹；背景层（全屏头图、遮罩）不得包裹，保持铺满。
-- iOS 原生层（方向修正、系统标签栏）可按需修改，但需通过 GitHub Actions 的 `xcode-27` 工作流（iOS 27 SDK）编译后方可合入。
-- 系统标签栏（`UITabBarController`）尚未移植，当前底部导航仍为 Flutter 绘制；移植前不得改动导航结构，移植时必须保持第 12 条的 Tab 状态保持要求。
-- 系统标签栏（`UITabBarController`）尚未移植，当前底部导航仍为 Flutter 绘制；移植前不得改动导航结构，移植时必须保持第 12 条的 Tab 状态保持要求。
-- 允许使用第三方包 `iphone_duo_ui_pro`（MIT，pub.dev）提供的 iPhone Duo 布局能力，包括 `DuoScope`、`DuoDisplayFeatures`、`FoldAwareTwoPane`、`FoldAlignedGrid`、`DuoAdaptiveScaffold`。其余平台仍由 Flutter 布局承担。
-- 使用 `DuoAdaptiveScaffold` 时，仅用于页面级操作栏（返回、分享等），不得替换 `StatefulShellRoute` 的 Tab 导航，也不得使用 `IconData` 替代已设计的 PNG Tab 图标。
-- 包的 `DuoTab` 只接受 `IconData`，因此底部与竖栏 Tab 继续使用项目自有组件，保留设计图标。
+- 统一使用第三方包 `iphone_duo`（MIT，pub.dev）提供的 iPhone Duo 能力，优先级最高：`DuoScope`（设备环境）、`DuoNavigationShell`（导航壳，竖栏/底栏）、`TwoPane`（双栏）、`DuoBreakpoints.columns`（偶数列网格）、`EdgeBleed` / `EdgeBleedArea` / `HeroBleed`（侧边避让与背景铺满）、`SideToolbar`（竖栏操作列）、`DuoAppBar`、`NoVerticalBar`。只有 `iphone_duo` 没有对应能力时，才允许使用其他方案。
+- 页面侧边避让统一经由 `iphone_duo` 的 `EdgeBleed.sides` 与 `EdgeBleedArea`，禁止在页面中直接读取 `viewPadding` 自行判断阈值。
+- 底部与竖栏 Tab 的图标保留设计 PNG 资源（`DuoDestination.icon` 接受 `Widget`），不得以 `IconData` 替换设计图标。
+- `StatefulShellRoute` 的 Tab 导航结构保留，切换 Tab 时必须保持第 12 条的 Tab 状态保持要求。
+- iOS 原生层（根控制器 `DuoOrientationViewController` 继承 `iphone_duo` 的 `DuoFlutterViewController`，负责展开后的方向修正）可按需修改，但需通过 GitHub Actions 的 `xcode-27` 工作流（iOS 27 SDK）编译后方可合入。
+- 系统标签栏（`UITabBarController`）不再由项目自行移植。
 - 本例外的依据：项目负责人授权，适用于 iPhone Duo 的适配工作。
 
 ---

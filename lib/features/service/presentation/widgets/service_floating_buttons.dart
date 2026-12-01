@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../app/router/main_shell_scope.dart';
+import 'package:iphone_duo/iphone_duo.dart';
+
+import '../../../points/mall/presentation/widgets/points_floating_buttons.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/router/route_names.dart';
@@ -22,7 +24,9 @@ class ServiceFloatingButtons extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (MainShellScope.hasVerticalBarOf(context)) return const SizedBox.shrink();
+    if (context.barEdge != null) {
+      return SideToolbar(items: const [ServiceRecordsRailButton(), ButlerServiceRailButton()], child: const SizedBox.shrink());
+    }
     return Stack(
       children: [
         // 左下：预约记录 40x40

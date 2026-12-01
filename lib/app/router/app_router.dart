@@ -6,7 +6,9 @@ import '../../core/deeplink/app_link.dart';
 import '../../core/analytics/umeng_analytics.dart';
 import '../../core/providers/session_provider.dart';
 import 'auth_redirect.dart';
-import 'main_shell_layout.dart';
+
+import 'package:iphone_duo/iphone_duo.dart';
+
 import 'main_shell_scope.dart';
 import 'swipe_back_page.dart';
 import 'tab_page_view.dart';
@@ -525,66 +527,19 @@ class MainShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final idx = navigationShell.currentIndex;
-
-    // iPhone Duo 合上：导航改为右侧竖栏，底部不再有导航，页面需自行处理底部安全区
-    if (MainShellLayoutResolver.of(context) == MainShellLayout.vertical) {
-      final barWidth = AppBreakpoints.sideBarInset(context, right: true);
-      return Scaffold(
-        body: Row(
-          children: [
-            Expanded(
-              child: MainShellScope(
-                hasBottomNavigation: false,
-                hasVerticalBar: true,
-                // 竖栏已让出宽度：去掉右侧 padding，避免页面内 SafeArea 等再次缩进
-                child: MediaQuery.removePadding(context: context, removeRight: true, child: navigationShell),
-              ),
-            ),
-            VerticalTabBar(
-              width: barWidth,
-              currentIndex: idx,
-              items: [
-                for (int i = 0; i < _tabLabels.length; i++)
-                  VerticalTabItem(label: _tabLabels[i], selectedAsset: _tabAssets[i].selected, unselectedAsset: _tabAssets[i].unselected),
-              ],
-              onTap: _goBranch,
-              footer: Column(mainAxisSize: MainAxisSize.min, children: [if (idx == 2) const ServiceRecordsRailButton(), const ButlerServiceRailButton()]),
-            ),
-          ],
-        ),
-      );
-    }
-
-    return Scaffold(
-      body: MainShellScope(hasBottomNavigation: true, child: navigationShell),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          boxShadow: [BoxShadow(color: Color(0x0A000000), blurRadius: 8, offset: Offset(0, -2))],
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 56,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(
-                4,
-                (i) => Expanded(
-                  child: _TabItem(
-                    index: i,
-                    selectedAsset: _tabAssets[i].selected,
-                    unselectedAsset: _tabAssets[i].unselected,
-                    label: ['首页', '积分商城', '服务中心', '我的'][i],
-                    isSelected: i == idx,
-                    onTap: () => _goBranch(i),
-                  ),
-                ),
-              ),
-            ),
+    // iphone_duo：合上/展开横屏时自动切换为右侧竖栏，其余为底部导航。Tab 页面状态由 navigationShell 保持。
+    return DuoNavigationShell(
+      selectedIndex: idx,
+      onDestinationSelected: _goBranch,
+      destinations: [
+        for (int i = 0; i < _tabLabels.length; i++)
+          DuoDestination(
+            icon: Image.asset(_tabAssets[i].unselected, width: 26, height: 26),
+            selectedIcon: Image.asset(_tabAssets[i].selected, width: 26, height: 26),
+            label: _tabLabels[i],
           ),
-        ),
-      ),
+      ],
+      body: MainShellScope(hasBottomNavigation: true, child: navigationShell),
     );
   }
 }

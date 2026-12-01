@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../../app/router/main_shell_scope.dart';
+import 'package:iphone_duo/iphone_duo.dart';
+
 import '../../../../../app/theme/app_colors.dart';
 import '../utils/butler_mini_program_launcher.dart';
 
@@ -15,7 +16,9 @@ class PointsFloatingButtons extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // 竖栏存在时，管家服务移入右侧竖栏底部（见 ButlerServiceRailButton）
-    if (MainShellScope.hasVerticalBarOf(context)) return const SizedBox.shrink();
+    if (context.barEdge != null) {
+      return SideToolbar(items: const [ButlerServiceRailButton()], child: const SizedBox.shrink());
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

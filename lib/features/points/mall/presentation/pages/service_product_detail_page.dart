@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:iphone_duo_ui_pro/iphone_duo_ui_pro.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../app/router/main_shell_layout.dart';
 import '../../../../../app/router/route_names.dart';
 import '../../../../../core/widgets/app_loading.dart';
 import '../../../../../core/widgets/app_error.dart';
@@ -54,24 +53,20 @@ class ServiceProductDetailPage extends ConsumerWidget {
 
   Widget _buildContent(BuildContext context, WidgetRef ref, ServiceProductDetail product) {
     // iPhone Duo 合上时右侧竖状态栏占用的宽度；头图背景仍铺满，内容与按钮让开它
-    final rightInset = AppBreakpoints.sideBarInset(context, right: true);
+    final rightInset = EdgeBleed.sides(context).right;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final available = constraints.maxWidth - rightInset;
         // 展开横屏（可用宽度 >= 840）：左栏头图轮播，右栏其余内容；否则单列
-        final twoPane = available >= AppBreakpoints.medium;
+        final twoPane = TwoPane.fits(context);
 
-        return Stack(
-          children: [
-            twoPane ? _buildTwoPane(context, ref, product, available, rightInset) : _buildSingle(context, ref, product, rightInset),
-            SideActionRail(
-              actions: [
-                SideRailAction(icon: Icons.arrow_back_ios_new, tooltip: '返回', onTap: () => context.pop()),
-                SideRailAction(icon: Icons.share_outlined, tooltip: '分享', onTap: () => _share(context, product)),
-              ],
-            ),
+        return SideActionRail(
+          actions: [
+            SideRailAction(icon: Icons.arrow_back_ios_new, tooltip: '返回', onTap: () => context.pop()),
+            SideRailAction(icon: Icons.share_outlined, tooltip: '分享', onTap: () => _share(context, product)),
           ],
+          child: twoPane ? _buildTwoPane(context, ref, product, available, rightInset) : _buildSingle(context, ref, product, rightInset),
         );
       },
     );
@@ -121,12 +116,11 @@ class ServiceProductDetailPage extends ConsumerWidget {
     final topInset = MediaQuery.viewPaddingOf(context).top;
     final leftWidth = (available / 2).floorToDouble();
 
-    // 铰链分屏由 FoldAwareTwoPane 决定：平展时按 startFraction，折叠时对齐铰链。
+    // iphone_duo 的 TwoPane：展开横屏时双栏，并按折痕与竖栏位置分栏
     return Padding(
       padding: EdgeInsets.only(right: rightInset),
-      child: FoldAwareTwoPane(
-        startFraction: 0.5,
-        startPane: SingleChildScrollView(
+      child: TwoPane(
+        start: Center(
           child: HeroSection(
             product: product,
             onBack: () => context.pop(),
@@ -136,7 +130,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
             width: leftWidth,
           ),
         ),
-        endPane: Stack(
+        end: Stack(
           children: [
             CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
