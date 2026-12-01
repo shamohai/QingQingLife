@@ -400,9 +400,10 @@ final appRouter = Provider<GoRouter>((ref) {
           final templateId = int.tryParse(s.uri.queryParameters['templateId'] ?? '') ?? 0;
           final cartId = int.tryParse(s.uri.queryParameters['cartId'] ?? '') ?? 0;
           final headImg = s.uri.queryParameters['headImg'];
+          final cartCode = s.uri.queryParameters['cartCode'];
           final userServiceId = int.tryParse(s.uri.queryParameters['userServiceId'] ?? '') ?? 0;
           return SwipeBackPage(
-            child: ServiceCartPage(templateId: templateId, cartId: cartId, headImg: headImg, userServiceId: userServiceId),
+            child: ServiceCartPage(templateId: templateId, cartId: cartId, headImg: headImg, cartCode: cartCode, userServiceId: userServiceId),
           );
         },
       ),
