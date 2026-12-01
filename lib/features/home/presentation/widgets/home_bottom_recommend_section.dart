@@ -34,8 +34,8 @@ class HomeBottomRecommendSection extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         // 列数依据父容器实际可用宽度（而非整个窗口宽度）
-        // iphone_duo 的 DuoBreakpoints.columns：每列至少 150pt，even 为偶数列，使折痕落在两列之间
-        final columns = DuoBreakpoints.columns(constraints.maxWidth, tile: 150, gap: 12, even: true);
+        // iphone_duo 的 DuoBreakpoints.columns 给出可容纳的列数；展开态最多 3 列，避免 4 列过于拥挤
+        final columns = DuoBreakpoints.columns(constraints.maxWidth, tile: 150, gap: 12).clamp(1, 3);
 
         // 按顺序分发商品到各列
         final columnCards = List.generate(columns, (_) => <Widget>[]);

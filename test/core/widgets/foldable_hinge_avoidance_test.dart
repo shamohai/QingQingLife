@@ -25,12 +25,12 @@ void main() {
     expect(tester.getSize(find.byKey(const ValueKey('content'))).width, 390);
   });
 
-  testWidgets('iPhone Duo outer screen: right vertical bar inset is avoided', (tester) async {
-    // 外屏合上 466×678，右侧竖状态栏 84pt
+  testWidgets('side bar inset is NOT applied here (owned by the tab shell)', (tester) async {
+    // 外屏合上 466×678，右侧竖状态栏 84pt：留位由 Tab 壳负责，这里不得重复扣除
     await _pump(tester, size: const Size(466, 678), viewPadding: const EdgeInsets.only(top: 24, bottom: 34, right: 84));
     final rect = tester.getRect(find.byKey(const ValueKey('content')));
     expect(rect.left, 0);
-    expect(rect.width, 466 - 84);
+    expect(rect.width, 466);
   });
 
   testWidgets('small side inset below 72 is ignored (e.g. Dynamic Island landscape)', (tester) async {

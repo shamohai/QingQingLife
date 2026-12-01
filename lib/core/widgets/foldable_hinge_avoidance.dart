@@ -2,13 +2,12 @@ import 'dart:ui' show DisplayFeature, DisplayFeatureType;
 
 import 'package:flutter/material.dart';
 
-import '../../app/router/main_shell_scope.dart';
 import '../../app/theme/app_breakpoints.dart';
 
 /// 折叠屏响应式包装组件，统一处理以下三件事：
 ///
 /// - 侧边竖状态栏（iPhone Duo 合上）：左右任一侧占用 inset ≥ 阈值时，内容让开该侧。
-///   判断统一经由 [AppBreakpoints.sideBarInset]。
+///   侧边留位由 Tab 壳统一负责（见 app_router.dart 的 MainShell）。
 /// - Android 竖向铰链/折痕：内容只保留在较宽的一侧，不跨越中缝。
 /// - 大屏：应用最大宽度 [maxContentWidth] 并水平居中。
 class FoldableHingeAvoidance extends StatelessWidget {
@@ -21,15 +20,8 @@ class FoldableHingeAvoidance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 竖栏模式下 Tab 内容区已让出竖栏宽度（MainShellScope），这里不再重复扣除
-    final inVerticalShell = MainShellScope.hasVerticalBarOf(context);
-    final leftInset = inVerticalShell ? 0.0 : AppBreakpoints.sideBarInset(context, right: false);
-    final rightInset = inVerticalShell ? 0.0 : AppBreakpoints.sideBarInset(context, right: true);
-
-    Widget content = Padding(
-      padding: EdgeInsets.only(left: leftInset, right: rightInset),
-      child: child,
-    );
+    // 侧边竖栏的留位由 Tab 壳（MainShell）统一负责，这里不再重复扣除，避免双倍空白
+    Widget content = child;
 
     final split = _verticalSplitFeature(context);
     if (split != null) {

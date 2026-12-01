@@ -539,7 +539,14 @@ class MainShell extends StatelessWidget {
             label: _tabLabels[i],
           ),
       ],
-      body: MainShellScope(hasBottomNavigation: true, child: navigationShell),
+      // 竖栏存在时，Tab 内容让出右侧竖栏宽度；子树去掉右侧 padding，避免页面内 SafeArea 重复缩进
+      body: RightBarInsetPadding(
+        child: MediaQuery.removePadding(
+          context: context,
+          removeRight: true,
+          child: MainShellScope(hasBottomNavigation: true, child: navigationShell),
+        ),
+      ),
     );
   }
 }
