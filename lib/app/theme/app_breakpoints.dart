@@ -1,3 +1,5 @@
+import 'package:flutter/widgets.dart';
+
 /// 青轻生活响应式屏幕断点规范（基于 Material 3 Adaptive 断点标准）
 abstract final class AppBreakpoints {
   /// 紧凑屏上限断点（手机竖屏 / 折叠屏折叠态）
@@ -12,6 +14,14 @@ abstract final class AppBreakpoints {
   /// iPhone Duo 合上时，右侧竖状态栏占用的侧边安全区最小值。
   /// 普通 iPhone 横屏时灵动岛一侧约 59–62pt，低于此值不会误判。
   static const double verticalBarMinInset = 72.0;
+
+  /// 侧边竖状态栏占用的宽度（iPhone Duo 合上）；未达阈值返回 0。
+  /// 全项目所有“让开竖栏”的判断统一经由这里，阈值只保留一处。
+  static double sideBarInset(BuildContext context, {required bool right}) {
+    final padding = MediaQuery.viewPaddingOf(context);
+    final inset = right ? padding.right : padding.left;
+    return inset >= verticalBarMinInset ? inset : 0.0;
+  }
 
   /// 根据可用宽度返回网格列数。宽度应取父容器实际约束（LayoutBuilder 的 maxWidth）。
   static int getGridCrossAxisCountByWidth(double width, {int compactCount = 2, int mediumCount = 3, int expandedCount = 4}) {

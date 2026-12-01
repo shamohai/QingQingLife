@@ -15,6 +15,7 @@ import '../../../../core/widgets/app_page_header.dart';
 import '../../domain/repositories/member_repository.dart';
 import '../providers/member_addresses_provider.dart';
 import '../widgets/address_card.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 收货地址列表页（/address）
 ///
@@ -176,25 +177,27 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
   Widget _buildBottomBar() {
     return Container(
       color: Colors.white,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20.5, 13, 20.5, 30.5),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _onAddAddress,
-            child: Container(
-              height: 43,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(21.5),
-                gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF1F3573), Color(0xFF3050AE)]),
-              ),
-              child: const Padding(
-                padding: EdgeInsets.only(top: 2),
-                child: Text(
-                  '新增收货地址',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white, height: 1.2),
+      child: RightBarInsetPadding(
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20.5, 13, 20.5, 30.5),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _onAddAddress,
+              child: Container(
+                height: 43,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(21.5),
+                  gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF1F3573), Color(0xFF3050AE)]),
+                ),
+                child: const Padding(
+                  padding: EdgeInsets.only(top: 2),
+                  child: Text(
+                    '新增收货地址',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white, height: 1.2),
+                  ),
                 ),
               ),
             ),

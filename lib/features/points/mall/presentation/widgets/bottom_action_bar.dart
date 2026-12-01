@@ -38,7 +38,8 @@ class BottomActionBar extends ConsumerWidget {
               child: GestureDetector(
                 onTap: () => _handleExchange(context, ref),
                 child: Container(
-                  width: 337,
+                  width: double.infinity,
+                  margin: const EdgeInsets.symmetric(horizontal: 20),
                   height: 42,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(999),

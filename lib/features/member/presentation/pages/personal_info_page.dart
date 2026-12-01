@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_page_header.dart';
 import '../providers/user_profile_provider.dart';
 import '../widgets/account_security_card.dart';
 import '../widgets/user_avatar_image.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 账号安全页（/member/personal-info）
 ///
@@ -74,7 +75,7 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
             ),
 
             // ── 底部操作栏（固定，不随内容滚动）────────────────────────
-            Positioned(left: 0, right: 0, bottom: 0, child: _buildBottomBar(context)),
+            Positioned(left: 0, right: 0, bottom: 0, child: RightBarInsetPadding(child: _buildBottomBar(context))),
           ],
         ),
       ),

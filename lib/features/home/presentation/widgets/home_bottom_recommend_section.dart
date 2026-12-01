@@ -6,6 +6,7 @@ import '../../../../app/theme/app_spacing.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
@@ -33,7 +34,8 @@ class HomeBottomRecommendSection extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         // 列数依据父容器实际可用宽度（而非整个窗口宽度）
-        final columns = AppBreakpoints.getGridCrossAxisCountByWidth(constraints.maxWidth, compactCount: 2, mediumCount: 3, expandedCount: 4);
+        // iphone_duo 的 DuoBreakpoints.columns：每列至少 150pt，even 为偶数列，使折痕落在两列之间
+        final columns = DuoBreakpoints.columns(constraints.maxWidth, tile: 150, gap: 12, even: true);
 
         // 按顺序分发商品到各列
         final columnCards = List.generate(columns, (_) => <Widget>[]);

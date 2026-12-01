@@ -17,6 +17,7 @@ import '../../domain/models/share_cart_candidate_model.dart';
 import '../../domain/models/share_cart_product_model.dart';
 import '../providers/service_cart_provider.dart';
 import '../widgets/service_cart_address_sheet.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 购酒享服务购物车页面
 ///
@@ -75,7 +76,11 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
           data: (state) => _buildContent(context, ref, state, params),
         ),
       ),
-      bottomNavigationBar: asyncState.when<Widget?>(loading: () => null, error: (_, _) => null, data: (state) => _buildBottomBar(context, state, ref, params)),
+      bottomNavigationBar: asyncState.when<Widget?>(
+        loading: () => null,
+        error: (_, _) => null,
+        data: (state) => RightBarInsetPadding(child: _buildBottomBar(context, state, ref, params)),
+      ),
     );
   }
 

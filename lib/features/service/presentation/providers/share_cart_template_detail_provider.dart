@@ -7,10 +7,9 @@ import '../../data/datasources/service_remote_datasource.dart';
 ///
 /// 路由: /service/template/:id，进入方式：服务中心「购酒享服务」列表页点击跳转。
 /// 数据来源: [ServiceRemoteDataSource]（需注入 apiClientProvider）。
-final shareCartTemplateDetailProvider =
-    AsyncNotifierProvider.family<ShareCartTemplateDetailNotifier, ShareCartTemplateDetail, int>(
-      (templateId) => ShareCartTemplateDetailNotifier(templateId),
-    );
+final shareCartTemplateDetailProvider = AsyncNotifierProvider.family<ShareCartTemplateDetailNotifier, ShareCartTemplateDetail, int>(
+  (templateId) => ShareCartTemplateDetailNotifier(templateId),
+);
 
 class ShareCartTemplateDetailNotifier extends AsyncNotifier<ShareCartTemplateDetail> {
   final int _templateId;

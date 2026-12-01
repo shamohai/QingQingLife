@@ -15,6 +15,7 @@ import '../providers/all_orders_provider.dart';
 import '../providers/order_detail_provider.dart';
 import '../widgets/order_amount_text.dart';
 import '../widgets/order_card.dart' show showCancelOrderConfirmDialog;
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 商城订单详情页。
 ///
@@ -97,7 +98,7 @@ class _OrderDetailScaffoldState extends ConsumerState<_OrderDetailScaffold> {
       backgroundColor: _OrderDetailTokens.pageBackground,
       appBar: _buildAppBar(context),
       body: _OrderDetailBody(detail: widget.detail),
-      bottomNavigationBar: widget.detail.canCancel ? _BottomActionBar(onCancel: _cancelling ? null : _cancelOrder) : null,
+      bottomNavigationBar: widget.detail.canCancel ? RightBarInsetPadding(child: _BottomActionBar(onCancel: _cancelling ? null : _cancelOrder)) : null,
     );
   }
 }

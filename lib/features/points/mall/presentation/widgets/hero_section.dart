@@ -15,7 +15,13 @@ class HeroSection extends StatefulWidget {
   final VoidCallback onBack;
   final VoidCallback onShare;
 
-  const HeroSection({super.key, required this.product, required this.onBack, required this.onShare});
+  /// 是否在头图上显示返回、分享按钮。合上态（右侧竖栏）时由页面的右侧操作列承担，传 false。
+  final bool showNavButtons;
+
+  /// 头图可用宽度；双栏时为左栏宽度，缺省时取屏幕宽度
+  final double? width;
+
+  const HeroSection({super.key, required this.product, required this.onBack, required this.onShare, this.showNavButtons = true, this.width});
 
   @override
   State<HeroSection> createState() => _HeroSectionState();
@@ -71,7 +77,7 @@ class _HeroSectionState extends State<HeroSection> {
     if (images.isEmpty) return 340;
     final ratio = _aspectRatios[images[_currentPage % images.length]];
     if (ratio == null) return 340;
-    return MediaQuery.sizeOf(context).width * ratio;
+    return (widget.width ?? MediaQuery.sizeOf(context).width) * ratio;
   }
 
   void _startTimer() {
@@ -136,43 +142,46 @@ class _HeroSectionState extends State<HeroSection> {
                 ),
         ),
 
-        // 2. 返回按钮
-        Positioned(
-          top: statusBarHeight + 4,
-          left: 16,
-          child: Material(
-            color: const Color(0x4D000000),
-            shape: const CircleBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: IconButton(
-              tooltip: '返回',
-              onPressed: widget.onBack,
-              icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 22),
-              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              padding: EdgeInsets.zero,
+        if (widget.showNavButtons) ...[
+          // 2. 返回按钮
+          Positioned(
+            top: statusBarHeight + 4,
+            left: 16,
+            child: Material(
+              color: const Color(0x4D000000),
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: IconButton(
+                tooltip: '返回',
+                onPressed: widget.onBack,
+                icon: const Icon(Icons.arrow_back_ios_new, color: Colors.white, size: 22),
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                padding: EdgeInsets.zero,
+              ),
             ),
           ),
-        ),
 
-        // 3. 右上角分享按钮，与返回按钮保持相同的顶部安全区偏移和尺寸。
-        Positioned(
-          top: statusBarHeight + 4,
-          right: 16,
-          child: Material(
-            color: const Color(0x4D000000),
-            shape: const CircleBorder(),
-            clipBehavior: Clip.antiAlias,
-            child: IconButton(
-              tooltip: '分享',
-              onPressed: widget.onShare,
-              icon: const Icon(Icons.share_outlined, color: Colors.white, size: 18),
-              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              padding: EdgeInsets.zero,
+          // 3. 右上角分享按钮，与返回按钮保持相同的顶部安全区偏移和尺寸；
+          Positioned(
+            top: statusBarHeight + 4,
+            right: 16,
+            child: Material(
+              color: const Color(0x4D000000),
+              shape: const CircleBorder(),
+              clipBehavior: Clip.antiAlias,
+              child: IconButton(
+                tooltip: '分享',
+                onPressed: widget.onShare,
+                icon: const Icon(Icons.share_outlined, color: Colors.white, size: 18),
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                padding: EdgeInsets.zero,
+              ),
             ),
           ),
-        ),
 
-        // 4. 底部渐变遮罩：平滑过渡到白色卡片区域
+          // 4. 底部渐变遮罩：平滑过渡到白色卡片区域
+        ],
+
         // Positioned(
         //   left: 0,
         //   right: 0,
