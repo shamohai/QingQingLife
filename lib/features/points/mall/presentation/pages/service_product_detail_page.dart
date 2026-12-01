@@ -52,10 +52,33 @@ class ServiceProductDetailPage extends ConsumerWidget {
   }
 
   Widget _buildContent(BuildContext context, WidgetRef ref, ServiceProductDetail product) {
-    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     // iPhone Duo 合上时右侧竖状态栏占用的宽度；头图背景仍铺满，内容与按钮让开它
     final rightInset = AppBreakpoints.sideBarInset(context, right: true);
 
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final available = constraints.maxWidth - rightInset;
+        // 展开横屏（可用宽度 >= 840）：左栏头图轮播，右栏其余内容；否则单列
+        final twoPane = available >= AppBreakpoints.medium;
+
+        return Stack(
+          children: [
+            twoPane ? _buildTwoPane(context, ref, product, available, rightInset) : _buildSingle(context, ref, product, rightInset),
+            SideActionRail(
+              actions: [
+                SideRailAction(icon: Icons.arrow_back_ios_new, tooltip: '返回', onTap: () => context.pop()),
+                SideRailAction(icon: Icons.share_outlined, tooltip: '分享', onTap: () => _share(context, product)),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  /// 单列：头图与内容同一滚动区域
+  Widget _buildSingle(BuildContext context, WidgetRef ref, ServiceProductDetail product, double rightInset) {
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     return Stack(
       children: [
         CustomScrollView(
@@ -74,18 +97,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
               padding: EdgeInsets.only(right: rightInset),
               sliver: SliverMainAxisGroup(
                 slivers: [
-                  SliverToBoxAdapter(
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: 12),
-                      child: ProductInfoCard(product: product, isBenefit: _isBenefit),
-                    ),
-                  ),
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.only(left: AppSpacing.compactPageMargin, right: AppSpacing.compactPageMargin, top: 6, bottom: 6),
-                      child: ProductVisualCard(product: product),
-                    ),
-                  ),
+                  _infoSliver(product),
                   SliverToBoxAdapter(child: SizedBox(height: 72 + bottomInset)),
                 ],
               ),
@@ -98,11 +110,75 @@ class ServiceProductDetailPage extends ConsumerWidget {
           bottom: 0,
           child: BottomActionBar(product: product, productId: productId, userServiceId: userServiceId),
         ),
-        SideActionRail(
-          actions: [
-            SideRailAction(icon: Icons.arrow_back_ios_new, tooltip: '返回', onTap: () => context.pop()),
-            SideRailAction(icon: Icons.share_outlined, tooltip: '分享', onTap: () => _share(context, product)),
-          ],
+      ],
+    );
+  }
+
+  /// 双栏：左栏头图轮播（固定），右栏商品信息与详情（滚动），底部操作栏位于右栏内
+  Widget _buildTwoPane(BuildContext context, WidgetRef ref, ServiceProductDetail product, double available, double rightInset) {
+    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
+    final topInset = MediaQuery.viewPaddingOf(context).top;
+    final leftWidth = (available / 2).floorToDouble();
+    final rightWidth = available - leftWidth;
+
+    return Padding(
+      padding: EdgeInsets.only(right: rightInset),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: leftWidth,
+            child: SingleChildScrollView(
+              child: HeroSection(
+                product: product,
+                onBack: () => context.pop(),
+                onShare: () => _share(context, product),
+                // 双栏时返回、分享由右侧操作列承担
+                showNavButtons: false,
+                width: leftWidth,
+              ),
+            ),
+          ),
+          SizedBox(
+            width: rightWidth,
+            child: Stack(
+              children: [
+                CustomScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  slivers: [
+                    SliverPadding(padding: EdgeInsets.only(top: topInset)),
+                    _infoSliver(product),
+                    SliverToBoxAdapter(child: SizedBox(height: 72 + bottomInset)),
+                  ],
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: BottomActionBar(product: product, productId: productId, userServiceId: userServiceId),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _infoSliver(ServiceProductDetail product) {
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: 12),
+            child: ProductInfoCard(product: product, isBenefit: _isBenefit),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.only(left: AppSpacing.compactPageMargin, right: AppSpacing.compactPageMargin, top: 6, bottom: 6),
+            child: ProductVisualCard(product: product),
+          ),
         ),
       ],
     );

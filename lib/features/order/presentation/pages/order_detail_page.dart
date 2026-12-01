@@ -98,9 +98,7 @@ class _OrderDetailScaffoldState extends ConsumerState<_OrderDetailScaffold> {
       backgroundColor: _OrderDetailTokens.pageBackground,
       appBar: _buildAppBar(context),
       body: _OrderDetailBody(detail: widget.detail),
-      bottomNavigationBar: widget.detail.canCancel
-          ? RightBarInsetPadding(child: _BottomActionBar(onCancel: _cancelling ? null : _cancelOrder))
-          : null,
+      bottomNavigationBar: widget.detail.canCancel ? RightBarInsetPadding(child: _BottomActionBar(onCancel: _cancelling ? null : _cancelOrder)) : null,
     );
   }
 }

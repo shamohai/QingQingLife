@@ -18,7 +18,10 @@ class HeroSection extends StatefulWidget {
   /// 是否在头图上显示返回、分享按钮。合上态（右侧竖栏）时由页面的右侧操作列承担，传 false。
   final bool showNavButtons;
 
-  const HeroSection({super.key, required this.product, required this.onBack, required this.onShare, this.showNavButtons = true});
+  /// 头图可用宽度；双栏时为左栏宽度，缺省时取屏幕宽度
+  final double? width;
+
+  const HeroSection({super.key, required this.product, required this.onBack, required this.onShare, this.showNavButtons = true, this.width});
 
   @override
   State<HeroSection> createState() => _HeroSectionState();
@@ -74,7 +77,7 @@ class _HeroSectionState extends State<HeroSection> {
     if (images.isEmpty) return 340;
     final ratio = _aspectRatios[images[_currentPage % images.length]];
     if (ratio == null) return 340;
-    return MediaQuery.sizeOf(context).width * ratio;
+    return (widget.width ?? MediaQuery.sizeOf(context).width) * ratio;
   }
 
   void _startTimer() {

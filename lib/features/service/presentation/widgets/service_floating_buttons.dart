@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/router/main_shell_scope.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/router/route_names.dart';
@@ -11,6 +12,9 @@ import '../../../points/mall/presentation/utils/butler_mini_program_launcher.dar
 ///
 /// - 左下角：「预约记录」40x40 蓝色圆角按钮，点击跳转服务记录页
 /// - 右下角：管家服务，点击打开微信小程序
+///
+/// 合上竖栏存在时整组隐藏，两个按钮改由 [ServiceRecordsRailButton] 与
+/// [ButlerServiceRailButton] 放入右侧竖栏。
 class ServiceFloatingButtons extends ConsumerWidget {
   final VoidCallback? onServiceTap;
 
@@ -18,6 +22,7 @@ class ServiceFloatingButtons extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (MainShellScope.hasVerticalBarOf(context)) return const SizedBox.shrink();
     return Stack(
       children: [
         // 左下：预约记录 40x40
@@ -39,6 +44,16 @@ class ServiceFloatingButtons extends ConsumerWidget {
         ),
       ],
     );
+  }
+}
+
+/// 右侧竖栏中的「预约记录」按钮（竖栏模式下替代左下角悬浮按钮）
+class ServiceRecordsRailButton extends StatelessWidget {
+  const ServiceRecordsRailButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return _FloatButton(label: '预约\n记录', onTap: () => context.push(RouteNames.serviceRecords));
   }
 }
 
@@ -84,9 +99,7 @@ class _FloatIconButton extends StatelessWidget {
       child: Container(
         width: 56,
         height: 56,
-        decoration: BoxDecoration(
-          color: AppColors.serviceFloatBg, shape: BoxShape.circle
-        ),
+        decoration: BoxDecoration(color: AppColors.serviceFloatBg, shape: BoxShape.circle),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

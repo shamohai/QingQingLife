@@ -2,6 +2,7 @@ import 'dart:ui' show DisplayFeature, DisplayFeatureType;
 
 import 'package:flutter/material.dart';
 
+import '../../app/router/main_shell_scope.dart';
 import '../../app/theme/app_breakpoints.dart';
 
 /// 折叠屏响应式包装组件，统一处理以下三件事：
@@ -20,8 +21,10 @@ class FoldableHingeAvoidance extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final leftInset = AppBreakpoints.sideBarInset(context, right: false);
-    final rightInset = AppBreakpoints.sideBarInset(context, right: true);
+    // 竖栏模式下 Tab 内容区已让出竖栏宽度（MainShellScope），这里不再重复扣除
+    final inVerticalShell = MainShellScope.hasVerticalBarOf(context);
+    final leftInset = inVerticalShell ? 0.0 : AppBreakpoints.sideBarInset(context, right: false);
+    final rightInset = inVerticalShell ? 0.0 : AppBreakpoints.sideBarInset(context, right: true);
 
     Widget content = Padding(
       padding: EdgeInsets.only(left: leftInset, right: rightInset),

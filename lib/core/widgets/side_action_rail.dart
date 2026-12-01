@@ -22,16 +22,19 @@ class SideActionRail extends StatefulWidget {
 
   final List<SideRailAction> actions;
 
-  static const double buttonSize = 40;
-  static const double _gap = 12;
-  static const double _topPadding = 8;
+  static const double buttonSize = 36;
+  static const double _gap = 8;
+  static const double _topPadding = 4;
+
+  /// 原生未给出竖栏底边（读取失败或 iOS 27.1 以下）时的回退值：手册实测摄像头 + 状态栏占用约 174pt
+  static const double fallbackRailTop = 174;
 
   @override
   State<SideActionRail> createState() => _SideActionRailState();
 }
 
 class _SideActionRailState extends State<SideActionRail> {
-  double _railTop = 0;
+  double _railTop = SideActionRail.fallbackRailTop;
   double? _lastInset;
 
   @override
@@ -47,7 +50,7 @@ class _SideActionRailState extends State<SideActionRail> {
 
   Future<void> _refreshRailTop() async {
     final top = await DuoLayoutChannel.railTop();
-    if (mounted) setState(() => _railTop = top);
+    if (mounted) setState(() => _railTop = top > 0 ? top : SideActionRail.fallbackRailTop);
   }
 
   @override

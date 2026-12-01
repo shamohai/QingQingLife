@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/auth_redirect.dart';
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../core/providers/session_provider.dart';
@@ -21,7 +22,9 @@ class ReservationServiceDetailBottomBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final btnWidth = screenWidth - 60;
+    // 竖栏存在时按钮避开右侧竖栏，并在剩余宽度内居中
+    final rightInset = AppBreakpoints.sideBarInset(context, right: true);
+    final btnWidth = screenWidth - 60 - rightInset;
     final hasReserved = detail.myReservationInfo != null;
 
     return Container(
@@ -33,31 +36,34 @@ class ReservationServiceDetailBottomBar extends ConsumerWidget {
       child: SafeArea(
         top: false,
         bottom: true,
-        child: Center(
-          child: GestureDetector(
-            onTap: hasReserved ? null : () => _handleBookTap(context, ref),
-            child: Container(
-              width: btnWidth,
-              height: 51,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.round),
-                gradient: hasReserved
-                    ? null
-                    : const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
-                      ),
-                color: hasReserved ? AppColors.serviceButtonDisabled : null,
-              ),
-              child: Center(
-                child: Text(
-                  hasReserved ? '已预约' : '立即预约',
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w500,
-                    color: hasReserved ? AppColors.serviceButtonDisabledText : Colors.white,
-                    height: 1.5,
+        child: Padding(
+          padding: EdgeInsets.only(right: rightInset),
+          child: Center(
+            child: GestureDetector(
+              onTap: hasReserved ? null : () => _handleBookTap(context, ref),
+              child: Container(
+                width: btnWidth,
+                height: 51,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.round),
+                  gradient: hasReserved
+                      ? null
+                      : const LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
+                        ),
+                  color: hasReserved ? AppColors.serviceButtonDisabled : null,
+                ),
+                child: Center(
+                  child: Text(
+                    hasReserved ? '已预约' : '立即预约',
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w500,
+                      color: hasReserved ? AppColors.serviceButtonDisabledText : Colors.white,
+                      height: 1.5,
+                    ),
                   ),
                 ),
               ),

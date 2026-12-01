@@ -127,6 +127,10 @@ class ReservationRecordCard extends StatelessWidget {
     } else {
       color = const Color(0xFFFF9500);
     }
-    return Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
+    return Container(
+      width: 8,
+      height: 8,
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    );
   }
 }

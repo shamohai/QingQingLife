@@ -17,12 +17,15 @@ abstract final class MainShellLayoutResolver {
 
 /// 贴右侧的竖向导航栏。每个 Tab 图标在上、文字在下，竖向均匀分布。
 class VerticalTabBar extends StatelessWidget {
-  const VerticalTabBar({super.key, required this.width, required this.items, required this.currentIndex, required this.onTap});
+  const VerticalTabBar({super.key, required this.width, required this.items, required this.currentIndex, required this.onTap, this.footer});
 
   final double width;
   final List<VerticalTabItem> items;
   final int currentIndex;
   final ValueChanged<int> onTap;
+
+  /// 竖栏底部的附加按钮（如预约记录、管家服务），位于 Tab 之下
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +44,7 @@ class VerticalTabBar extends StatelessWidget {
               Expanded(
                 child: _VerticalTabTile(item: items[i], isSelected: i == currentIndex, onTap: () => onTap(i)),
               ),
+            if (footer != null) Padding(padding: const EdgeInsets.only(bottom: 8), child: footer!),
           ],
         ),
       ),

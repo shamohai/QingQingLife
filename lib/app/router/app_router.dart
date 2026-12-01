@@ -13,6 +13,8 @@ import 'tab_page_view.dart';
 
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/points/mall/presentation/pages/points_mall_page.dart';
+import '../../features/points/mall/presentation/widgets/points_floating_buttons.dart';
+import '../../features/service/presentation/widgets/service_floating_buttons.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/member/presentation/pages/profile_page.dart';
 import '../../features/member/presentation/pages/member_level_page.dart';
@@ -530,7 +532,14 @@ class MainShell extends StatelessWidget {
       return Scaffold(
         body: Row(
           children: [
-            Expanded(child: MainShellScope(hasBottomNavigation: false, child: navigationShell)),
+            Expanded(
+              child: MainShellScope(
+                hasBottomNavigation: false,
+                hasVerticalBar: true,
+                // 竖栏已让出宽度：去掉右侧 padding，避免页面内 SafeArea 等再次缩进
+                child: MediaQuery.removePadding(context: context, removeRight: true, child: navigationShell),
+              ),
+            ),
             VerticalTabBar(
               width: barWidth,
               currentIndex: idx,
@@ -539,6 +548,7 @@ class MainShell extends StatelessWidget {
                   VerticalTabItem(label: _tabLabels[i], selectedAsset: _tabAssets[i].selected, unselectedAsset: _tabAssets[i].unselected),
               ],
               onTap: _goBranch,
+              footer: Column(mainAxisSize: MainAxisSize.min, children: [if (idx == 2) const ServiceRecordsRailButton(), const ButlerServiceRailButton()]),
             ),
           ],
         ),

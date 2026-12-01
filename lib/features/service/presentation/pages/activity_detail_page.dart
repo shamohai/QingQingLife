@@ -92,27 +92,30 @@ class ActivityDetailPage extends ConsumerWidget {
       child: SafeArea(
         top: false,
         bottom: true,
-        child: Center(
-          child: GestureDetector(
-            onTap: detail.isSignup ? () => _onBookTap(context, ref, detail) : null,
-            child: Container(
-              width: btnWidth,
-              height: 51,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.round),
-                gradient: detail.isSignup
-                    ? const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
-                      )
-                    : null,
-                color: detail.isSignup ? null : const Color(0xFFCCCCCC),
-              ),
-              child: Center(
-                child: Text(
-                  detail.isSignup ? '立即报名' : detail.message,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white, height: 1.5),
+        child: Padding(
+          padding: EdgeInsets.only(right: rightInset),
+          child: Center(
+            child: GestureDetector(
+              onTap: detail.isSignup ? () => _onBookTap(context, ref, detail) : null,
+              child: Container(
+                width: btnWidth,
+                height: 51,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.round),
+                  gradient: detail.isSignup
+                      ? const LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
+                        )
+                      : null,
+                  color: detail.isSignup ? null : const Color(0xFFCCCCCC),
+                ),
+                child: Center(
+                  child: Text(
+                    detail.isSignup ? '立即报名' : detail.message,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white, height: 1.5),
+                  ),
                 ),
               ),
             ),
