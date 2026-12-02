@@ -18,7 +18,10 @@ class PointsFloatingButtons extends ConsumerWidget {
     // 竖栏存在时，管家服务移入右侧竖栏底部（见 ButlerServiceRailButton）
     // 竖栏模式：管家服务由 iphone_duo 的 SideToolbar 绘制到右侧竖栏，不占据页面位置
     if (context.barEdge != null) {
-      return const SideToolbar(items: [ButlerServiceRailButton()], child: SizedBox.shrink());
+      return SideToolbar(
+        items: [ButlerServiceRailButton(onServiceTap: onServiceTap)],
+        child: const SizedBox.shrink(),
+      );
     }
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -43,19 +46,17 @@ class PointsFloatingButtons extends ConsumerWidget {
 
 /// 右侧竖栏底部的管家服务按钮（竖栏模式下替代 PointsFloatingButtons）
 class ButlerServiceRailButton extends ConsumerWidget {
-  const ButlerServiceRailButton({super.key});
+  const ButlerServiceRailButton({super.key, this.onServiceTap});
+
+  /// 与折叠态一致：外部传入时优先使用，否则打开管家小程序
+  final VoidCallback? onServiceTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return SideToolbarButton(
-      icon: Image.asset(
-        'assets/images/points/icon-service.png',
-        width: 20,
-        height: 20,
-        color: Colors.white,
-      ),
+      icon: Image.asset('assets/images/points/icon-service.png', width: 20, height: 20, color: Colors.white),
       tooltip: '管家服务',
-      onPressed: () => launchButlerMiniProgram(context, ref),
+      onPressed: onServiceTap ?? () => launchButlerMiniProgram(context, ref),
       size: 36,
       iconSize: 20,
       backgroundColor: AppColors.primary,
