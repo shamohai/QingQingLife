@@ -7,6 +7,8 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_image.dart';
 
+import 'package:iphone_duo/iphone_duo.dart';
+
 /// 预约项目详情 — Hero 主图区域
 ///
 /// 支持本地 asset 和网络 URL 两种来源：
@@ -126,14 +128,32 @@ class _ProjectDetailHeroImageState extends State<ProjectDetailHeroImage> with Wi
             ),
           );
 
+    // iPhone Duo 展开时：按设计比例换算的高度只取 60% 增量，避免主图过高挤占下方内容（与首页轮播图一致）
+    final aspectRatio = widget.aspectRatio;
+    Widget sized;
+    if (aspectRatio == null) {
+      sized = imageWidget;
+    } else if (TwoPane.fits(context)) {
+      // 使用 LayoutBuilder 取真实可用宽度（已扣除竖栏让位），而不是屏幕宽度
+      sized = LayoutBuilder(
+        builder: (context, constraints) {
+          const expandedScale = 0.6;
+          const designHeight = 180.0;
+          final contentWidth = constraints.maxWidth;
+          final proportionalHeight = contentWidth * designHeight / 412;
+          final height = designHeight + (proportionalHeight - designHeight) * expandedScale;
+          return SizedBox(height: height, width: double.infinity, child: imageWidget);
+        },
+      );
+    } else {
+      sized = AspectRatio(aspectRatio: aspectRatio, child: imageWidget);
+    }
+
     return SizedBox(
       width: double.infinity,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: widget.horizontalPadding),
-        child: ClipRRect(
-          borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
-          child: widget.aspectRatio == null ? imageWidget : AspectRatio(aspectRatio: widget.aspectRatio!, child: imageWidget),
-        ),
+        child: ClipRRect(borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)), child: sized),
       ),
     );
   }

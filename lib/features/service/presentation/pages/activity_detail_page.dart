@@ -83,7 +83,6 @@ class ActivityDetailPage extends ConsumerWidget {
     final btnWidth = screenWidth - 60 - rightInset;
 
     return Container(
-      height: 80,
       decoration: const BoxDecoration(
         color: Colors.white,
         boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
@@ -92,8 +91,10 @@ class ActivityDetailPage extends ConsumerWidget {
         top: false,
         bottom: true,
         child: Padding(
-          padding: EdgeInsets.only(right: rightInset),
+          // 上下留白对称（各 14），底部系统安全区由 SafeArea 追加；右侧让开竖栏只做一次
+          padding: EdgeInsets.fromLTRB(0, 14, rightInset, 14),
           child: Center(
+            heightFactor: 1,
             child: GestureDetector(
               onTap: detail.isSignup ? () => _onBookTap(context, ref, detail) : null,
               child: Container(
