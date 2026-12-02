@@ -8,6 +8,8 @@ import 'package:qingqinglife/core/logging/app_logger.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 /// 关于我们页（/member/about-us）
 ///
@@ -52,6 +54,8 @@ class _AboutUsPageState extends State<AboutUsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final rightInset = EdgeBleed.sides(context).right;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
@@ -65,7 +69,7 @@ class _AboutUsPageState extends State<AboutUsPage> {
             // ── 底部湖面插画（全宽，与屏幕底部留白同设计稿）─────────────
             Positioned(
               left: 0,
-              right: 0,
+              right: rightInset,
               bottom: 51,
               child: IgnorePointer(
                 child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),
@@ -73,28 +77,30 @@ class _AboutUsPageState extends State<AboutUsPage> {
             ),
 
             // ── 前景内容 ───────────────────────────────────────────────
-            SafeArea(
-              bottom: false,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: Column(
-                  children: [
-                    _buildNavBar(context),
-                    const SizedBox(height: 42),
-                    Image.asset('assets/icon/logo.png', width: 101.5, height: 101.5, fit: BoxFit.contain),
-                    const SizedBox(height: 13.3),
-                    Text(
-                      '版本号 ${_version.isEmpty ? '—' : _version}',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Color(0xFF8E8E93), height: 1.2),
-                    ),
-                    const SizedBox(height: 40.1),
-                    _buildLinkCard(context),
-                    const SizedBox(height: 14.5),
-                    const Text(
-                      'APP备案服务号：青ICP备案0506767778号-41A',
-                      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w400, color: Color(0xFF8E8E93), height: 1.2),
-                    ),
-                  ],
+            RightBarInsetPadding(
+              child: SafeArea(
+                bottom: false,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Column(
+                    children: [
+                      _buildNavBar(context),
+                      const SizedBox(height: 42),
+                      Image.asset('assets/icon/logo.png', width: 101.5, height: 101.5, fit: BoxFit.contain),
+                      const SizedBox(height: 13.3),
+                      Text(
+                        '版本号 ${_version.isEmpty ? '—' : _version}',
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Color(0xFF8E8E93), height: 1.2),
+                      ),
+                      const SizedBox(height: 40.1),
+                      _buildLinkCard(context),
+                      const SizedBox(height: 14.5),
+                      const Text(
+                        'APP备案服务号：青ICP备案0506767778号-41A',
+                        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w400, color: Color(0xFF8E8E93), height: 1.2),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

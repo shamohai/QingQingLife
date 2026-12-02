@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -18,6 +19,7 @@ import '../widgets/member_benefit_grid.dart';
 import '../widgets/member_level_tabs.dart';
 import '../widgets/member_monthly_benefits.dart';
 import '../widgets/member_summary_card.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 会员详情页（/member/level）
 ///
@@ -46,6 +48,7 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(memberLevelProvider);
+    final isDuo = context.barEdge != null;
     // 等级列表由 getRankList 异步返回，首次加载完成前为空
     final hasLevels = state.levels.isNotEmpty;
 
@@ -58,47 +61,52 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                // ── 蓝色渐变区：返回栏 + 等级页签 + 等级卡片 + 每月权益 ──
-                Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF9ACBF4), Color(0xFF6FA3EA)]),
-                  ),
-                  child: SafeArea(
-                    bottom: false,
-                    child: Column(
-                      children: [
-                        _buildAppBar(context),
-                        if (hasLevels) ...[
-                          MemberLevelTabs(
-                            levels: state.levels,
-                            selectedIndex: state.selectedLevelIndex,
-                            onSelect: (index) => ref.read(memberLevelProvider.notifier).selectLevel(index),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.xs, AppSpacing.compactPageMargin, 0),
-                            child: MemberSummaryCard(level: state.selectedLevel, growthValue: state.growthValue),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, 0),
-                            child: MemberMonthlyBenefits(coupons: state.monthlyCoupons, onCouponTap: (coupon) => _handleMonthlyCouponTap(context, coupon)),
-                          ),
-                        ] else
-                          const SizedBox(height: 120, child: Center(child: AppLoading())),
-                        const SizedBox(height: AppSpacing.md),
-                      ],
+            child: RightBarInsetPadding(
+              child: Column(
+                children: [
+                  // ── 蓝色渐变区：返回栏 + 等级页签 + 等级卡片 + 每月权益 ──
+                  Container(
+                    width: double.infinity,
+                    margin: isDuo ? const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: 8) : EdgeInsets.zero,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF9ACBF4), Color(0xFF6FA3EA)]),
+                      borderRadius: isDuo ? BorderRadius.circular(16) : BorderRadius.zero,
+                    ),
+                    clipBehavior: isDuo ? Clip.antiAlias : Clip.none,
+                    child: SafeArea(
+                      bottom: false,
+                      child: Column(
+                        children: [
+                          _buildAppBar(context),
+                          if (hasLevels) ...[
+                            MemberLevelTabs(
+                              levels: state.levels,
+                              selectedIndex: state.selectedLevelIndex,
+                              onSelect: (index) => ref.read(memberLevelProvider.notifier).selectLevel(index),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.xs, AppSpacing.compactPageMargin, 0),
+                              child: MemberSummaryCard(level: state.selectedLevel, growthValue: state.growthValue),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, 0),
+                              child: MemberMonthlyBenefits(coupons: state.monthlyCoupons, onCouponTap: (coupon) => _handleMonthlyCouponTap(context, coupon)),
+                            ),
+                          ] else
+                            const SizedBox(height: 120, child: Center(child: AppLoading())),
+                          const SizedBox(height: AppSpacing.md),
+                        ],
+                      ),
                     ),
                   ),
-                ),
 
-                // ── 会员权益区 ────────────────────────────────────────
-                _buildBenefitsSection(context, state),
+                  // ── 会员权益区 ────────────────────────────────────────
+                  _buildBenefitsSection(context, state),
 
-                // 底部留白，避免内容贴底
-                const SizedBox(height: AppSpacing.xxl),
-              ],
+                  // 底部留白，避免内容贴底
+                  const SizedBox(height: AppSpacing.xxl),
+                ],
+              ),
             ),
           ),
         ),

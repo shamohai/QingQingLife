@@ -14,12 +14,7 @@ class ShareCartTemplate {
   /// 要求说明，展示给用户
   final String requirements;
 
-  const ShareCartTemplate({
-    required this.templateId,
-    required this.templateName,
-    required this.headImg,
-    required this.requirements,
-  });
+  const ShareCartTemplate({required this.templateId, required this.templateName, required this.headImg, required this.requirements});
 
   factory ShareCartTemplate.fromJson(Map<String, dynamic> json) {
     return ShareCartTemplate(

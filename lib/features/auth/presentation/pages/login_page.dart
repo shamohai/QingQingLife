@@ -15,6 +15,7 @@ import '../../../../core/storage/device_storage.dart';
 import '../../../../core/storage/secure_storage.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../providers/auth_provider.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 登录页（微信授权）
 ///
@@ -208,7 +209,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           // ),
 
           // ── 主内容 ──
-          Padding(padding: const EdgeInsets.only(top: 80), child: _buildMainContent()),
+          RightBarInsetPadding(
+            child: Padding(padding: const EdgeInsets.only(top: 80), child: _buildMainContent()),
+          ),
 
           // ── 协议弹窗（遮罩 + 底部面板）──
           if (_showAgreementSheet) ...[

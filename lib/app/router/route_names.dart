@@ -6,7 +6,7 @@ abstract final class RouteNames {
   static const String points = '/points';
   static const String profile = '/profile';
 
-  // 商品相关
+  // 商品相关（以前暂不显示上线）
   static const String productDetail = '/product/:id';
   static const String homeProductDetail = '/home/product/:id';
 

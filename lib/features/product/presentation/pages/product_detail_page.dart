@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../providers/product_detail_provider.dart';
 import '../widgets/product_detail_widgets.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 class ProductDetailPage extends ConsumerWidget {
   final String productId;
@@ -66,13 +67,15 @@ class ProductDetailPage extends ConsumerWidget {
       ),
       bottomNavigationBar: detail.asData?.value == null
           ? null
-          : PurchaseBar(
-              key: const ValueKey('product-purchase-bar'),
-              onHome: () => context.go(RouteNames.home),
-              onService: () => _message(context, '联系客服'),
-              onCart: () => context.push(RouteNames.cart),
-              onAdd: () => context.push(RouteNames.cart),
-              onBuy: () => context.push(RouteNames.mallConfirmOrder),
+          : RightBarInsetPadding(
+              child: PurchaseBar(
+                key: const ValueKey('product-purchase-bar'),
+                onHome: () => context.go(RouteNames.home),
+                onService: () => _message(context, '联系客服'),
+                onCart: () => context.push(RouteNames.cart),
+                onAdd: () => context.push(RouteNames.cart),
+                onBuy: () => context.push(RouteNames.mallConfirmOrder),
+              ),
             ),
     );
   }

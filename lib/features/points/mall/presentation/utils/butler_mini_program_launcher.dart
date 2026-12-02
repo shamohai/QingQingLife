@@ -12,23 +12,14 @@ Future<void> launchButlerMiniProgram(BuildContext context, WidgetRef ref, {Strin
     final info = await ref.read(butlerMiniProgramInfoProvider.future);
     if (!context.mounted) return;
     final path = info?.workwxmppath.trim() ?? '';
-    await launchMiniProgramPath(
-      context,
-      path: path,
-      serviceName: resolvedServiceName,
-    );
+    await launchMiniProgramPath(context, path: path, serviceName: resolvedServiceName);
   } catch (_) {
     if (!context.mounted) return;
     _showMessage(context, '打开$resolvedServiceName失败，请稍后重试');
   }
 }
 
-Future<void> launchMiniProgramPath(
-  BuildContext context, {
-  required String path,
-  required String serviceName,
-  String? fallbackPhone,
-}) async {
+Future<void> launchMiniProgramPath(BuildContext context, {required String path, required String serviceName, String? fallbackPhone}) async {
   String withFallback(String message) {
     final phone = fallbackPhone?.trim() ?? '';
     return phone.isEmpty ? message : '$message，可拨打备用电话 $phone';

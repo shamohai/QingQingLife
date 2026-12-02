@@ -6,12 +6,17 @@ import '../../core/deeplink/app_link.dart';
 import '../../core/analytics/umeng_analytics.dart';
 import '../../core/providers/session_provider.dart';
 import 'auth_redirect.dart';
+
+import 'package:iphone_duo/iphone_duo.dart';
+
 import 'main_shell_scope.dart';
 import 'swipe_back_page.dart';
 import 'tab_page_view.dart';
 
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/points/mall/presentation/pages/points_mall_page.dart';
+import '../../features/points/mall/presentation/widgets/points_floating_buttons.dart';
+import '../../features/service/presentation/widgets/service_floating_buttons.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/member/presentation/pages/profile_page.dart';
 import '../../features/member/presentation/pages/member_level_page.dart';
@@ -63,6 +68,8 @@ import '../../features/order/presentation/pages/invoice_detail_page.dart';
 import '../../features/order/presentation/pages/mall_payment_success_page.dart';
 import '../../features/order/presentation/pages/order_detail_page.dart';
 import 'route_names.dart';
+import '../theme/app_breakpoints.dart';
+import '../../core/widgets/right_bar_inset_padding.dart';
 
 /// 根 Navigator Key：供 MaterialApp 之外（如 builder 中的全局弹窗）获取可用的 context
 final rootNavigatorKey = GlobalKey<NavigatorState>();
@@ -354,7 +361,9 @@ final appRouter = Provider<GoRouter>((ref) {
             );
           }
           return SwipeBackPage(
-            child: WebViewPage(url: url, title: title),
+            child: RightBarInsetPadding(
+              child: WebViewPage(url: url, title: title),
+            ),
           );
         },
       ),
@@ -370,7 +379,9 @@ final appRouter = Provider<GoRouter>((ref) {
             );
           }
           return SwipeBackPage(
-            child: ActivityWebViewPage(url: url, activityType: activityType),
+            child: RightBarInsetPadding(
+              child: ActivityWebViewPage(url: url, activityType: activityType),
+            ),
           );
         },
       ),
@@ -400,9 +411,10 @@ final appRouter = Provider<GoRouter>((ref) {
           final templateId = int.tryParse(s.uri.queryParameters['templateId'] ?? '') ?? 0;
           final cartId = int.tryParse(s.uri.queryParameters['cartId'] ?? '') ?? 0;
           final headImg = s.uri.queryParameters['headImg'];
+          final cartCode = s.uri.queryParameters['cartCode'];
           final userServiceId = int.tryParse(s.uri.queryParameters['userServiceId'] ?? '') ?? 0;
           return SwipeBackPage(
-            child: ServiceCartPage(templateId: templateId, cartId: cartId, headImg: headImg, userServiceId: userServiceId),
+            child: ServiceCartPage(templateId: templateId, cartId: cartId, headImg: headImg, cartCode: cartCode, userServiceId: userServiceId),
           );
         },
       ),
@@ -413,13 +425,17 @@ final appRouter = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteNames.pointsRules,
         pageBuilder: (c, s) => SwipeBackPage(
-          child: WebViewPage(url: RouteNames.pointsRulesUrl, title: '积分规则'),
+          child: RightBarInsetPadding(
+            child: WebViewPage(url: RouteNames.pointsRulesUrl, title: '积分规则'),
+          ),
         ),
       ),
       GoRoute(
         path: RouteNames.tianyoudeValueInstruction,
         pageBuilder: (c, s) => SwipeBackPage(
-          child: WebViewPage(url: RouteNames.tianyoudeValueInstructionUrl, title: '天佑德值说明'),
+          child: RightBarInsetPadding(
+            child: WebViewPage(url: RouteNames.tianyoudeValueInstructionUrl, title: '天佑德值说明'),
+          ),
         ),
       ),
       GoRoute(
@@ -507,37 +523,29 @@ class MainShell extends StatelessWidget {
     (selected: 'assets/icon/tab_service_selected.png', unselected: 'assets/icon/tab_service_unselected.png'),
     (selected: 'assets/icon/tab_profile_selected.png', unselected: 'assets/icon/tab_profile_unselected.png'),
   ];
+  static const _tabLabels = ['首页', '积分商城', '服务中心', '我的'];
+
   @override
   Widget build(BuildContext context) {
     final idx = navigationShell.currentIndex;
-    return Scaffold(
-      body: MainShellScope(hasBottomNavigation: true, child: navigationShell),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          boxShadow: [BoxShadow(color: Color(0x0A000000), blurRadius: 8, offset: Offset(0, -2))],
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: 56,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: List.generate(
-                4,
-                (i) => Expanded(
-                  child: _TabItem(
-                    index: i,
-                    selectedAsset: _tabAssets[i].selected,
-                    unselectedAsset: _tabAssets[i].unselected,
-                    label: ['首页', '积分商城', '服务中心', '我的'][i],
-                    isSelected: i == idx,
-                    onTap: () => _goBranch(i),
-                  ),
-                ),
-              ),
-            ),
+    // iphone_duo：合上/展开横屏时自动切换为右侧竖栏，其余为底部导航。Tab 页面状态由 navigationShell 保持。
+    return DuoNavigationShell(
+      selectedIndex: idx,
+      onDestinationSelected: _goBranch,
+      destinations: [
+        for (int i = 0; i < _tabLabels.length; i++)
+          DuoDestination(
+            icon: Image.asset(_tabAssets[i].unselected, width: 26, height: 26),
+            selectedIcon: Image.asset(_tabAssets[i].selected, width: 26, height: 26),
+            label: _tabLabels[i],
           ),
+      ],
+      // 竖栏存在时，Tab 内容让出右侧竖栏宽度；子树去掉右侧 padding，避免页面内 SafeArea 重复缩进
+      body: RightBarInsetPadding(
+        child: MediaQuery.removePadding(
+          context: context,
+          removeRight: true,
+          child: MainShellScope(hasBottomNavigation: true, child: navigationShell),
         ),
       ),
     );

@@ -15,6 +15,7 @@ import '../providers/offline_activity_detail_provider.dart';
 import '../widgets/activity_detail_info_card.dart';
 import '../widgets/project_detail_hero_image.dart';
 import '../pages/service_activity_booking_form_page.dart';
+import '../../../../app/theme/app_breakpoints.dart';
 
 /// 活动详情页面（活动报名 tab - 真实 API 数据）
 ///
@@ -42,7 +43,7 @@ class ActivityDetailPage extends ConsumerWidget {
         error: (_, _) => Center(
           child: AppError(message: '加载失败，请稍后重试', onRetry: () => ref.invalidate(offlineActivityDetailProvider(activityId))),
         ),
-        data: (detail) => _buildBody(detail),
+        data: (detail) => _buildBody(detail, AppBreakpoints.sideBarInset(context, right: true)),
       ),
       bottomNavigationBar: detailAsync.when(
         loading: () => const SizedBox.shrink(),
@@ -77,7 +78,9 @@ class ActivityDetailPage extends ConsumerWidget {
   /// 底部固定操作栏：已报名时按钮置灰显示"已报名"，可点击时跳转报名表单
   Widget _buildBottomBar(BuildContext context, WidgetRef ref, OfflineActivityDetail detail) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final btnWidth = screenWidth - 60;
+    // iPhone Duo 合上时右侧竖状态栏占用的宽度，按钮需要让开它
+    final rightInset = AppBreakpoints.sideBarInset(context, right: true);
+    final btnWidth = screenWidth - 60 - rightInset;
 
     return Container(
       height: 80,
@@ -88,27 +91,30 @@ class ActivityDetailPage extends ConsumerWidget {
       child: SafeArea(
         top: false,
         bottom: true,
-        child: Center(
-          child: GestureDetector(
-            onTap: detail.isSignup ? () => _onBookTap(context, ref, detail) : null,
-            child: Container(
-              width: btnWidth,
-              height: 51,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.round),
-                gradient: detail.isSignup
-                    ? const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
-                      )
-                    : null,
-                color: detail.isSignup ? null : const Color(0xFFCCCCCC),
-              ),
-              child: Center(
-                child: Text(
-                  detail.isSignup ? '立即报名' : detail.message,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white, height: 1.5),
+        child: Padding(
+          padding: EdgeInsets.only(right: rightInset),
+          child: Center(
+            child: GestureDetector(
+              onTap: detail.isSignup ? () => _onBookTap(context, ref, detail) : null,
+              child: Container(
+                width: btnWidth,
+                height: 51,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.round),
+                  gradient: detail.isSignup
+                      ? const LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
+                        )
+                      : null,
+                  color: detail.isSignup ? null : const Color(0xFFCCCCCC),
+                ),
+                child: Center(
+                  child: Text(
+                    detail.isSignup ? '立即报名' : detail.message,
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white, height: 1.5),
+                  ),
                 ),
               ),
             ),
@@ -118,25 +124,28 @@ class ActivityDetailPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildBody(OfflineActivityDetail detail) {
-    return CustomScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [
-        SliverToBoxAdapter(
-          child: SizedBox(
-            width: double.infinity,
-            child: Column(
-              children: [
-                ProjectDetailHeroImage(heroAsset: detail.postUrl, imageUrls: detail.bannerImages, horizontalPadding: AppSpacing.lg, aspectRatio: 412 / 180),
-                Transform.translate(
-                  offset: const Offset(0, -20),
-                  child: ActivityDetailInfoCard(detail: detail),
-                ),
-              ],
+  Widget _buildBody(OfflineActivityDetail detail, double rightInset) {
+    return Padding(
+      padding: EdgeInsets.only(right: rightInset),
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                children: [
+                  ProjectDetailHeroImage(heroAsset: detail.postUrl, imageUrls: detail.bannerImages, horizontalPadding: AppSpacing.lg, aspectRatio: 412 / 180),
+                  Transform.translate(
+                    offset: const Offset(0, -20),
+                    child: ActivityDetailInfoCard(detail: detail),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

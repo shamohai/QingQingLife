@@ -101,12 +101,7 @@ class ShareCartProductList {
   final int totalCount;
   final List<ShareCartProduct> list;
 
-  const ShareCartProductList({
-    required this.canSubmit,
-    required this.verifyMsg,
-    required this.totalCount,
-    required this.list,
-  });
+  const ShareCartProductList({required this.canSubmit, required this.verifyMsg, required this.totalCount, required this.list});
 
   factory ShareCartProductList.fromJson(Map<String, dynamic> json) {
     final listJson = json['list'] as List<dynamic>? ?? [];

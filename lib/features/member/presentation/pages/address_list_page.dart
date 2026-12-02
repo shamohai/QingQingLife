@@ -15,6 +15,8 @@ import '../../../../core/widgets/app_page_header.dart';
 import '../../domain/repositories/member_repository.dart';
 import '../providers/member_addresses_provider.dart';
 import '../widgets/address_card.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 /// 收货地址列表页（/address）
 ///
@@ -40,6 +42,7 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
   @override
   Widget build(BuildContext context) {
     final addressesAsync = ref.watch(memberAddressesProvider);
+    final rightInset = EdgeBleed.sides(context).right;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -52,7 +55,7 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
             Positioned(
               top: 504,
               left: 0,
-              right: 0,
+              right: rightInset,
               child: IgnorePointer(
                 child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),
               ),
@@ -64,17 +67,25 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
               // the navigation row, while leaving the bottom bar to its own SafeArea.
               top: true,
               bottom: false,
-              child: Column(
-                children: [
-                  _buildNav(context),
-                  const SizedBox(height: _navToCardGap),
-                  Expanded(child: _buildContent(addressesAsync)),
-                ],
+              child: Padding(
+                padding: EdgeInsets.only(right: rightInset),
+                child: Column(
+                  children: [
+                    _buildNav(context),
+                    const SizedBox(height: _navToCardGap),
+                    Expanded(child: _buildContent(addressesAsync)),
+                  ],
+                ),
               ),
             ),
 
             // 底部固定操作栏
-            Align(alignment: Alignment.bottomCenter, child: _buildBottomBar()),
+            Positioned(
+              left: 0,
+              right: rightInset,
+              bottom: 0,
+              child: RightBarInsetPadding(child: _buildBottomBar()),
+            ),
           ],
         ),
       ),
@@ -176,25 +187,27 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
   Widget _buildBottomBar() {
     return Container(
       color: Colors.white,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20.5, 13, 20.5, 30.5),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _onAddAddress,
-            child: Container(
-              height: 43,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(21.5),
-                gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF1F3573), Color(0xFF3050AE)]),
-              ),
-              child: const Padding(
-                padding: EdgeInsets.only(top: 2),
-                child: Text(
-                  '新增收货地址',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white, height: 1.2),
+      child: RightBarInsetPadding(
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20.5, 13, 20.5, 30.5),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: _onAddAddress,
+              child: Container(
+                height: 43,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(21.5),
+                  gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF1F3573), Color(0xFF3050AE)]),
+                ),
+                child: const Padding(
+                  padding: EdgeInsets.only(top: 2),
+                  child: Text(
+                    '新增收货地址',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white, height: 1.2),
+                  ),
                 ),
               ),
             ),

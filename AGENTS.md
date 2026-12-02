@@ -439,6 +439,8 @@ Loading
 
 如果确实需要新的公共组件，应判断其是否具有跨页面复用价值。
 
+**侧边安全区统一规则**：凡判断左右侧 inset 是否属于竖状态栏（iPhone Duo），只允许经由 `AppBreakpoints.sideBarInset`；需要让开右侧竖栏的内容，只允许使用 `RightBarInsetPadding`。禁止在页面中直接读取 `viewPadding` 后自行判断阈值。
+
 ---
 
 # 11. 电商 UI
@@ -496,6 +498,18 @@ BottomNavigation 的每个 Tab 必须保持独立：
 - 丢失滚动位置
 
 禁止为了实现某个页面而破坏已有导航结构。
+
+### 12.1 iPhone Duo 专项适配（不受本文件其他条款约束）
+
+iPhone Duo 为折叠屏 iPhone，其适配属于专项例外，以下规则优先于本文件第 10–12 条中与之冲突的内容：
+
+- 统一使用第三方包 `iphone_duo`（MIT，pub.dev）提供的 iPhone Duo 能力，优先级最高：`DuoScope`（设备环境）、`DuoNavigationShell`（导航壳，竖栏/底栏）、`TwoPane`（双栏）、`DuoBreakpoints.columns`（偶数列网格）、`EdgeBleed` / `EdgeBleedArea` / `HeroBleed`（侧边避让与背景铺满）、`SideToolbar`（竖栏操作列）、`DuoAppBar`、`NoVerticalBar`。只有 `iphone_duo` 没有对应能力时，才允许使用其他方案。
+- 页面侧边避让统一经由 `iphone_duo` 的 `EdgeBleed.sides` 与 `EdgeBleedArea`，禁止在页面中直接读取 `viewPadding` 自行判断阈值。
+- 底部与竖栏 Tab 的图标保留设计 PNG 资源（`DuoDestination.icon` 接受 `Widget`），不得以 `IconData` 替换设计图标。
+- `StatefulShellRoute` 的 Tab 导航结构保留，切换 Tab 时必须保持第 12 条的 Tab 状态保持要求。
+- iOS 原生层（根控制器 `DuoOrientationViewController` 继承 `iphone_duo` 的 `DuoFlutterViewController`，负责展开后的方向修正）可按需修改，但需通过 GitHub Actions 的 `xcode-27` 工作流（iOS 27 SDK）编译后方可合入。
+- 系统标签栏（`UITabBarController`）不再由项目自行移植。
+- 本例外的依据：项目负责人授权，适用于 iPhone Duo 的适配工作。
 
 ---
 

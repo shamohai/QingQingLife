@@ -83,11 +83,7 @@ class CartInfo {
   /// 已选购的商品总金额
   final double currentOrderAmount;
 
-  const CartInfo({
-    required this.cartId,
-    required this.currentProductCount,
-    required this.currentOrderAmount,
-  });
+  const CartInfo({required this.cartId, required this.currentProductCount, required this.currentOrderAmount});
 
   factory CartInfo.fromJson(Map<String, dynamic> json) {
     return CartInfo(

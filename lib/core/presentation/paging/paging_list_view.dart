@@ -108,6 +108,12 @@ class PagingListView<T> extends ConsumerStatefulWidget {
   /// 滚动方向
   final Axis scrollDirection;
 
+  /// 列数；大于 1 时以网格展示（仅纵向）。默认 1，即普通列表。
+  final int columns;
+
+  /// 网格模式下每个单元格的宽高比（宽 / 高）
+  final double gridAspectRatio;
+
   const PagingListView({
     required this.provider,
     required this.itemBuilder,
@@ -123,6 +129,8 @@ class PagingListView<T> extends ConsumerStatefulWidget {
     this.controller,
     this.enablePullToRefresh = true,
     this.scrollDirection = Axis.vertical,
+    this.columns = 1,
+    this.gridAspectRatio = 0.7,
     super.key,
   });
 
@@ -215,22 +223,45 @@ class _PagingListViewState<T> extends ConsumerState<PagingListView<T>> {
       return widget.emptyWidget ?? const Center(child: Text('暂无数据'));
     }
 
-    Widget listView = ListView.separated(
-      controller: widget.shrinkWrap ? null : _scrollController,
-      scrollDirection: widget.scrollDirection,
-      shrinkWrap: widget.shrinkWrap,
-      physics: widget.physics,
-      padding: widget.padding,
-      itemCount: pagingData.items.length + (pagingData.hasMore ? 1 : (pagingData.items.isNotEmpty ? 1 : 0)),
-      separatorBuilder: (context, index) =>
-          widget.separatorBuilder ?? (widget.scrollDirection == Axis.vertical ? const SizedBox(height: 8) : const SizedBox(width: 8)),
-      itemBuilder: (context, index) {
-        if (index == pagingData.items.length) {
-          return _buildFooter(pagingData);
-        }
-        return widget.itemBuilder(context, pagingData.items[index], index);
-      },
-    );
+    Widget listView;
+    if (widget.columns > 1 && widget.scrollDirection == Axis.vertical) {
+      listView = GridView.builder(
+        controller: widget.shrinkWrap ? null : _scrollController,
+        shrinkWrap: widget.shrinkWrap,
+        physics: widget.physics,
+        padding: widget.padding,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: widget.columns,
+          crossAxisSpacing: 10,
+          mainAxisSpacing: 10,
+          childAspectRatio: widget.gridAspectRatio,
+        ),
+        itemCount: pagingData.items.length + (pagingData.hasMore ? 1 : (pagingData.items.isNotEmpty ? 1 : 0)),
+        itemBuilder: (context, index) {
+          if (index == pagingData.items.length) {
+            return _buildFooter(pagingData);
+          }
+          return widget.itemBuilder(context, pagingData.items[index], index);
+        },
+      );
+    } else {
+      listView = ListView.separated(
+        controller: widget.shrinkWrap ? null : _scrollController,
+        scrollDirection: widget.scrollDirection,
+        shrinkWrap: widget.shrinkWrap,
+        physics: widget.physics,
+        padding: widget.padding,
+        itemCount: pagingData.items.length + (pagingData.hasMore ? 1 : (pagingData.items.isNotEmpty ? 1 : 0)),
+        separatorBuilder: (context, index) =>
+            widget.separatorBuilder ?? (widget.scrollDirection == Axis.vertical ? const SizedBox(height: 8) : const SizedBox(width: 8)),
+        itemBuilder: (context, index) {
+          if (index == pagingData.items.length) {
+            return _buildFooter(pagingData);
+          }
+          return widget.itemBuilder(context, pagingData.items[index], index);
+        },
+      );
+    }
 
     if (widget.enablePullToRefresh) {
       return RefreshIndicator(onRefresh: () async => await _getNotifier()?.refresh(), child: listView);

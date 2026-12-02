@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../features/auth/presentation/providers/auth_provider.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 注销协议页（/member/account-deletion）
 ///
@@ -161,7 +162,7 @@ class _AccountDeletionPageState extends ConsumerState<AccountDeletionPage> {
             ),
 
             // ── 底部固定操作栏 ─────────────────────────────────────────
-            Positioned(left: 0, right: 0, bottom: 0, child: _buildBottomBar(context)),
+            Positioned(left: 0, right: 0, bottom: 0, child: RightBarInsetPadding(child: _buildBottomBar(context))),
           ],
         ),
       ),

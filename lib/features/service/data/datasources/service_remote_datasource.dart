@@ -9,6 +9,7 @@ import '../../domain/models/share_cart_template_detail_model.dart';
 import '../../domain/models/share_cart_product_model.dart';
 import '../../domain/models/share_cart_candidate_model.dart';
 import '../../domain/models/service_submit_order_model.dart';
+import '../../domain/models/shared_cart_info_model.dart';
 import '../../domain/models/offline_activity_item.dart';
 import '../../domain/models/offline_activity_detail_model.dart';
 import '../../domain/models/reservation_service_item.dart';
@@ -150,6 +151,15 @@ class ServiceRemoteDataSource implements ServiceRepository {
       },
     );
     return response;
+  }
+
+  @override
+  Future<ApiResponse<SharedCartInfo>> getSharedCartInfo(int shareCartId, String cartCode) async {
+    return apiClient.post<SharedCartInfo>(
+      '/api/groupmall/sharecart/getsharecartinfo',
+      data: <String, dynamic>{'sharecartid': shareCartId, 'cartcode': cartCode},
+      fromJson: (dynamic json) => SharedCartInfo.fromJson(json as Map<String, dynamic>),
+    );
   }
 
   @override

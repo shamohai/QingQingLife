@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:iphone_duo/iphone_duo.dart';
+
 import '../../../../../app/theme/app_colors.dart';
 import '../utils/butler_mini_program_launcher.dart';
 
@@ -13,6 +15,11 @@ class PointsFloatingButtons extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 竖栏存在时，管家服务移入右侧竖栏底部（见 ButlerServiceRailButton）
+    // 竖栏模式：管家服务由 iphone_duo 的 SideToolbar 绘制到右侧竖栏，不占据页面位置
+    if (context.barEdge != null) {
+      return const SideToolbar(items: [ButlerServiceRailButton()], child: SizedBox.shrink());
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -30,6 +37,29 @@ class PointsFloatingButtons extends ConsumerWidget {
           onTap: onServiceTap ?? () => launchButlerMiniProgram(context, ref),
         ),
       ],
+    );
+  }
+}
+
+/// 右侧竖栏底部的管家服务按钮（竖栏模式下替代 PointsFloatingButtons）
+class ButlerServiceRailButton extends ConsumerWidget {
+  const ButlerServiceRailButton({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return SideToolbarButton(
+      icon: Image.asset(
+        'assets/images/points/icon-service.png',
+        width: 20,
+        height: 20,
+        color: Colors.white,
+      ),
+      tooltip: '管家服务',
+      onPressed: () => launchButlerMiniProgram(context, ref),
+      size: 36,
+      iconSize: 20,
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.white,
     );
   }
 }

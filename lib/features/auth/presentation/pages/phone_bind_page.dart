@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/auth_redirect.dart';
 import '../../../../app/router/route_names.dart';
 import '../providers/auth_provider.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 绑定手机号页（微信授权后补手机号）
 ///
@@ -203,98 +204,100 @@ class _PhoneBindPageState extends ConsumerState<PhoneBindPage> {
           // ),
 
           // ── 主内容 ──
-          SafeArea(
-            top: true,
-            bottom: true,
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return SingleChildScrollView(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                    child: IntrinsicHeight(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const SizedBox(height: 60),
-                          // 品牌标题
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(sidePad, f(40, min: 28), sidePad, 0),
-                            child: Text(
-                              '欢迎使用\n青轻生活馆',
-                              style: TextStyle(fontSize: fsTitle, fontWeight: FontWeight.w600, color: Colors.black, height: 1.39, letterSpacing: -2),
-                              textAlign: TextAlign.left,
+          RightBarInsetPadding(
+            child: SafeArea(
+              top: true,
+              bottom: true,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                      child: IntrinsicHeight(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 60),
+                            // 品牌标题
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(sidePad, f(40, min: 28), sidePad, 0),
+                              child: Text(
+                                '欢迎使用\n青轻生活馆',
+                                style: TextStyle(fontSize: fsTitle, fontWeight: FontWeight.w600, color: Colors.black, height: 1.39, letterSpacing: -2),
+                                textAlign: TextAlign.left,
+                              ),
                             ),
-                          ),
 
-                          // 手机号字段
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(sidePad, f(56, min: 40), sidePad, 0),
-                            child: _buildLabeledInput(label: '手机号', labelSize: fsLabel, inputH: inputH, fsInput: fsInput),
-                          ),
+                            // 手机号字段
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(sidePad, f(56, min: 40), sidePad, 0),
+                              child: _buildLabeledInput(label: '手机号', labelSize: fsLabel, inputH: inputH, fsInput: fsInput),
+                            ),
 
-                          // 验证码字段（输入框内含发送验证码）
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(sidePad, f(24, min: 18), sidePad, 0),
-                            child: _buildLabeledCodeInput(labelSize: fsLabel, inputH: inputH, fsInput: fsInput, fsSend: fsSend, sidePad: sidePad),
-                          ),
-                          const SizedBox(height: 20),
-                          // 主按钮
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(sidePad, f(40, min: 28), sidePad, 0),
-                            child: SizedBox(
-                              height: ctaH,
-                              child: GestureDetector(
-                                onTap: _submitting ? null : _bindPhone,
-                                child: Container(
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: _buttonBlue.withValues(alpha: _submitting ? 0.7 : 1.0),
-                                    borderRadius: BorderRadius.circular(32),
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Text(
-                                    '立即登录',
-                                    style: TextStyle(fontSize: fsCta, color: Colors.white, height: 1.39),
+                            // 验证码字段（输入框内含发送验证码）
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(sidePad, f(24, min: 18), sidePad, 0),
+                              child: _buildLabeledCodeInput(labelSize: fsLabel, inputH: inputH, fsInput: fsInput, fsSend: fsSend, sidePad: sidePad),
+                            ),
+                            const SizedBox(height: 20),
+                            // 主按钮
+                            Padding(
+                              padding: EdgeInsets.fromLTRB(sidePad, f(40, min: 28), sidePad, 0),
+                              child: SizedBox(
+                                height: ctaH,
+                                child: GestureDetector(
+                                  onTap: _submitting ? null : _bindPhone,
+                                  child: Container(
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      color: _buttonBlue.withValues(alpha: _submitting ? 0.7 : 1.0),
+                                      borderRadius: BorderRadius.circular(32),
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Text(
+                                      '立即登录',
+                                      style: TextStyle(fontSize: fsCta, color: Colors.white, height: 1.39),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
 
-                          const Spacer(),
+                            const Spacer(),
 
-                          // 底部协议（文案，无 checkbox）
-                          Padding(
-                            padding: EdgeInsets.only(bottom: f(20, min: 12), top: 40),
-                            child: Center(
-                              child: RichText(
-                                textAlign: TextAlign.center,
-                                text: TextSpan(
-                                  style: TextStyle(fontSize: fsAgreement, color: _textGray, height: 1.17),
-                                  children: [
-                                    const TextSpan(text: '登录及接受'),
-                                    TextSpan(
-                                      text: '《用户服务协议》',
-                                      recognizer: _serviceAgreementTap,
-                                      style: TextStyle(color: _linkBlue, fontWeight: FontWeight.w500),
-                                    ),
-                                    const TextSpan(text: '和'),
-                                    TextSpan(
-                                      text: '《用户隐私政策》',
-                                      recognizer: _privacyPolicyTap,
-                                      style: TextStyle(color: _linkBlue, fontWeight: FontWeight.w500),
-                                    ),
-                                  ],
+                            // 底部协议（文案，无 checkbox）
+                            Padding(
+                              padding: EdgeInsets.only(bottom: f(20, min: 12), top: 40),
+                              child: Center(
+                                child: RichText(
+                                  textAlign: TextAlign.center,
+                                  text: TextSpan(
+                                    style: TextStyle(fontSize: fsAgreement, color: _textGray, height: 1.17),
+                                    children: [
+                                      const TextSpan(text: '登录及接受'),
+                                      TextSpan(
+                                        text: '《用户服务协议》',
+                                        recognizer: _serviceAgreementTap,
+                                        style: TextStyle(color: _linkBlue, fontWeight: FontWeight.w500),
+                                      ),
+                                      const TextSpan(text: '和'),
+                                      TextSpan(
+                                        text: '《用户隐私政策》',
+                                        recognizer: _privacyPolicyTap,
+                                        style: TextStyle(color: _linkBlue, fontWeight: FontWeight.w500),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                );
-              },
+                  );
+                },
+              ),
             ),
           ),
         ],

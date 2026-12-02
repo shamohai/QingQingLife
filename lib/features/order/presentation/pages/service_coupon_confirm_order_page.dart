@@ -15,6 +15,7 @@ import '../../../points/mall/presentation/widgets/confirm_order_header.dart';
 import '../../domain/entities/service_coupon_order.dart';
 import '../providers/service_coupon_order_provider.dart';
 import 'mall_payment_success_page.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 服务券支付订单确认页。
 ///
@@ -73,8 +74,8 @@ class _ServiceCouponConfirmOrderPageState extends ConsumerState<ServiceCouponCon
     return Scaffold(
       backgroundColor: AppColors.servicePageBackground,
       appBar: ConfirmOrderNavBar(onBack: () => context.pop()),
-      body: body,
-      bottomNavigationBar: bottomNavigationBar,
+      body: RightBarInsetPadding(child: body),
+      bottomNavigationBar: bottomNavigationBar != null ? RightBarInsetPadding(child: bottomNavigationBar) : null,
     );
   }
 
