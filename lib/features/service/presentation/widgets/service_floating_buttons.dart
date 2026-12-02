@@ -58,7 +58,15 @@ class ServiceRecordsRailButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _FloatButton(label: '预约\n记录', onTap: () => context.push(RouteNames.serviceRecords));
+    return SideToolbarButton(
+      icon: const Icon(Icons.assignment_outlined, size: 20, color: Colors.white),
+      tooltip: '预约记录',
+      onPressed: () => context.push(RouteNames.serviceRecords),
+      size: 36,
+      iconSize: 20,
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.white,
+    );
   }
 }
 

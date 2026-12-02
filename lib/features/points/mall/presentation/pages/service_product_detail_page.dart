@@ -14,7 +14,6 @@ import '../../../../../app/theme/app_spacing.dart';
 import '../widgets/product_info_card.dart';
 import '../widgets/product_visual_card.dart';
 import '../../data/models/service_product_detail_model.dart';
-import '../../../../../app/theme/app_breakpoints.dart';
 import '../../../../../core/widgets/side_action_rail.dart';
 
 /// 积分商城服务商品详情页

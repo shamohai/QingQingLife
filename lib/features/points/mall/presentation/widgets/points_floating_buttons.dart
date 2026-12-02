@@ -47,7 +47,20 @@ class ButlerServiceRailButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return _FloatingButton(asset: 'assets/images/points/icon-service.png', label: '管家服务', iconSize: 20, onTap: () => launchButlerMiniProgram(context, ref));
+    return SideToolbarButton(
+      icon: Image.asset(
+        'assets/images/points/icon-service.png',
+        width: 20,
+        height: 20,
+        color: Colors.white,
+      ),
+      tooltip: '管家服务',
+      onPressed: () => launchButlerMiniProgram(context, ref),
+      size: 36,
+      iconSize: 20,
+      backgroundColor: AppColors.primary,
+      foregroundColor: Colors.white,
+    );
   }
 }
 

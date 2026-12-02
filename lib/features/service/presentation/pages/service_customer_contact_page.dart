@@ -18,6 +18,7 @@ import 'package:qingqinglife/features/points/mall/presentation/utils/butler_mini
 
 import '../../domain/models/share_cart_template_detail_model.dart';
 import '../providers/share_cart_template_detail_provider.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 购酒享服务「付款提示 / 联系客服」页面
 ///
@@ -55,30 +56,34 @@ class ServiceCustomerContactPage extends ConsumerWidget {
       loading: () => Scaffold(
         backgroundColor: AppColors.servicePageBackground,
         body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: _NavRow(title: title, onBack: () => context.pop()),
-              ),
-              const Expanded(child: Center(child: AppLoading())),
-            ],
+          child: RightBarInsetPadding(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: _NavRow(title: title, onBack: () => context.pop()),
+                ),
+                const Expanded(child: Center(child: AppLoading())),
+              ],
+            ),
           ),
         ),
       ),
       error: (_, _) => Scaffold(
         backgroundColor: AppColors.servicePageBackground,
         body: SafeArea(
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: _NavRow(title: title, onBack: () => context.pop()),
-              ),
-              Expanded(
-                child: AppError(message: '加载失败，请稍后重试', onRetry: () => ref.invalidate(shareCartTemplateDetailProvider(templateId!))),
-              ),
-            ],
+          child: RightBarInsetPadding(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: _NavRow(title: title, onBack: () => context.pop()),
+                ),
+                Expanded(
+                  child: AppError(message: '加载失败，请稍后重试', onRetry: () => ref.invalidate(shareCartTemplateDetailProvider(templateId!))),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -91,26 +96,28 @@ class ServiceCustomerContactPage extends ConsumerWidget {
     return Scaffold(
       backgroundColor: AppColors.servicePageBackground,
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              child: _NavRow(title: title, onBack: () => context.pop()),
-            ),
-            Expanded(
-              child: serviceInfo.when(
-                loading: () => const AppLoading(),
-                error: (_, _) => AppError(message: '客服信息加载失败，请稍后重试', onRetry: () => ref.invalidate(butlerMiniProgramInfoProvider)),
-                data: (info) {
-                  final defaultInfo = info?.defaultConfig;
-                  if (defaultInfo == null) {
-                    return AppError(message: '暂无普通客服信息', onRetry: () => ref.invalidate(butlerMiniProgramInfoProvider));
-                  }
-                  return _DefaultCustomerServiceContent(info: defaultInfo);
-                },
+        child: RightBarInsetPadding(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: _NavRow(title: title, onBack: () => context.pop()),
               ),
-            ),
-          ],
+              Expanded(
+                child: serviceInfo.when(
+                  loading: () => const AppLoading(),
+                  error: (_, _) => AppError(message: '客服信息加载失败，请稍后重试', onRetry: () => ref.invalidate(butlerMiniProgramInfoProvider)),
+                  data: (info) {
+                    final defaultInfo = info?.defaultConfig;
+                    if (defaultInfo == null) {
+                      return AppError(message: '暂无普通客服信息', onRetry: () => ref.invalidate(butlerMiniProgramInfoProvider));
+                    }
+                    return _DefaultCustomerServiceContent(info: defaultInfo);
+                  },
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -128,40 +135,42 @@ class ServiceCustomerContactPage extends ConsumerWidget {
       backgroundColor: AppColors.servicePageBackground,
       body: SafeArea(
         bottom: false,
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              sliver: SliverToBoxAdapter(
-                child: _NavRow(title: title, onBack: () => context.pop()),
-              ),
-            ),
-            if (!hasContent) const SliverFillRemaining(hasScrollBody: false, child: AppEmpty(message: '暂无客服信息')),
-            if (info.qrCodeUrl.isNotEmpty)
+        child: RightBarInsetPadding(
+          child: CustomScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 sliver: SliverToBoxAdapter(
-                  child: Padding(padding: const EdgeInsets.only(top: 10), child: _QrCodeCard(info)),
+                  child: _NavRow(title: title, onBack: () => context.pop()),
                 ),
               ),
-            if (info.phoneNumber.isNotEmpty || info.phoneLabel.isNotEmpty || info.phoneSubtitle.isNotEmpty)
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                sliver: SliverToBoxAdapter(
-                  child: Padding(padding: const EdgeInsets.only(top: 10), child: _PhoneCard(info)),
+              if (!hasContent) const SliverFillRemaining(hasScrollBody: false, child: AppEmpty(message: '暂无客服信息')),
+              if (info.qrCodeUrl.isNotEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  sliver: SliverToBoxAdapter(
+                    child: Padding(padding: const EdgeInsets.only(top: 10), child: _QrCodeCard(info)),
+                  ),
                 ),
-              ),
-            if (info.descriptionHtml.isNotEmpty)
-              SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                sliver: SliverToBoxAdapter(
-                  child: Padding(padding: const EdgeInsets.only(top: 10), child: _RulesCard(info)),
+              if (info.phoneNumber.isNotEmpty || info.phoneLabel.isNotEmpty || info.phoneSubtitle.isNotEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  sliver: SliverToBoxAdapter(
+                    child: Padding(padding: const EdgeInsets.only(top: 10), child: _PhoneCard(info)),
+                  ),
                 ),
-              ),
-            // 底部收尾留白（设计 home indicator 区不实现，由系统安全区渲染）
-            const SliverToBoxAdapter(child: SizedBox(height: 60)),
-          ],
+              if (info.descriptionHtml.isNotEmpty)
+                SliverPadding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  sliver: SliverToBoxAdapter(
+                    child: Padding(padding: const EdgeInsets.only(top: 10), child: _RulesCard(info)),
+                  ),
+                ),
+              // 底部收尾留白（设计 home indicator 区不实现，由系统安全区渲染）
+              const SliverToBoxAdapter(child: SizedBox(height: 60)),
+            ],
+          ),
         ),
       ),
     );

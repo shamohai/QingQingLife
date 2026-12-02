@@ -14,6 +14,7 @@ import '../widgets/confirm_order_bottom_bar.dart';
 import '../widgets/confirm_order_header.dart';
 import '../widgets/confirm_order_product_card.dart';
 import '../widgets/confirm_order_redeemer_form.dart';
+import '../../../../../core/widgets/right_bar_inset_padding.dart';
 
 class ConfirmOrderPage extends ConsumerWidget {
   final String productId;
@@ -32,29 +33,31 @@ class ConfirmOrderPage extends ConsumerWidget {
       }
     });
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFF3F5F7),
-      appBar: ConfirmOrderNavBar(onBack: () => Navigator.of(context).pop()),
-      body: orderState.preOrderInfoAsync.when(
-        loading: () => const Center(child: AppLoading()),
-        error: (error, stack) => Center(
-          child: AppError(message: '预下单信息加载失败: $error', onRetry: () => ref.invalidate(pointsConfirmOrderProvider(arg))),
+    return RightBarInsetPadding(
+      child: Scaffold(
+        backgroundColor: const Color(0xFFF3F5F7),
+        appBar: ConfirmOrderNavBar(onBack: () => Navigator.of(context).pop()),
+        body: orderState.preOrderInfoAsync.when(
+          loading: () => const Center(child: AppLoading()),
+          error: (error, stack) => Center(
+            child: AppError(message: '预下单信息加载失败: $error', onRetry: () => ref.invalidate(pointsConfirmOrderProvider(arg))),
+          ),
+          data: (preInfo) {
+            final product = preInfo.product;
+            if (product == null) {
+              return const Center(child: AppError(message: '订单商品信息缺失，请返回重试'));
+            }
+            return _buildContent(context, ref, product, arg, orderState, preInfo);
+          },
         ),
-        data: (preInfo) {
-          final product = preInfo.product;
-          if (product == null) {
-            return const Center(child: AppError(message: '订单商品信息缺失，请返回重试'));
-          }
-          return _buildContent(context, ref, product, arg, orderState, preInfo);
-        },
-      ),
-      bottomNavigationBar: orderState.preOrderInfoAsync.when(
-        data: (preInfo) {
-          final product = preInfo.product;
-          return product == null ? const SizedBox(height: 56) : _buildBottomBar(ref, arg, product);
-        },
-        loading: () => const SizedBox(height: 56),
-        error: (_, _) => const SizedBox(height: 56),
+        bottomNavigationBar: orderState.preOrderInfoAsync.when(
+          data: (preInfo) {
+            final product = preInfo.product;
+            return product == null ? const SizedBox(height: 56) : _buildBottomBar(ref, arg, product);
+          },
+          loading: () => const SizedBox(height: 56),
+          error: (_, _) => const SizedBox(height: 56),
+        ),
       ),
     );
   }

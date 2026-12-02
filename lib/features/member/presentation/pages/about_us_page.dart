@@ -9,6 +9,7 @@ import 'package:qingqinglife/core/logging/app_logger.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 /// 关于我们页（/member/about-us）
 ///
@@ -53,6 +54,8 @@ class _AboutUsPageState extends State<AboutUsPage> {
 
   @override
   Widget build(BuildContext context) {
+    final rightInset = EdgeBleed.sides(context).right;
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
@@ -66,7 +69,7 @@ class _AboutUsPageState extends State<AboutUsPage> {
             // ── 底部湖面插画（全宽，与屏幕底部留白同设计稿）─────────────
             Positioned(
               left: 0,
-              right: 0,
+              right: rightInset,
               bottom: 51,
               child: IgnorePointer(
                 child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),

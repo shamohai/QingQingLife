@@ -10,6 +10,7 @@ import '../providers/user_profile_provider.dart';
 import '../widgets/account_security_card.dart';
 import '../widgets/user_avatar_image.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 /// 账号安全页（/member/personal-info）
 ///
@@ -44,6 +45,7 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
   @override
   Widget build(BuildContext context) {
     final profileState = ref.watch(userProfileProvider);
+    final rightInset = EdgeBleed.sides(context).right;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -55,27 +57,30 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
           fit: StackFit.expand,
           children: [
             // ── 顶部插画背景（底部渐隐，不随内容滚动）─────────────────
-            Positioned(top: 0, left: 0, right: 0, child: _buildBanner()),
+            Positioned(top: 0, left: 0, right: rightInset, child: _buildBanner()),
 
             // ── 前景内容 ───────────────────────────────────────────────
             SafeArea(
               bottom: false,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.only(bottom: _barHeight + MediaQuery.paddingOf(context).bottom + AppSpacing.lg),
-                child: Column(
-                  children: [
-                    _buildNavBar(context),
-                    // 标题栏统一为 44 高，收回差值以保持头像在设计稿中的位置。
-                    const SizedBox(height: 74.7),
-                    _buildHeader(profileState),
-                  ],
+              child: Padding(
+                padding: EdgeInsets.only(right: rightInset),
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.only(bottom: _barHeight + MediaQuery.paddingOf(context).bottom + AppSpacing.lg),
+                  child: Column(
+                    children: [
+                      _buildNavBar(context),
+                      // 标题栏统一为 44 高，收回差值以保持头像在设计稿中的位置。
+                      const SizedBox(height: 74.7),
+                      _buildHeader(profileState),
+                    ],
+                  ),
                 ),
               ),
             ),
 
             // ── 底部操作栏（固定，不随内容滚动）────────────────────────
-            Positioned(left: 0, right: 0, bottom: 0, child: RightBarInsetPadding(child: _buildBottomBar(context))),
+            Positioned(left: 0, right: rightInset, bottom: 0, child: RightBarInsetPadding(child: _buildBottomBar(context))),
           ],
         ),
       ),

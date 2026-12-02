@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -47,6 +48,7 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(memberLevelProvider);
+    final isDuo = context.barEdge != null;
     // 等级列表由 getRankList 异步返回，首次加载完成前为空
     final hasLevels = state.levels.isNotEmpty;
 
@@ -65,9 +67,12 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
                   // ── 蓝色渐变区：返回栏 + 等级页签 + 等级卡片 + 每月权益 ──
                   Container(
                     width: double.infinity,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF9ACBF4), Color(0xFF6FA3EA)]),
+                    margin: isDuo ? const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: 8) : EdgeInsets.zero,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF9ACBF4), Color(0xFF6FA3EA)]),
+                      borderRadius: isDuo ? BorderRadius.circular(16) : BorderRadius.zero,
                     ),
+                    clipBehavior: isDuo ? Clip.antiAlias : Clip.none,
                     child: SafeArea(
                       bottom: false,
                       child: Column(

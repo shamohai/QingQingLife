@@ -38,40 +38,40 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
         textTheme: baseTheme.textTheme.apply(fontFamily: 'PingFang HK', fontFamilyFallback: fallbackFonts),
         primaryTextTheme: baseTheme.primaryTextTheme.apply(fontFamily: 'PingFang HK', fontFamilyFallback: fallbackFonts),
       ),
-      child: Scaffold(
-        backgroundColor: AppColors.servicePageBackground,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            children: [
-              MallConfirmOrderHeader(address: state.address, onEditAddress: () => _showAddressSheet(context)),
-              Expanded(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 24),
-                  child: Column(
-                    children: [
-                      MallConfirmOrderProductCard(
-                        state: state,
-                        onIncrement: () => ref.read(confirmOrderProvider.notifier).increment(),
-                        onDecrement: () => ref.read(confirmOrderProvider.notifier).decrement(),
-                      ),
-                      const SizedBox(height: 10),
-                      MallConfirmOrderAmountCard(state: state, onInvoiceTap: () => _showInvoicePage(context), onCouponTap: () => _showCouponSheet(context)),
-                      const SizedBox(height: 10),
-                      MallConfirmOrderPaymentCard(
-                        selected: state.paymentMethod == '微信支付',
-                        onTap: () => ref.read(confirmOrderProvider.notifier).setPaymentMethod('微信支付'),
-                      ),
-                    ],
+      child: RightBarInsetPadding(
+        child: Scaffold(
+          backgroundColor: AppColors.servicePageBackground,
+          body: SafeArea(
+            bottom: false,
+            child: Column(
+              children: [
+                MallConfirmOrderHeader(address: state.address, onEditAddress: () => _showAddressSheet(context)),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 24),
+                    child: Column(
+                      children: [
+                        MallConfirmOrderProductCard(
+                          state: state,
+                          onIncrement: () => ref.read(confirmOrderProvider.notifier).increment(),
+                          onDecrement: () => ref.read(confirmOrderProvider.notifier).decrement(),
+                        ),
+                        const SizedBox(height: 10),
+                        MallConfirmOrderAmountCard(state: state, onInvoiceTap: () => _showInvoicePage(context), onCouponTap: () => _showCouponSheet(context)),
+                        const SizedBox(height: 10),
+                        MallConfirmOrderPaymentCard(
+                          selected: state.paymentMethod == '微信支付',
+                          onTap: () => ref.read(confirmOrderProvider.notifier).setPaymentMethod('微信支付'),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-        bottomNavigationBar: RightBarInsetPadding(
-          child: MallConfirmOrderBottomBar(state: state, onSubmit: state.canSubmit ? () => _submit(context) : null),
+          bottomNavigationBar: MallConfirmOrderBottomBar(state: state, onSubmit: state.canSubmit ? () => _submit(context) : null),
         ),
       ),
     );

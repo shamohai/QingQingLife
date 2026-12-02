@@ -12,6 +12,7 @@ import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
 import '../providers/all_orders_provider.dart';
 import '../widgets/order_card.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 全部订单页面（商城订单 + 积分订单 + 服务订单混合展示）
 class AllOrdersPage extends ConsumerStatefulWidget {
@@ -86,50 +87,52 @@ class _AllOrdersPageState extends ConsumerState<AllOrdersPage> {
           children: [
             Container(height: MediaQuery.paddingOf(context).top, color: Colors.white),
             Expanded(
-              child: SafeArea(
-                top: false,
-                child: RefreshIndicator(
-                  onRefresh: notifier.loadOrders,
-                  child: CustomScrollView(
-                    controller: _scrollController,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    slivers: [
-                      // 白色头部区域（包含顶部导航栏与二级 Tab 导航栏）
-                      SliverToBoxAdapter(
-                        child: _HeaderSection(controller: _searchController, onSearch: _search),
-                      ),
-                      if (state.isLoading && state.orders.isNotEmpty) const SliverToBoxAdapter(child: LinearProgressIndicator()),
-                      // 订单列表（灰色背景滚动区域）
-                      SliverPadding(
-                        padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.md, AppSpacing.compactPageMargin, AppSpacing.xxl),
-                        sliver: state.isLoading && state.orders.isEmpty
-                            ? const SliverToBoxAdapter(child: Center(child: AppLoading()))
-                            : state.orders.isEmpty && state.error != null
-                            ? SliverToBoxAdapter(
-                                child: AppError(message: state.error!, onRetry: notifier.loadOrders),
-                              )
-                            : state.orders.isEmpty
-                            ? const SliverToBoxAdapter(child: AppEmpty(message: '暂无订单'))
-                            : SliverList.builder(
-                                itemCount: state.orders.length,
-                                itemBuilder: (context, index) =>
-                                    OrderCard(item: state.orders[index], onCancelOrder: notifier.cancelOrder, onConfirmReceived: notifier.confirmReceived),
-                              ),
-                      ),
-                      if (state.orders.isNotEmpty)
+              child: RightBarInsetPadding(
+                child: SafeArea(
+                  top: false,
+                  child: RefreshIndicator(
+                    onRefresh: notifier.loadOrders,
+                    child: CustomScrollView(
+                      controller: _scrollController,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      slivers: [
+                        // 白色头部区域（包含顶部导航栏与二级 Tab 导航栏）
                         SliverToBoxAdapter(
-                          child: Padding(
-                            padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
-                            child: state.isLoadingMore
-                                ? const Center(child: AppLoading())
-                                : Center(
-                                    child: state.hasMore
-                                        ? TextButton(onPressed: notifier.loadMore, child: const Text('加载更多'))
-                                        : const Text('没有更多订单了', style: TextStyle(color: AppColors.onSurfaceVariant)),
-                                  ),
-                          ),
+                          child: _HeaderSection(controller: _searchController, onSearch: _search),
                         ),
-                    ],
+                        if (state.isLoading && state.orders.isNotEmpty) const SliverToBoxAdapter(child: LinearProgressIndicator()),
+                        // 订单列表（灰色背景滚动区域）
+                        SliverPadding(
+                          padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.md, AppSpacing.compactPageMargin, AppSpacing.xxl),
+                          sliver: state.isLoading && state.orders.isEmpty
+                              ? const SliverToBoxAdapter(child: Center(child: AppLoading()))
+                              : state.orders.isEmpty && state.error != null
+                              ? SliverToBoxAdapter(
+                                  child: AppError(message: state.error!, onRetry: notifier.loadOrders),
+                                )
+                              : state.orders.isEmpty
+                              ? const SliverToBoxAdapter(child: AppEmpty(message: '暂无订单'))
+                              : SliverList.builder(
+                                  itemCount: state.orders.length,
+                                  itemBuilder: (context, index) =>
+                                      OrderCard(item: state.orders[index], onCancelOrder: notifier.cancelOrder, onConfirmReceived: notifier.confirmReceived),
+                                ),
+                        ),
+                        if (state.orders.isNotEmpty)
+                          SliverToBoxAdapter(
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                              child: state.isLoadingMore
+                                  ? const Center(child: AppLoading())
+                                  : Center(
+                                      child: state.hasMore
+                                          ? TextButton(onPressed: notifier.loadMore, child: const Text('加载更多'))
+                                          : const Text('没有更多订单了', style: TextStyle(color: AppColors.onSurfaceVariant)),
+                                    ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
