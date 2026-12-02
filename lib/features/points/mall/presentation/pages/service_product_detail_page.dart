@@ -61,10 +61,9 @@ class ServiceProductDetailPage extends ConsumerWidget {
         final twoPane = TwoPane.fits(context);
 
         return SideActionRail(
-          actions: [
-            SideRailAction(icon: Icons.arrow_back_ios_new, tooltip: '返回', onTap: () => context.pop()),
-            SideRailAction(icon: Icons.share_outlined, tooltip: '分享', onTap: () => _share(context, product)),
-          ],
+          // 返回由窗口级 WindowRailButtons 统一提供，这里只保留分享，并排在返回按钮下方
+          top: SideToolbar.topOf(context) + 44,
+          actions: [SideRailAction(icon: Icons.share_outlined, tooltip: '分享', onTap: () => _share(context, product))],
           child: twoPane ? _buildTwoPane(context, ref, product, available, rightInset) : _buildSingle(context, ref, product, rightInset),
         );
       },
