@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../features/points/mall/presentation/utils/butler_mini_program_launcher.dart';
@@ -52,16 +53,20 @@ class WindowRailButtons extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouter);
     return ListenableBuilder(
-      listenable: router.routeInformationProvider,
+      listenable: Listenable.merge([router.routeInformationProvider, routeStackRevision]),
       builder: (context, _) {
         final location = router.routeInformationProvider.value.uri.path;
         final show = context.barEdge != null && onScreen(context);
         final isTabRoot = _tabRoots.contains(location);
         final isServiceRoot = location == RouteNames.service;
+        // [DIAG-临时] 返回按钮与底栏来源诊断
+        final diagCanPop = router.canPop();
+        final diagShell = router.routerDelegate.currentConfiguration.matches.any((m) => m is ShellRouteMatch);
 
         // 基准高度与 Tab 栏底部对齐（安全区 + bottomGap）；Tab 根页面再抬高到 Tab 栏上方
         final baseBottom = context.windowInsets.bottom + _tabStyle.bottomGap;
-        final bottom = isTabRoot ? baseBottom + _tabBarHeight + _gapAboveTabBar : baseBottom;
+        // 管家服务位置统一：所有页面都与「Tab 栏上方」对齐（无 Tab 栏的页面也留出同样的高度，保证位置一致）
+        final bottom = baseBottom + _tabBarHeight + _gapAboveTabBar;
 
         final railButtons = <Widget>[
           if (isServiceRoot)
@@ -101,7 +106,7 @@ class WindowRailButtons extends ConsumerWidget {
                   color: const Color(0xCC000000),
                   padding: const EdgeInsets.all(4),
                   child: Text(
-                    'loc=$location tab=$isTabRoot\n'
+                    'loc=$location tab=$isTabRoot canPop=$diagCanPop shell=$diagShell\n'
                     'barEdge=${context.barEdge} scope=${BarEdgeScope.maybeOf(context)?.edge}\n'
                     'win=${context.windowSize.width.toStringAsFixed(0)}x${context.windowSize.height.toStringAsFixed(0)} '
                     'onScreen=${onScreen(context)}\n'
