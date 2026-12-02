@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../../app/router/route_names.dart';
 import '../../../../../app/theme/app_spacing.dart';
@@ -27,6 +28,15 @@ const _kPointsBannerAssets = [
   'assets/images/points/banner3.png',
   'assets/images/points/banner4.png',
 ];
+
+/// 展开态 Banner 高度：按设计稿 414:260 比例换算，增量取 60%（与首页轮播图一致）
+/// 高度 = 260 + (等比例高度 − 260) × 0.6；Banner 为全宽，不留左右边距
+double _pointsBannerHeightFor(double screenWidth) {
+  const baseHeight = 260.0;
+  const expandedScale = 0.6;
+  final proportionalHeight = screenWidth * baseHeight / 414;
+  return baseHeight + (proportionalHeight - baseHeight) * expandedScale;
+}
 
 class _PointsMallPageState extends ConsumerState<PointsMallPage> {
   int _activeCategoryId = 0;
@@ -65,13 +75,15 @@ class _PointsMallPageState extends ConsumerState<PointsMallPage> {
                   child: Builder(
                     builder: (context) {
                       final statusBarHeight = MediaQuery.of(context).padding.top;
+                      // 非展开态固定 260；iPhone Duo 展开时按设计稿 414:260 换算后的增量取 60%，与首页轮播图一致
+                      final bannerHeight = TwoPane.fits(context) ? _pointsBannerHeightFor(MediaQuery.sizeOf(context).width) : 260.0;
                       return Stack(
                         children: [
                           Padding(
                             padding: EdgeInsets.only(top: statusBarHeight),
                             child: SizedBox(
-                              height: 260,
-                              child: PointsBanner(imageUrl: _kPointsBannerAssets[0], imageUrls: _kPointsBannerAssets, height: 260),
+                              height: bannerHeight,
+                              child: PointsBanner(imageUrl: _kPointsBannerAssets[0], imageUrls: _kPointsBannerAssets, height: bannerHeight),
                             ),
                           ),
 

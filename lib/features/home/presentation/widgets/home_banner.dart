@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/router/route_names.dart';
@@ -108,6 +109,16 @@ class _HomeBannerState extends State<HomeBanner> {
     }
   }
 
+  /// 展开态高度：按设计稿 414:220 比例换算后的增量取 60%，避免轮播图过高挤占下方内容。
+  /// 高度 = 220 + (等比例高度 − 220) × 0.6；外层左右各有 [AppSpacing.compactPageMargin] 留白。
+  double _bannerHeightFor(double screenWidth) {
+    const baseHeight = 220.0;
+    const expandedScale = 0.6;
+    final contentWidth = screenWidth - AppSpacing.compactPageMargin * 2;
+    final proportionalHeight = contentWidth * baseHeight / 414;
+    return baseHeight + (proportionalHeight - baseHeight) * expandedScale;
+  }
+
   Widget _buildImage(CarouselBanner banner) {
     final url = banner.imageUrl;
     if (url.startsWith('assets/')) {
@@ -131,13 +142,15 @@ class _HomeBannerState extends State<HomeBanner> {
     if (banners.isEmpty) return const SizedBox.shrink();
 
     final isSingle = banners.length <= 1;
+    // 设计稿 414x220：非展开态固定 220；iPhone Duo 展开时宽度变大，按同一比例换算高度，避免图片被横向拉伸变形
+    final bannerHeight = TwoPane.fits(context) ? _bannerHeightFor(MediaQuery.sizeOf(context).width) : 220.0;
 
     return Padding(
       padding: AppSpacing.pageHorizontal,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: SizedBox(
-          height: 220,
+          height: bannerHeight,
           width: double.infinity,
           child: Stack(
             children: [

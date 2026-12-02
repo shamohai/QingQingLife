@@ -127,7 +127,7 @@ class _PointsBannerState extends State<PointsBanner> {
             Positioned(
               left: 0,
               right: 0,
-              top: 188,
+              top: widget.height - 72, // 指示器距底部 72，随高度变化保持相对位置
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,

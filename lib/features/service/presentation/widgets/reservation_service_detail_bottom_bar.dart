@@ -28,7 +28,6 @@ class ReservationServiceDetailBottomBar extends ConsumerWidget {
     final hasReserved = detail.myReservationInfo != null;
 
     return Container(
-      height: 80,
       decoration: const BoxDecoration(
         color: Colors.white,
         boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
@@ -37,8 +36,10 @@ class ReservationServiceDetailBottomBar extends ConsumerWidget {
         top: false,
         bottom: true,
         child: Padding(
-          padding: EdgeInsets.only(right: rightInset),
+          // 上下留白对称（各 14），底部系统安全区由 SafeArea 追加
+          padding: EdgeInsets.fromLTRB(0, 14, rightInset, 14),
           child: Center(
+            heightFactor: 1,
             child: GestureDetector(
               onTap: hasReserved ? null : () => _handleBookTap(context, ref),
               child: Container(

@@ -14,6 +14,8 @@ import 'points_category_sidebar.dart';
 ///
 /// 左侧：积分段侧边栏（可点击切换）
 /// 右侧：分页商品列表（PagingListView）
+const double _kDuoColumnGap = 10;
+
 class CreditProductListPanel extends ConsumerStatefulWidget {
   final int activeCategoryId;
 
@@ -42,7 +44,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
     // - 上层叠放真实的 Row（侧边栏 + 商品列表）
     // - 右侧白色 Container 覆盖掉右侧部分的灰色背景，左侧灰色背景自然延伸到底部
     // 仅 iPhone Duo 展开态（竖栏模式 context.barEdge != null）显示右侧 2 列；其余设备与折叠态保持单列横向卡片
-    final isDuoExpanded = context.barEdge != null;
+    final isDuoExpanded = TwoPane.fits(context);
 
     return Stack(
       children: [
@@ -60,17 +62,25 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                 color: Colors.white,
                 child: Padding(
                   padding: const EdgeInsets.all(10),
-                  child: PagingListView<CreditProductItem>(
-                    provider: creditProductListProvider,
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    enablePullToRefresh: false,
-                    emptyWidget: const AppEmpty(message: '暂无商品'),
-                    // 仅 iPhone Duo 展开时右侧 2 列；其余设备保持单列
-                    columns: isDuoExpanded ? 2 : 1,
-                    gridAspectRatio: 0.72,
-                    itemBuilder: (context, item, index) => isDuoExpanded ? _buildGridCard(context, item) : _buildProductCard(context, item),
-                    separatorBuilder: const SizedBox(height: 10),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // 双列时每格与单列卡片同样式（左图右文，高 100）：按单元格宽度换算高宽比，避免格子过高
+                      const cardHeight = 100.0;
+                      const rowGap = 10.0;
+                      final cellWidth = (constraints.maxWidth - _kDuoColumnGap) / 2;
+                      return PagingListView<CreditProductItem>(
+                        provider: creditProductListProvider,
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        enablePullToRefresh: false,
+                        emptyWidget: const AppEmpty(message: '暂无商品'),
+                        // 仅 iPhone Duo 展开时右侧 2 列；其余设备保持单列
+                        columns: isDuoExpanded ? 2 : 1,
+                        gridAspectRatio: cellWidth / (cardHeight + rowGap),
+                        itemBuilder: (context, item, index) => _buildProductCard(context, item),
+                        separatorBuilder: const SizedBox(height: rowGap),
+                      );
+                    },
                   ),
                 ),
               ),
@@ -78,65 +88,6 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
           ],
         ),
       ],
-    );
-  }
-
-  /// 两列网格中的竖向商品卡片：图片占剩余高度，名称与积分按内容高度排在下方，避免窄卡片溢出
-  Widget _buildGridCard(BuildContext context, CreditProductItem item) {
-    return GestureDetector(
-      onTap: () =>
-          GoRouter.of(context)
-              .push((item.isService ? RouteNames.serviceProductDetail : RouteNames.productDetail).replaceFirst(':id', item.productId.toString())),
-      child: Container(
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8)),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Image.network(
-                item.imgUrl,
-                width: double.infinity,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(color: const Color(0xFFEEEEEE)),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    item.productName,
-                    style: const TextStyle(fontSize: 12, color: Color(0xFF1D1D1F), fontWeight: FontWeight.w500, height: 1.3),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 4),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          '${item.creditPrice}',
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFFFF2105)),
-                        ),
-                        const Text(
-                          ' 积分',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: Color(0xFFFF2105)),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 
