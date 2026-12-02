@@ -59,17 +59,17 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
-            child: Column(
-              children: [
-                // ── 蓝色渐变区：返回栏 + 等级页签 + 等级卡片 + 每月权益 ──
-                Container(
-                  width: double.infinity,
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF9ACBF4), Color(0xFF6FA3EA)]),
-                  ),
-                  child: SafeArea(
-                    bottom: false,
-                    child: RightBarInsetPadding(
+            child: RightBarInsetPadding(
+              child: Column(
+                children: [
+                  // ── 蓝色渐变区：返回栏 + 等级页签 + 等级卡片 + 每月权益 ──
+                  Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF9ACBF4), Color(0xFF6FA3EA)]),
+                    ),
+                    child: SafeArea(
+                      bottom: false,
                       child: Column(
                         children: [
                           _buildAppBar(context),
@@ -94,14 +94,14 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
                       ),
                     ),
                   ),
-                ),
 
-                // ── 会员权益区 ────────────────────────────────────────
-                RightBarInsetPadding(child: _buildBenefitsSection(context, state)),
+                  // ── 会员权益区 ────────────────────────────────────────
+                  _buildBenefitsSection(context, state),
 
-                // 底部留白，避免内容贴底
-                const SizedBox(height: AppSpacing.xxl),
-              ],
+                  // 底部留白，避免内容贴底
+                  const SizedBox(height: AppSpacing.xxl),
+                ],
+              ),
             ),
           ),
         ),

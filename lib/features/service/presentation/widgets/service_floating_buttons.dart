@@ -24,8 +24,9 @@ class ServiceFloatingButtons extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 竖栏模式：预约记录与管家服务由 iphone_duo 的 SideToolbar 绘制到右侧竖栏
     if (context.barEdge != null) {
-      return SideToolbar(items: const [ServiceRecordsRailButton(), ButlerServiceRailButton()], child: const SizedBox.shrink());
+      return const SideToolbar(items: [ServiceRecordsRailButton(), ButlerServiceRailButton()], child: SizedBox.shrink());
     }
     return Stack(
       children: [

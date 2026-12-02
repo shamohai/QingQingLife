@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -62,10 +63,10 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                     physics: const NeverScrollableScrollPhysics(),
                     enablePullToRefresh: false,
                     emptyWidget: const AppEmpty(message: '暂无商品'),
-                    // 右侧商品区域 2 列（整页 3 列：积分段 + 2 列商品）
-                    columns: 2,
-                    gridAspectRatio: 0.68,
-                    itemBuilder: (context, item, index) => _buildGridCard(context, item),
+                    // 仅 iPhone Duo 展开（expanded 窗口）时右侧 2 列；其余设备保持原来的单列横向卡片
+                    columns: TwoPane.fits(context) ? 2 : 1,
+                    gridAspectRatio: 0.62,
+                    itemBuilder: (context, item, index) => TwoPane.fits(context) ? _buildGridCard(context, item) : _buildProductCard(context, item),
                     separatorBuilder: const SizedBox(height: 10),
                   ),
                 ),
@@ -77,7 +78,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
     );
   }
 
-  /// 两列网格中的竖向商品卡片：图片在上，名称与积分在下
+  /// 两列网格中的竖向商品卡片：图片占剩余高度，名称与积分按内容高度排在下方，避免窄卡片溢出
   Widget _buildGridCard(BuildContext context, CreditProductItem item) {
     return GestureDetector(
       onTap: () =>
@@ -89,46 +90,45 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AspectRatio(
-              aspectRatio: 1,
+            Expanded(
               child: Image.network(
                 item.imgUrl,
+                width: double.infinity,
                 fit: BoxFit.cover,
                 errorBuilder: (_, _, _) => Container(color: const Color(0xFFEEEEEE)),
               ),
             ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(8, 6, 8, 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      item.productName,
-                      style: const TextStyle(fontSize: 12, color: Color(0xFF1D1D1F), fontWeight: FontWeight.w500, height: 1.3),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 6, 8, 8),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    item.productName,
+                    style: const TextStyle(fontSize: 12, color: Color(0xFF1D1D1F), fontWeight: FontWeight.w500, height: 1.3),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: 4),
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          '${item.creditPrice}',
+                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFFFF2105)),
+                        ),
+                        const Text(
+                          ' 积分',
+                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: Color(0xFFFF2105)),
+                        ),
+                      ],
                     ),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            '${item.creditPrice}',
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFFFF2105)),
-                          ),
-                          const Text(
-                            ' 积分',
-                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: Color(0xFFFF2105)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],

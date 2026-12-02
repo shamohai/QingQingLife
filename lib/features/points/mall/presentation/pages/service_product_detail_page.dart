@@ -80,13 +80,18 @@ class ServiceProductDetailPage extends ConsumerWidget {
         CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            SliverToBoxAdapter(
-              child: HeroSection(
-                product: product,
-                onBack: () => context.pop(),
-                onShare: () => _share(context, product),
-                // 合上态返回、分享按钮移入右侧操作列
-                showNavButtons: rightInset == 0,
+            // 头图与内容一样让开右侧竖栏：轮播图不再深入侧边栏，宽度按去掉竖栏后的宽度计算
+            SliverPadding(
+              padding: EdgeInsets.only(right: rightInset),
+              sliver: SliverToBoxAdapter(
+                child: HeroSection(
+                  product: product,
+                  onBack: () => context.pop(),
+                  onShare: () => _share(context, product),
+                  // 合上态返回、分享按钮移入右侧操作列
+                  showNavButtons: rightInset == 0,
+                  width: MediaQuery.sizeOf(context).width - rightInset,
+                ),
               ),
             ),
             SliverPadding(
