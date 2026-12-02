@@ -53,9 +53,10 @@ class WindowRailButtons extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouter);
     return ListenableBuilder(
-      listenable: Listenable.merge([router.routeInformationProvider, routeStackRevision]),
+      listenable: Listenable.merge([router.routeInformationProvider, router.routerDelegate, routeStackRevision]),
       builder: (context, _) {
-        final location = router.routeInformationProvider.value.uri.path;
+        // 使用 delegate 的当前配置：Tab 切换（goBranch）不会更新 routeInformationProvider，读它会得到旧路径
+        final location = router.routerDelegate.currentConfiguration.uri.path;
         final show = context.barEdge != null && onScreen(context);
         final isTabRoot = _tabRoots.contains(location);
         final isServiceRoot = location == RouteNames.service;
@@ -137,7 +138,7 @@ class WindowRailButtons extends ConsumerWidget {
                 ),
               ),
             // 二级、三级页面：竖栏顶部返回按钮，位置与商品详情页原返回按钮一致（系统遮挡区下方）
-            if (show && !isTabRoot && router.canPop())
+            if (show && !isTabRoot)
               Positioned(
                 right: 0,
                 width: context.windowInsets.right,
@@ -146,7 +147,8 @@ class WindowRailButtons extends ConsumerWidget {
                   child: SideToolbarButton(
                     icon: const Icon(Icons.arrow_back_ios_new, size: 20),
                     tooltip: '返回',
-                    onPressed: () => router.pop(),
+                    // 能返回则出栈；否则（如直接深链进入）回到首页，避免按钮无效
+                    onPressed: () => router.canPop() ? router.pop() : router.go(RouteNames.home),
                     size: 36,
                     iconSize: 20,
                     backgroundColor: const Color(0x4D000000),

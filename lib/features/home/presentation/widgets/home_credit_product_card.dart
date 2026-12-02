@@ -78,7 +78,14 @@ class HomeCreditProductCard extends StatelessWidget {
                       '¥${product.marketPrice.toStringAsFixed(2)}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 9, color: Color(0xFF8E8E93), decoration: TextDecoration.lineThrough),
+                      style: const TextStyle(
+                        fontSize: 9,
+                        color: Color(0xFF8E8E93),
+                        decoration: TextDecoration.lineThrough,
+                        // 删除线单独加深、加粗，保证在暗色主题下清晰可见
+                        decorationColor: Color(0xFF3A3A3C),
+                        decorationThickness: 2,
+                      ),
                     ),
                   ],
                 ),
