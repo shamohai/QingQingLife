@@ -8,6 +8,9 @@ import '../../../../../core/widgets/app_image.dart';
 class PointsBanner extends StatefulWidget {
   final String imageUrl;
   final double height;
+
+  /// 指示器顶部位置（相对轮播图顶部）；为空时使用 height - 72
+  final double? indicatorTop;
   final List<String>? imageUrls;
   final Duration autoPlayInterval; // 自动轮播间隔
   final bool autoPlay; // 是否开启自动轮播
@@ -16,6 +19,7 @@ class PointsBanner extends StatefulWidget {
     super.key,
     required this.imageUrl,
     this.height = 450,
+    this.indicatorTop,
     this.imageUrls,
     this.autoPlay = true,
     this.autoPlayInterval = const Duration(seconds: 3),
@@ -127,7 +131,7 @@ class _PointsBannerState extends State<PointsBanner> {
             Positioned(
               left: 0,
               right: 0,
-              top: widget.height - 72, // 指示器距底部 72，随高度变化保持相对位置
+              top: widget.indicatorTop ?? (widget.height - 72), // 未指定时距底部 72；页面可传入相对卡片顶部的位置
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,

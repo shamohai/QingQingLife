@@ -77,13 +77,21 @@ class _PointsMallPageState extends ConsumerState<PointsMallPage> {
                       final statusBarHeight = MediaQuery.of(context).padding.top;
                       // 非展开态固定 260；iPhone Duo 展开时按设计稿 414:260 换算后的增量取 60%，与首页轮播图一致
                       final bannerHeight = TwoPane.fits(context) ? _pointsBannerHeightFor(MediaQuery.sizeOf(context).width) : 260.0;
+                      // 卡片顶部相对轮播图顶部的偏移：非展开态 207（≈ 260 的 4/5），展开态按同一比例换算
+                      final cardOffset = TwoPane.fits(context) ? bannerHeight * 207 / 260 : 207.0;
                       return Stack(
                         children: [
                           Padding(
                             padding: EdgeInsets.only(top: statusBarHeight),
                             child: SizedBox(
                               height: bannerHeight,
-                              child: PointsBanner(imageUrl: _kPointsBannerAssets[0], imageUrls: _kPointsBannerAssets, height: bannerHeight),
+                              child: PointsBanner(
+                                imageUrl: _kPointsBannerAssets[0],
+                                imageUrls: _kPointsBannerAssets,
+                                height: bannerHeight,
+                                // 指示器位于卡片上方约 19px（与非展开态 207 − 188 的间距一致）
+                                indicatorTop: cardOffset - 19,
+                              ),
                             ),
                           ),
 
@@ -93,7 +101,8 @@ class _PointsMallPageState extends ConsumerState<PointsMallPage> {
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                SizedBox(height: 207 + statusBarHeight),
+                                // 卡片顶部位置：非展开态固定 207（约为 260 高 Banner 的 4/5）；展开态 Banner 变高，按同一比例换算
+                                SizedBox(height: cardOffset + statusBarHeight),
                                 PointsBalanceCard(
                                   currentPoints: profileAsync.maybeWhen(data: (profile) => profile.points, orElse: () => 0),
                                   expiringPoints: profileAsync.maybeWhen(data: (profile) => profile.expiringPoints, orElse: () => 0),
