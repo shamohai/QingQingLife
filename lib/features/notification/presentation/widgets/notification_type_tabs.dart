@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/app_colors.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../domain/models/notification_models.dart';
 
@@ -71,7 +72,7 @@ class _TypeTab extends StatelessWidget {
                             shape: BoxShape.circle,
                             color: Colors.white.withValues(alpha: 0.65),
                             boxShadow: [
-                              BoxShadow(color: const Color(0xFF24427A).withValues(alpha: 0.14), blurRadius: 10, spreadRadius: 2),
+                              BoxShadow(color: AppColors.notificationAccent.withValues(alpha: 0.14), blurRadius: 10, spreadRadius: 2),
                               BoxShadow(color: Colors.white.withValues(alpha: 0.9), blurRadius: 3),
                             ],
                           ),
@@ -91,7 +92,7 @@ class _TypeTab extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                color: isSelected ? const Color(0xFF24427A) : const Color(0xFF8B9AB4),
+                color: isSelected ? AppColors.notificationAccent : AppColors.notificationTextMuted,
               ),
             ),
           ],
@@ -108,7 +109,7 @@ class _TypeTab extends StatelessWidget {
   }
 
   Widget _buildPlaceholderIcon() {
-    return const Icon(Icons.notifications_rounded, size: 44, color: Color(0xFF2E7BE8));
+    return const Icon(Icons.notifications_rounded, size: 44, color: AppColors.notificationAccent);
   }
 
   /// 未读角标（> 99 展示 99+）

@@ -51,6 +51,15 @@ abstract final class AppColors {
   static const Color serviceDivider = Color(0xFFEEEEEE);
   static const Color serviceFloatBg = Color(0xFF213771);
 
+  // ── 通知中心 ──
+  static const Color notificationPageBackground = Color(0xFFF3F5F7);
+  static const Color notificationPanelBackground = Color(0xFFFFFFFF);
+  static const Color notificationTextPrimary = Color(0xFF111111);
+  static const Color notificationTextSecondary = Color(0xFF666666);
+  static const Color notificationTextMuted = Color(0xFF999999);
+  static const Color notificationAccent = Color(0xFF213775);
+  static const Color notificationDivider = Color(0xFFEEEEEE);
+
   // ── 预约项目详情专用色 ──
   static const Color serviceProjectBlue = Color(0xFF0088FF);
   static const Color serviceCtaGradStart = Color(0xFF3152AF);

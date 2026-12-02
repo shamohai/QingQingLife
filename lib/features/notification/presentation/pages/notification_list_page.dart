@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_error.dart';
@@ -18,8 +19,8 @@ import '../widgets/notification_type_tabs.dart';
 /// 通知列表页（/notifications）
 ///
 /// 结构：
-///   顶部区块（#DFEBFF）：返回栏「通知列表」+ 类型入口（数据来自 getnotificationtypestat）
-///   列表区（#D5E2F8）：当前类型的通知卡片（数据来自 getmynotificationlist）
+///   顶部区块（白色）：返回栏「通知列表」+ 类型入口（数据来自 getnotificationtypestat）
+///   列表区（浅灰底）：当前类型的通知卡片（数据来自 getmynotificationlist）
 ///   点击卡片或「查看详情」打开详情弹窗，并调用 marknotificationasread 标记已读。
 ///
 /// 数据链路：Page → notificationListProvider → NotificationRepository → NotificationRemoteDataSource
@@ -66,7 +67,7 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: const Color(0xFFD5E2F8),
+        backgroundColor: AppColors.notificationPageBackground,
         body: Column(
           children: [
             // ── 顶部区块：返回栏 + 类型入口 ─────────────────────────
@@ -85,7 +86,7 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
   Widget _buildHeader(NotificationListState state, NotificationListNotifier notifier) {
     return Container(
       width: double.infinity,
-      color: const Color(0xFFDFEBFF),
+      color: AppColors.notificationPanelBackground,
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -106,8 +107,8 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
     return AppPageHeader(
       title: '通知列表',
       onBack: () => context.pop(),
-      titleStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Color(0xFF14203A)),
-      iconColor: const Color(0xFF14203A),
+      titleStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.notificationTextPrimary),
+      iconColor: AppColors.notificationTextPrimary,
       titleSpacing: 2,
       right: _buildMarkAllReadButton(state, notifier),
     );
@@ -130,9 +131,9 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
               ? const SizedBox(
                   width: 20,
                   height: 20,
-                  child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF14203A))),
+                  child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.notificationTextPrimary)),
                 )
-              : const Icon(Icons.cleaning_services, size: 20, color: Color(0xFF14203A)),
+              : const Icon(Icons.cleaning_services, size: 20, color: AppColors.notificationTextPrimary),
         ),
       ),
     );
@@ -215,7 +216,7 @@ class _LoadMoreIndicator extends StatelessWidget {
     return const Padding(
       padding: EdgeInsets.symmetric(vertical: 16),
       child: Center(
-        child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Color(0xFF5C79B4))),
+        child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.notificationAccent)),
       ),
     );
   }

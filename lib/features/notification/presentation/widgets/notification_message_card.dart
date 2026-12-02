@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/app_colors.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../domain/models/notification_models.dart';
 
@@ -27,7 +28,7 @@ class NotificationMessageCard extends StatelessWidget {
       onTap: onDetailTap,
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: const Color(0xFFDFEBFF), borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(color: AppColors.notificationPanelBackground, borderRadius: BorderRadius.circular(12)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -40,13 +41,13 @@ class NotificationMessageCard extends StatelessWidget {
                     typeName,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF33415A)),
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.notificationTextPrimary),
                   ),
                 ),
                 const SizedBox(width: 8),
                 Text(
                   message.createTime,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFF5C79B4)),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: AppColors.notificationAccent),
                 ),
               ],
             ),
@@ -68,7 +69,7 @@ class NotificationMessageCard extends StatelessWidget {
                     message.title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF16233C), height: 1.3),
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.notificationTextPrimary, height: 1.3),
                   ),
                 ),
               ],
@@ -78,7 +79,7 @@ class NotificationMessageCard extends StatelessWidget {
               message.content,
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: Color(0xFF8E9BB3), height: 1.35),
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: AppColors.notificationTextMuted, height: 1.35),
             ),
             const SizedBox(height: 8),
             const _Hairline(),
@@ -87,10 +88,10 @@ class NotificationMessageCard extends StatelessWidget {
               children: [
                 Text(
                   '查看详情',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF33415A)),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.notificationTextPrimary),
                 ),
                 Spacer(),
-                Icon(Icons.chevron_right, size: 18, color: Color(0xFF36445C)),
+                Icon(Icons.chevron_right, size: 18, color: AppColors.notificationTextPrimary),
               ],
             ),
           ],
@@ -112,7 +113,7 @@ class NotificationMessageCard extends StatelessWidget {
     return Container(
       width: 22,
       height: 22,
-      decoration: const BoxDecoration(color: Color(0xFF24427A), shape: BoxShape.circle),
+      decoration: const BoxDecoration(color: AppColors.notificationAccent, shape: BoxShape.circle),
       child: const Icon(Icons.notifications_rounded, size: 13, color: Colors.white),
     );
   }
@@ -124,6 +125,6 @@ class _Hairline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(height: 1, color: const Color(0xFFD6E3FA));
+    return Container(height: 1, color: AppColors.notificationDivider);
   }
 }

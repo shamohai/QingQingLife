@@ -29,10 +29,16 @@ class NotificationTypeStat {
 
   const NotificationTypeStat({required this.typeName, required this.count, required this.icon, required this.typeValue, required this.unreadCount});
 
-  /// 展示用名称：接口未下发 typename 时使用通用占位文案
+  /// 展示用名称：映射通知类型文案，接口原始 typename 保持不变。
   String get displayName {
     final name = typeName.trim();
-    return name.isEmpty ? '通知' : name;
+    return switch (name) {
+      '全部' => '全部通知',
+      '系统消息' => '系统通知',
+      '订单提醒' => '订单通知',
+      '' => '通知',
+      _ => name,
+    };
   }
 
   factory NotificationTypeStat.fromJson(Map<String, dynamic> json) {
