@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:iphone_duo/iphone_duo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:qingqinglife/app/theme/app_spacing.dart';
@@ -15,7 +14,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/providers/repository_providers.dart';
 import '../../../../app/router/route_names.dart';
 import '../widgets/home_banner.dart' as home_widgets;
-import '../widgets/home_kingkong_grid.dart';
 import '../widgets/home_monthly_benefits.dart';
 import '../widgets/home_hot_products.dart';
 import '../widgets/home_activity_section.dart';
@@ -274,26 +272,6 @@ class HomePage extends ConsumerWidget {
             ),
           ),
           const Positioned(right: AppSpacing.lg, bottom: 20, child: PointsFloatingButtons()),
-          // [DIAG-临时] 屏幕浮层，显示竖栏判断值，定位完成后删除
-          Positioned(
-            left: 4,
-            top: 4,
-            child: IgnorePointer(
-              child: Container(
-                color: const Color(0xCC000000),
-                padding: const EdgeInsets.all(4),
-                child: Text(
-                  'barEdge=${context.barEdge}\n'
-                  'scope=${BarEdgeScope.maybeOf(context)?.edge}\n'
-                  'vpR=${MediaQuery.viewPaddingOf(context).right.toStringAsFixed(0)} '
-                  'vpL=${MediaQuery.viewPaddingOf(context).left.toStringAsFixed(0)}\n'
-                  'win=${context.windowSize.width.toStringAsFixed(0)}x${context.windowSize.height.toStringAsFixed(0)}\n'
-                  'onScreen=${onScreen(context)}',
-                  style: const TextStyle(color: Colors.white, fontSize: 11, height: 1.3),
-                ),
-              ),
-            ),
-          ),
         ],
       ),
     );

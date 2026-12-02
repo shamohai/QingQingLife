@@ -17,11 +17,9 @@ class PointsFloatingButtons extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // 竖栏存在时，管家服务移入右侧竖栏底部（见 ButlerServiceRailButton）
     // 竖栏模式：管家服务由 iphone_duo 的 SideToolbar 绘制到右侧竖栏，不占据页面位置
+    // 竖栏模式：管家服务由窗口级 WindowRailButtons 绘制到右侧竖栏，这里不再渲染
     if (context.barEdge != null) {
-      return SideToolbar(
-        items: [ButlerServiceRailButton(onServiceTap: onServiceTap)],
-        child: const SizedBox.shrink(),
-      );
+      return const SizedBox.shrink();
     }
     return Column(
       mainAxisSize: MainAxisSize.min,

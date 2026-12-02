@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/analytics/umeng_analytics.dart';
 import 'providers/theme_provider.dart';
 import 'router/app_router.dart';
+import 'router/window_rail_buttons.dart';
 import 'theme/app_theme.dart';
 import '../core/deeplink/deep_link_receiver.dart';
 import '../core/network/providers.dart';
@@ -79,7 +80,10 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
           localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
           supportedLocales: const [Locale('zh', 'CN')],
           builder: (context, child) => DuoScope(
-            child: DefaultAssetBundle(bundle: _hotAssetBundle, child: child ?? const SizedBox.shrink()),
+            child: DefaultAssetBundle(
+              bundle: _hotAssetBundle,
+              child: WindowRailButtons(child: child ?? const SizedBox.shrink()),
+            ),
           ),
         ),
       ),
