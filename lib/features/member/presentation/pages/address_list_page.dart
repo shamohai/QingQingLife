@@ -77,7 +77,9 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
             ),
 
             // 底部固定操作栏
-            Positioned(left: 0, right: rightInset, bottom: 0, child: _buildBottomBar()),
+            // 让位交给 RightBarInsetPadding：它会把右侧 padding 从子树移除，
+            // 内层 SafeArea 因此不会对同一竖栏再让一次（否则按钮会被挤窄并左偏）。
+            Positioned(left: 0, right: 0, bottom: 0, child: RightBarInsetPadding(child: _buildBottomBar())),
           ],
         ),
       ),

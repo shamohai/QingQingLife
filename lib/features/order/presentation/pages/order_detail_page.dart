@@ -146,7 +146,7 @@ class _BottomActionBar extends StatelessWidget {
 }
 
 PreferredSizeWidget _buildAppBar(BuildContext context) {
-  return AppPageHeader(
+  final header = AppPageHeader(
     title: '订单详情',
     onBack: () => context.pop(),
     backgroundColor: _OrderDetailTokens.headerStart,
@@ -154,6 +154,11 @@ PreferredSizeWidget _buildAppBar(BuildContext context) {
     iconColor: AppColors.onSurface,
     height: kToolbarHeight,
     safeAreaTop: true,
+  );
+  // 标题栏的浅蓝底不延伸进右侧竖栏，与 body 渐变背景同一条右边界
+  return PreferredSize(
+    preferredSize: header.preferredSize,
+    child: RightBarInsetPadding(child: header),
   );
 }
 
@@ -173,24 +178,27 @@ class _OrderDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.center, colors: [_OrderDetailTokens.headerStart, _OrderDetailTokens.headerEnd]),
-      ),
-      // 背景铺满到底，内容让开 iPhone Duo 的右侧竖栏
-      child: SafeArea(
-        top: false,
-        child: CustomScrollView(
-          physics: const ClampingScrollPhysics(),
-          slivers: [
-            SliverToBoxAdapter(child: _StatusHeader(detail: detail)),
-            if (detail.timeline.isNotEmpty)
-              SliverToBoxAdapter(child: _LogisticsCard(detail: detail))
-            else if (_hasAddress(detail.address))
-              SliverToBoxAdapter(child: _AddressCard(address: detail.address)),
-            SliverToBoxAdapter(child: _OrderContentCard(detail: detail)),
-            SliverToBoxAdapter(child: SizedBox(height: 28)),
-          ],
+    // 顶部渐变背景与标题栏一样止于右侧竖栏左侧；让位后子树右侧 padding 已被移除，
+    // 内层 SafeArea 不会再对同一竖栏让一次
+    return RightBarInsetPadding(
+      child: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.center, colors: [_OrderDetailTokens.headerStart, _OrderDetailTokens.headerEnd]),
+        ),
+        child: SafeArea(
+          top: false,
+          child: CustomScrollView(
+            physics: const ClampingScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(child: _StatusHeader(detail: detail)),
+              if (detail.timeline.isNotEmpty)
+                SliverToBoxAdapter(child: _LogisticsCard(detail: detail))
+              else if (_hasAddress(detail.address))
+                SliverToBoxAdapter(child: _AddressCard(address: detail.address)),
+              SliverToBoxAdapter(child: _OrderContentCard(detail: detail)),
+              SliverToBoxAdapter(child: SizedBox(height: 28)),
+            ],
+          ),
         ),
       ),
     );

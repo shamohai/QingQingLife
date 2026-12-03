@@ -264,7 +264,7 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
                         Padding(
                           padding: EdgeInsets.only(top: heroHeight - 50),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            padding: const EdgeInsets.only(left: 12, right: 12, bottom: 20),
                             child: Container(
                               decoration: BoxDecoration(
                                 color: Colors.white,
@@ -325,8 +325,6 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
                                       ),
                                     ),
                                   ),
-                                  // 底部留出固定提交按钮的空间
-                                  const SizedBox(height: 80),
                                 ],
                               ),
                             ),

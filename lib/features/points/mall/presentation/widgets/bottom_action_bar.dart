@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../../app/router/auth_redirect.dart';
 import '../../../../../app/router/route_names.dart';
 import '../../../../../core/providers/session_provider.dart';
+import '../../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../data/models/get_recommend_product_list_model.dart';
 import '../../data/models/service_product_detail_model.dart';
 import 'exchange_confirm_dialog.dart';
@@ -25,25 +26,30 @@ class BottomActionBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Container(
       decoration: const BoxDecoration(color: Colors.white),
+      // 右侧让位交给 RightBarInsetPadding（只让一次），SafeArea 不再处理右侧，
+      // 白色底栏因此仍可铺到玻璃边缘，仅按钮避开竖栏。
       child: SafeArea(
         top: false,
+        right: false,
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Center(
-            child: GestureDetector(
-              onTap: () => _handleExchange(context, ref),
-              child: Container(
-                width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                height: 42,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF3152AF), Color(0xFF213775)]),
-                ),
-                child: const Center(
-                  child: Text(
-                    '立即兑换',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white),
+          child: RightBarInsetPadding(
+            child: Center(
+              child: GestureDetector(
+                onTap: () => _handleExchange(context, ref),
+                child: Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.symmetric(horizontal: 20),
+                  height: 42,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF3152AF), Color(0xFF213775)]),
+                  ),
+                  child: const Center(
+                    child: Text(
+                      '立即兑换',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white),
+                    ),
                   ),
                 ),
               ),

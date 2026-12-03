@@ -91,8 +91,10 @@ class ActivityDetailPage extends ConsumerWidget {
         top: false,
         bottom: true,
         child: Padding(
-          // 上下留白对称（各 14），底部系统安全区由 SafeArea 追加；右侧让开竖栏只做一次
-          padding: EdgeInsets.fromLTRB(0, 14, rightInset, 14),
+          // 上下留白对称（各 14），底部系统安全区由 SafeArea 追加。
+          // 右侧竖栏已由上面的 SafeArea 让开，这里不能再叠加 rightInset：
+          // 叠加会把可用宽度压到「整宽 − 2 × 竖栏宽」，小于按钮宽度导致左右被裁。
+          padding: const EdgeInsets.symmetric(vertical: 14),
           child: Center(
             heightFactor: 1,
             child: GestureDetector(

@@ -146,51 +146,6 @@ final appRouter = Provider<GoRouter>((ref) {
               GoRoute(
                 path: RouteNames.service,
                 pageBuilder: (c, s) => const NoTransitionPage(child: ServicePage()),
-                routes: [
-                  GoRoute(
-                    path: 'records',
-                    pageBuilder: (c, s) => SwipeBackPage(child: ServiceRecordsPage(activeTab: s.uri.queryParameters['activeTab'] ?? 'reservation')),
-                  ),
-                  GoRoute(
-                    path: 'booking-success',
-                    pageBuilder: (c, s) => SwipeBackPage(child: ServiceBookingSuccessPage.fromExtra(s.extra)),
-                  ),
-                  GoRoute(
-                    path: 'booking-record-detail',
-                    pageBuilder: (c, s) => SwipeBackPage(
-                      child: ServiceBookingRecordDetailPage(id: s.uri.queryParameters['id'] ?? '', type: s.uri.queryParameters['type'] ?? ''),
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'reservation/:id',
-                    pageBuilder: (c, s) => SwipeBackPage(child: ReservationServiceDetailPage(serviceId: s.pathParameters['id']!)),
-                  ),
-                  GoRoute(
-                    path: 'friend/:id',
-                    pageBuilder: (c, s) => SwipeBackPage(child: FriendDetailPage(activityId: s.pathParameters['id']!)),
-                  ),
-                  GoRoute(
-                    path: 'activity/:id',
-                    pageBuilder: (c, s) => SwipeBackPage(child: ActivityDetailPage(activityId: s.pathParameters['id']!)),
-                  ),
-                  GoRoute(
-                    name: 'serviceBookingForm',
-                    path: 'project/:id/book',
-                    pageBuilder: (c, s) {
-                      final detail = s.extra as ReservationServiceDetail?;
-                      return SwipeBackPage(child: ServiceBookingFormPage(detail: detail!));
-                    },
-                  ),
-                  GoRoute(
-                    path: 'template/:id/:userServiceId',
-                    pageBuilder: (c, s) => SwipeBackPage(
-                      child: ServiceTemplateDetailPage(
-                        templateId: int.tryParse(s.pathParameters['id']!) ?? 0,
-                        userServiceId: int.tryParse(s.pathParameters['userServiceId']!) ?? 0,
-                      ),
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
@@ -207,6 +162,50 @@ final appRouter = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteNames.memberLevel,
         pageBuilder: (c, s) => SwipeBackPage(child: const MemberLevelPage()),
+      ),
+      // ── 服务中心的二级、三级页：注册在 Tab 壳层之外，进入后不再显示底部/竖栏 Tab 栏 ──
+      GoRoute(
+        path: RouteNames.serviceRecords,
+        pageBuilder: (c, s) => SwipeBackPage(child: ServiceRecordsPage(activeTab: s.uri.queryParameters['activeTab'] ?? 'reservation')),
+      ),
+      GoRoute(
+        path: RouteNames.serviceBookingSuccess,
+        pageBuilder: (c, s) => SwipeBackPage(child: ServiceBookingSuccessPage.fromExtra(s.extra)),
+      ),
+      GoRoute(
+        path: RouteNames.serviceBookingRecordDetail,
+        pageBuilder: (c, s) => SwipeBackPage(
+          child: ServiceBookingRecordDetailPage(id: s.uri.queryParameters['id'] ?? '', type: s.uri.queryParameters['type'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: RouteNames.reservationServiceDetail,
+        pageBuilder: (c, s) => SwipeBackPage(child: ReservationServiceDetailPage(serviceId: s.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: RouteNames.friendDetail,
+        pageBuilder: (c, s) => SwipeBackPage(child: FriendDetailPage(activityId: s.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: RouteNames.activityDetail,
+        pageBuilder: (c, s) => SwipeBackPage(child: ActivityDetailPage(activityId: s.pathParameters['id']!)),
+      ),
+      GoRoute(
+        name: 'serviceBookingForm',
+        path: RouteNames.serviceBookingForm,
+        pageBuilder: (c, s) {
+          final detail = s.extra as ReservationServiceDetail?;
+          return SwipeBackPage(child: ServiceBookingFormPage(detail: detail!));
+        },
+      ),
+      GoRoute(
+        path: RouteNames.serviceTemplateDetail,
+        pageBuilder: (c, s) => SwipeBackPage(
+          child: ServiceTemplateDetailPage(
+            templateId: int.tryParse(s.pathParameters['id']!) ?? 0,
+            userServiceId: int.tryParse(s.pathParameters['userServiceId']!) ?? 0,
+          ),
+        ),
       ),
       GoRoute(
         path: RouteNames.memberServiceTemplateDetail,

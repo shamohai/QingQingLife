@@ -52,13 +52,16 @@ class ConfirmOrderPage extends ConsumerWidget {
           },
         ),
       ),
-      bottomNavigationBar: orderState.preOrderInfoAsync.when(
-        data: (preInfo) {
-          final product = preInfo.product;
-          return product == null ? const SizedBox(height: 56) : _buildBottomBar(ref, arg, product);
-        },
-        loading: () => const SizedBox(height: 56),
-        error: (_, _) => const SizedBox(height: 56),
+      // 底栏与 body 一样让开右侧竖栏：白底不延伸到竖栏区域，与活动详情页保持一致
+      bottomNavigationBar: RightBarInsetPadding(
+        child: orderState.preOrderInfoAsync.when(
+          data: (preInfo) {
+            final product = preInfo.product;
+            return product == null ? const SizedBox(height: 56) : _buildBottomBar(ref, arg, product);
+          },
+          loading: () => const SizedBox(height: 56),
+          error: (_, _) => const SizedBox(height: 56),
+        ),
       ),
     );
   }
