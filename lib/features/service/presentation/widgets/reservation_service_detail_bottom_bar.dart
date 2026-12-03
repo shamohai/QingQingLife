@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/auth_redirect.dart';
-import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../core/providers/session_provider.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../domain/models/reservation_service_detail_model.dart';
 
 /// 预约服务详情 — 底部固定操作栏（服务预约 tab 真实 API 数据）
@@ -21,10 +21,6 @@ class ReservationServiceDetailBottomBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    // 竖栏存在时按钮避开右侧竖栏，并在剩余宽度内居中
-    final rightInset = AppBreakpoints.sideBarInset(context, right: true);
-    final btnWidth = screenWidth - 60 - rightInset;
     final hasReserved = detail.myReservationInfo != null;
 
     return Container(
@@ -32,39 +28,42 @@ class ReservationServiceDetailBottomBar extends ConsumerWidget {
         color: Colors.white,
         boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
       ),
-      child: SafeArea(
-        top: false,
-        bottom: true,
-        child: Padding(
-          // 上下留白对称（各 14），底部系统安全区由 SafeArea 追加；
-          // 左右让位同样交给 SafeArea，避免与右内边距叠加
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Center(
-            heightFactor: 1,
-            child: GestureDetector(
-              onTap: hasReserved ? null : () => _handleBookTap(context, ref),
-              child: Container(
-                width: btnWidth,
-                height: 51,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.round),
-                  gradient: hasReserved
-                      ? null
-                      : const LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
-                        ),
-                  color: hasReserved ? AppColors.serviceButtonDisabled : null,
-                ),
-                child: Center(
-                  child: Text(
-                    hasReserved ? '已预约' : '立即预约',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w500,
-                      color: hasReserved ? AppColors.serviceButtonDisabledText : Colors.white,
-                      height: 1.5,
+      // 右侧竖栏统一由 RightBarInsetPadding 让开：它缩进一次并把右侧 padding 从子树移除，
+      // 内层 SafeArea 因此不会对同一竖栏再让一次。按钮用整宽 + 对称留白自然居中，
+      // 不再按屏幕宽度手算按钮宽度（手算在嵌套让位的容器里会算错）。
+      child: RightBarInsetPadding(
+        child: SafeArea(
+          top: false,
+          bottom: true,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(30, 14, 30, 14),
+            child: SizedBox(
+              height: 51,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: hasReserved ? null : () => _handleBookTap(context, ref),
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadius.round),
+                    gradient: hasReserved
+                        ? null
+                        : const LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
+                          ),
+                    color: hasReserved ? AppColors.serviceButtonDisabled : null,
+                  ),
+                  child: Center(
+                    child: Text(
+                      hasReserved ? '已预约' : '立即预约',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w500,
+                        color: hasReserved ? AppColors.serviceButtonDisabledText : Colors.white,
+                        height: 1.5,
+                      ),
                     ),
                   ),
                 ),

@@ -3,13 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/auth_redirect.dart';
-import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../core/providers/session_provider.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_error.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../domain/models/offline_activity_detail_model.dart';
 import '../providers/offline_activity_detail_provider.dart';
@@ -76,41 +76,44 @@ class FriendDetailPage extends ConsumerWidget {
   }
 
   Widget _buildBottomBar(BuildContext context, WidgetRef ref, OfflineActivityDetail detail) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    // iPhone Duo 合上时右侧竖状态栏占用的宽度，按钮需要让开它
-    final rightInset = AppBreakpoints.sideBarInset(context, right: true);
-    final btnWidth = screenWidth - 60 - rightInset;
-
     return Container(
-      height: 80,
       decoration: const BoxDecoration(
         color: Colors.white,
         boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
       ),
-      child: SafeArea(
-        top: false,
-        bottom: true,
-        child: Center(
-          child: GestureDetector(
-            onTap: detail.isSignup ? () => _onBookTap(context, ref, detail) : null,
-            child: Container(
-              width: btnWidth,
+      // 右侧竖栏统一由 RightBarInsetPadding 让开：它缩进一次并把右侧 padding 从子树移除，
+      // 内层 SafeArea 因此不会对同一竖栏再让一次。按钮用整宽 + 对称留白自然居中，
+      // 不再按屏幕宽度手算按钮宽度（手算在嵌套让位的容器里会算错）。
+      child: RightBarInsetPadding(
+        child: SafeArea(
+          top: false,
+          bottom: true,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(30, 14, 30, 14),
+            child: SizedBox(
               height: 51,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.round),
-                gradient: detail.isSignup
-                    ? const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
-                      )
-                    : null,
-                color: detail.isSignup ? null : const Color(0xFFCCCCCC),
-              ),
-              child: Center(
-                child: Text(
-                  detail.isSignup ? '立即报名' : detail.message,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white, height: 1.5),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: detail.isSignup ? () => _onBookTap(context, ref, detail) : null,
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadius.round),
+                    gradient: detail.isSignup
+                        ? const LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
+                          )
+                        : null,
+                    color: detail.isSignup ? null : const Color(0xFFCCCCCC),
+                  ),
+                  child: Center(
+                    child: Text(
+                      detail.isSignup ? '立即报名' : detail.message,
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white, height: 1.5),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -121,24 +124,27 @@ class FriendDetailPage extends ConsumerWidget {
   }
 
   Widget _buildBody(OfflineActivityDetail detail) {
-    return CustomScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [
-        SliverToBoxAdapter(
-          child: SizedBox(
-            width: double.infinity,
-            child: Column(
-              children: [
-                ProjectDetailHeroImage(heroAsset: detail.postUrl, imageUrls: detail.bannerImages, horizontalPadding: AppSpacing.lg, aspectRatio: 412 / 180),
-                Transform.translate(
-                  offset: const Offset(0, -20),
-                  child: FriendDetailInfoCard(detail: detail),
-                ),
-              ],
+    // 内容区与底栏使用同一套让位：右侧竖栏由 RightBarInsetPadding 统一处理
+    return RightBarInsetPadding(
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                children: [
+                  ProjectDetailHeroImage(heroAsset: detail.postUrl, imageUrls: detail.bannerImages, horizontalPadding: AppSpacing.lg, aspectRatio: 412 / 180),
+                  Transform.translate(
+                    offset: const Offset(0, -20),
+                    child: FriendDetailInfoCard(detail: detail),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

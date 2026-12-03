@@ -8,6 +8,7 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/providers/session_provider.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_error.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../domain/models/offline_activity_detail_model.dart';
@@ -15,7 +16,6 @@ import '../providers/offline_activity_detail_provider.dart';
 import '../widgets/activity_detail_info_card.dart';
 import '../widgets/project_detail_hero_image.dart';
 import '../pages/service_activity_booking_form_page.dart';
-import '../../../../app/theme/app_breakpoints.dart';
 
 /// 活动详情页面（活动报名 tab - 真实 API 数据）
 ///
@@ -43,7 +43,7 @@ class ActivityDetailPage extends ConsumerWidget {
         error: (_, _) => Center(
           child: AppError(message: '加载失败，请稍后重试', onRetry: () => ref.invalidate(offlineActivityDetailProvider(activityId))),
         ),
-        data: (detail) => _buildBody(detail, AppBreakpoints.sideBarInset(context, right: true)),
+        data: (detail) => _buildBody(detail),
       ),
       bottomNavigationBar: detailAsync.when(
         loading: () => const SizedBox.shrink(),
@@ -77,46 +77,43 @@ class ActivityDetailPage extends ConsumerWidget {
 
   /// 底部固定操作栏：已报名时按钮置灰显示"已报名"，可点击时跳转报名表单
   Widget _buildBottomBar(BuildContext context, WidgetRef ref, OfflineActivityDetail detail) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    // iPhone Duo 合上时右侧竖状态栏占用的宽度，按钮需要让开它
-    final rightInset = AppBreakpoints.sideBarInset(context, right: true);
-    final btnWidth = screenWidth - 60 - rightInset;
-
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
         boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
       ),
-      child: SafeArea(
-        top: false,
-        bottom: true,
-        child: Padding(
-          // 上下留白对称（各 14），底部系统安全区由 SafeArea 追加。
-          // 右侧竖栏已由上面的 SafeArea 让开，这里不能再叠加 rightInset：
-          // 叠加会把可用宽度压到「整宽 − 2 × 竖栏宽」，小于按钮宽度导致左右被裁。
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          child: Center(
-            heightFactor: 1,
-            child: GestureDetector(
-              onTap: detail.isSignup ? () => _onBookTap(context, ref, detail) : null,
-              child: Container(
-                width: btnWidth,
-                height: 51,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.round),
-                  gradient: detail.isSignup
-                      ? const LinearGradient(
-                          begin: Alignment.centerLeft,
-                          end: Alignment.centerRight,
-                          colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
-                        )
-                      : null,
-                  color: detail.isSignup ? null : const Color(0xFFCCCCCC),
-                ),
-                child: Center(
-                  child: Text(
-                    detail.isSignup ? '立即报名' : detail.message,
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white, height: 1.5),
+      // 右侧竖栏统一由 RightBarInsetPadding 让开：它缩进一次并把右侧 padding 从子树移除，
+      // 内层 SafeArea 因此不会对同一竖栏再让一次。按钮用整宽 + 对称留白自然居中，
+      // 不再按屏幕宽度手算按钮宽度（手算在嵌套让位的容器里会算错）。
+      child: RightBarInsetPadding(
+        child: SafeArea(
+          top: false,
+          bottom: true,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(30, 14, 30, 14),
+            child: SizedBox(
+              height: 51,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: detail.isSignup ? () => _onBookTap(context, ref, detail) : null,
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadius.round),
+                    gradient: detail.isSignup
+                        ? const LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
+                          )
+                        : null,
+                    color: detail.isSignup ? null : const Color(0xFFCCCCCC),
+                  ),
+                  child: Center(
+                    child: Text(
+                      detail.isSignup ? '立即报名' : detail.message,
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white, height: 1.5),
+                    ),
                   ),
                 ),
               ),
@@ -127,9 +124,9 @@ class ActivityDetailPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildBody(OfflineActivityDetail detail, double rightInset) {
-    return Padding(
-      padding: EdgeInsets.only(right: rightInset),
+  Widget _buildBody(OfflineActivityDetail detail) {
+    // 内容区与底栏使用同一套让位：右侧竖栏由 RightBarInsetPadding 统一处理
+    return RightBarInsetPadding(
       child: CustomScrollView(
         physics: const AlwaysScrollableScrollPhysics(),
         slivers: [
