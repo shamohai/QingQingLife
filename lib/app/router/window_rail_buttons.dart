@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../features/points/mall/presentation/utils/butler_mini_program_launcher.dart';
 import '../router/route_names.dart';
-import '../theme/app_colors.dart';
 import 'app_router.dart';
 
 /// 窗口级的右侧竖栏按钮，叠在 Navigator 之上，贴合 iPhone Duo 竖栏。
@@ -35,34 +33,25 @@ class WindowRailButtons extends ConsumerWidget {
 
   static const _tabRoots = {RouteNames.home, RouteNames.points, RouteNames.service, RouteNames.profile};
 
-  /// [DIAG-临时] 系统遮挡区（时间、WiFi 等）列表，逐个列出 active 与 frame，定位完成后删除
-  static String _occlusionText(BuildContext context) {
-    final regions = DuoDevice.regionsOf(context).occlusions;
-    if (regions.isEmpty) return 'occ: none';
-    final b = StringBuffer('occ(${regions.length}):');
-    for (final r in regions) {
-      final f = r.frame;
-      b.write(
-        '\n ${r.isActive ? "on" : "off"} L${f.left.toStringAsFixed(0)} T${f.top.toStringAsFixed(0)} R${f.right.toStringAsFixed(0)} B${f.bottom.toStringAsFixed(0)}',
-      );
-    }
-    return b.toString();
+  /// 「预约记录」只在服务中心、预约服务详情、立即报名页显示
+  static bool _showsRecordsButton(String location) {
+    if (location == RouteNames.service) return true;
+    if (location.startsWith('/service/reservation/')) return true;
+    return RegExp(r'^/service/project/[^/]+/book$').hasMatch(location);
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouter);
     return ListenableBuilder(
-      listenable: Listenable.merge([router.routeInformationProvider, router.routerDelegate, routeStackRevision]),
+      listenable: router.routerDelegate,
       builder: (context, _) {
-        // 使用 delegate 的当前配置：Tab 切换（goBranch）不会更新 routeInformationProvider，读它会得到旧路径
-        final location = router.routerDelegate.currentConfiguration.uri.path;
+        // 取最顶层路由的 matchedLocation：push 进来的页面是 ImperativeRouteMatch，uri 不会反映它
+        final matches = router.routerDelegate.currentConfiguration.matches;
+        final location = matches.isEmpty ? '' : matches.last.matchedLocation;
         final show = context.barEdge != null && onScreen(context);
         final isTabRoot = _tabRoots.contains(location);
-        final isServiceRoot = location == RouteNames.service;
-        // [DIAG-临时] 返回按钮与底栏来源诊断
-        final diagCanPop = router.canPop();
-        final diagShell = router.routerDelegate.currentConfiguration.matches.any((m) => m is ShellRouteMatch);
+        final isServiceRoot = _showsRecordsButton(location);
 
         // 基准高度与 Tab 栏底部对齐（安全区 + bottomGap）；Tab 根页面再抬高到 Tab 栏上方
         final baseBottom = context.windowInsets.bottom + _tabStyle.bottomGap;
@@ -77,7 +66,8 @@ class WindowRailButtons extends ConsumerWidget {
               onPressed: () => router.push(RouteNames.serviceRecords),
               size: 36,
               iconSize: 20,
-              backgroundColor: AppColors.primary,
+              // 与积分商品详情的分享按钮同色（半透明黑底），暗黑模式下也能看清
+              backgroundColor: const Color(0x4D000000),
               foregroundColor: Colors.white,
             ),
           SideToolbarButton(
@@ -89,7 +79,7 @@ class WindowRailButtons extends ConsumerWidget {
             },
             size: 36,
             iconSize: 20,
-            backgroundColor: AppColors.primary,
+            backgroundColor: const Color(0x4D000000),
             foregroundColor: Colors.white,
           ),
         ];
@@ -98,33 +88,6 @@ class WindowRailButtons extends ConsumerWidget {
           fit: StackFit.expand,
           children: [
             child,
-            // [DIAG-临时] 度量浮层：窗口、竖栏、Tab 栏计算值与按钮位置，定位完成后删除
-            Positioned(
-              left: 4,
-              top: 4,
-              child: IgnorePointer(
-                child: Container(
-                  color: const Color(0xCC000000),
-                  padding: const EdgeInsets.all(4),
-                  child: Text(
-                    'loc=$location tab=$isTabRoot canPop=$diagCanPop shell=$diagShell\n'
-                    'barEdge=${context.barEdge} scope=${BarEdgeScope.maybeOf(context)?.edge}\n'
-                    'win=${context.windowSize.width.toStringAsFixed(0)}x${context.windowSize.height.toStringAsFixed(0)} '
-                    'onScreen=${onScreen(context)}\n'
-                    'insets L${context.windowInsets.left.toStringAsFixed(0)} '
-                    'R${context.windowInsets.right.toStringAsFixed(0)} '
-                    'T${context.windowInsets.top.toStringAsFixed(0)} '
-                    'B${context.windowInsets.bottom.toStringAsFixed(0)}\n'
-                    'railW=${context.windowInsets.right.toStringAsFixed(0)} '
-                    'topOf=${SideToolbar.topOf(context).toStringAsFixed(0)}\n'
-                    'tabBarH(calc)=${_tabBarHeight.toStringAsFixed(0)} bottomGap=${_tabStyle.bottomGap.toStringAsFixed(0)}\n'
-                    'btnBottom=${bottom.toStringAsFixed(0)}\n'
-                    '${_occlusionText(context)}',
-                    style: const TextStyle(color: Colors.white, fontSize: 10, height: 1.3),
-                  ),
-                ),
-              ),
-            ),
             if (show)
               Positioned(
                 right: 0,

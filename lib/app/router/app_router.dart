@@ -80,7 +80,6 @@ final appRouter = Provider<GoRouter>((ref) {
   ref.onDispose(refreshListenable.dispose);
   final router = GoRouter(
     navigatorKey: rootNavigatorKey,
-    observers: [_routeStackObserver],
     initialLocation: devRoute.isNotEmpty ? devRoute : RouteNames.home,
     debugLogDiagnostics: false,
     refreshListenable: refreshListenable,
@@ -587,25 +586,3 @@ class _TabItem extends StatelessWidget {
     );
   }
 }
-
-/// 路由栈版本号：每次 push / pop / replace / remove 都自增，
-/// 供窗口级竖栏按钮（如返回按钮）在导航完成后重新计算 canPop。
-final routeStackRevision = ValueNotifier<int>(0);
-
-class _RouteStackObserver extends NavigatorObserver {
-  void _bump() => routeStackRevision.value++;
-
-  @override
-  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) => _bump();
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _bump();
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _bump();
-
-  @override
-  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) => _bump();
-}
-
-final _routeStackObserver = _RouteStackObserver();
