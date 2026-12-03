@@ -21,6 +21,9 @@ class MyCouponsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 底部湖景插画不延伸进 iPhone Duo 右侧竖栏；前景内容已由 RightBarInsetPadding 让开
+    final rightInset = RightBarInsetPadding.insetOf(context);
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
@@ -30,7 +33,7 @@ class MyCouponsPage extends StatelessWidget {
           children: [
             Positioned(
               left: 0,
-              right: 0,
+              right: rightInset,
               bottom: 0,
               child: IgnorePointer(
                 child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),

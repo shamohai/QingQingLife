@@ -34,6 +34,8 @@ class _LockedRedPacketListPageState extends ConsumerState<LockedRedPacketListPag
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(lockedRedPacketListProvider);
+    // 底部湖景插画不延伸进 iPhone Duo 右侧竖栏；前景内容已由 RightBarInsetPadding 让开
+    final rightInset = RightBarInsetPadding.insetOf(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -45,7 +47,7 @@ class _LockedRedPacketListPageState extends ConsumerState<LockedRedPacketListPag
             const ColoredBox(color: Colors.white),
             Positioned(
               left: 0,
-              right: 0,
+              right: rightInset,
               bottom: 0,
               child: IgnorePointer(
                 child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),

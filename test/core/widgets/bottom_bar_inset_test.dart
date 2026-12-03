@@ -4,13 +4,13 @@ import 'package:qingqinglife/core/widgets/right_bar_inset_padding.dart';
 
 /// 底部操作栏让位规范的可执行契约。
 ///
-/// 项目统一写法（新增底栏请照此结构，不要自己读屏幕宽度算按钮尺寸）：
+/// 项目统一写法（新增底栏请照此结构）：
 ///
 /// ```dart
-/// Container(
-///   color: Colors.white,
-///   child: RightBarInsetPadding(         // 竖栏只在这里让开一次
-///     child: SafeArea(                   // 内层只处理上下，右侧 padding 已被移除
+/// RightBarInsetPadding(                  // ① 让位壳必须在最外层
+///   child: Container(
+///     color: Colors.white,               // ② 背景在壳内，才会一起止于竖栏左侧
+///     child: SafeArea(                   // ③ 只处理上下，右侧 padding 已被移除
 ///       top: false,
 ///       bottom: true,
 ///       child: Padding(
@@ -22,20 +22,25 @@ import 'package:qingqinglife/core/widgets/right_bar_inset_padding.dart';
 /// )
 /// ```
 ///
-/// 反例（曾导致线上按钮被挤窄、不居中）：先用 `Positioned(right: rightInset)`
-/// 或 `Padding(right: rightInset)` 压缩宽度，内层 `SafeArea` 又按同一竖栏让一次，
-/// 可用宽度变成「整屏宽 − 2 × 竖栏宽」，居中点左移半个竖栏宽。
+/// 两个必须守住的位置：
+///
+/// - **让位壳在外、背景在内**。`Scaffold.bottomNavigationBar` 拿到的是整屏宽的紧约束，
+///   若 `Container` 在壳外，白色背景会一路铺进右侧竖栏（按钮却是让开的，看起来像"伸进侧边栏"）。
+/// - **按钮不自行读取屏幕宽度**。手算 `MediaQuery.sizeOf(context).width - 60 - rightInset`
+///   在嵌套让位的容器里必然算错。
 const _duoSize = Size(466, 678);
-const _duoPadding = EdgeInsets.only(right: 84);
+const _duoInset = 84.0;
 const _phoneSize = Size(390, 844);
 
+const _barKey = ValueKey('bottom-bar');
 const _btnKey = ValueKey('bottom-bar-cta');
 
-/// 项目标准底栏结构：外层让位一次，按钮全宽 + 对称水平留白。
+/// 项目标准底栏结构：让位壳在最外，背景在壳内，按钮全宽 + 对称水平留白。
 Widget _standardBottomBar() {
-  return Container(
-    color: Colors.white,
-    child: RightBarInsetPadding(
+  return RightBarInsetPadding(
+    child: Container(
+      key: _barKey,
+      color: Colors.white,
       child: SafeArea(
         top: false,
         bottom: true,
@@ -51,55 +56,54 @@ Widget _standardBottomBar() {
   );
 }
 
-Future<void> _pump(WidgetTester tester, {required Size size, required EdgeInsets padding, required Widget child}) async {
+/// 按 iPhone Duo / 普通手机的窗口尺寸与侧边安全区渲染一个真实 Scaffold。
+Future<void> _pumpScaffold(WidgetTester tester, {required Size size, required double rightInset, required Widget bottomBar}) async {
   tester.view.devicePixelRatio = 1.0;
   tester.view.physicalSize = size;
+  tester.view.padding = FakeViewPadding(right: rightInset * tester.view.devicePixelRatio);
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
-  await tester.pumpWidget(
-    MediaQuery(
-      data: MediaQueryData(size: size, viewPadding: padding, padding: padding),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Align(alignment: Alignment.bottomCenter, child: child),
-      ),
-    ),
-  );
+  addTearDown(tester.view.resetPadding);
+  await tester.pumpWidget(MaterialApp(home: Scaffold(bottomNavigationBar: bottomBar)));
 }
 
 void main() {
-  testWidgets('iPhone Duo 合上：按钮在竖栏左侧的可用宽度内左右留白相等', (tester) async {
-    await _pump(tester, size: _duoSize, padding: _duoPadding, child: _standardBottomBar());
+  testWidgets('iPhone Duo 合上：底栏背景与按钮都止于竖栏左侧', (tester) async {
+    await _pumpScaffold(tester, size: _duoSize, rightInset: _duoInset, bottomBar: _standardBottomBar());
 
+    const available = 466.0 - _duoInset;
+    final bar = tester.getRect(find.byKey(_barKey));
     final btn = tester.getRect(find.byKey(_btnKey));
-    const available = 466.0 - 84.0;
 
+    expect(bar.right, closeTo(available, 0.01), reason: '白色底栏背景不得铺进竖栏');
+    expect(bar.left, closeTo(0, 0.01));
     expect(btn.width, closeTo(available - 60, 0.01), reason: '按钮宽 = 可用宽度 − 左右各 30');
-    expect(btn.left, closeTo(30, 0.01), reason: '左侧留白 30');
-    expect(available - btn.right, closeTo(30, 0.01), reason: '右侧留白 30，不得被竖栏二次让位挤窄');
+    expect(btn.left, closeTo(30, 0.01));
+    expect(available - btn.right, closeTo(30, 0.01), reason: '右侧留白 30，不得被二次让位挤窄');
   });
 
-  testWidgets('普通手机：完全不让位，按钮同样左右留白相等', (tester) async {
-    await _pump(tester, size: _phoneSize, padding: EdgeInsets.zero, child: _standardBottomBar());
+  testWidgets('普通手机：完全不让位，底栏与按钮都撑满', (tester) async {
+    await _pumpScaffold(tester, size: _phoneSize, rightInset: 0, bottomBar: _standardBottomBar());
 
+    final bar = tester.getRect(find.byKey(_barKey));
     final btn = tester.getRect(find.byKey(_btnKey));
 
-    expect(btn.width, closeTo(390.0 - 60, 0.01));
+    expect(bar.width, closeTo(390, 0.01));
+    expect(btn.width, closeTo(390 - 60, 0.01));
     expect(btn.left, closeTo(30, 0.01));
-    expect(390.0 - btn.right, closeTo(30, 0.01));
+    expect(390 - btn.right, closeTo(30, 0.01));
   });
 
-  testWidgets('外层已有 SafeArea 时，底栏按钮不会被让位两次', (tester) async {
-    // 对应页面 body 已整体让位、底栏又包了一层的情况：两次让位必须等价于一次
-    await _pump(
+  testWidgets('外层已让位时，底栏不会让两次', (tester) async {
+    await _pumpScaffold(
       tester,
       size: _duoSize,
-      padding: _duoPadding,
-      child: SafeArea(child: _standardBottomBar()),
+      rightInset: _duoInset,
+      bottomBar: SafeArea(child: _standardBottomBar()),
     );
 
+    const available = 466.0 - _duoInset;
     final btn = tester.getRect(find.byKey(_btnKey));
-    const available = 466.0 - 84.0;
 
     expect(btn.width, closeTo(available - 60, 0.01), reason: '嵌套让位只生效一次');
     expect(btn.left, closeTo(30, 0.01));

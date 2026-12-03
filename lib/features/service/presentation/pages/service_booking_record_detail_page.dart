@@ -8,6 +8,7 @@ import '../../../../core/network/exceptions/exceptions.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_loading.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../domain/models/offline_activity_detail_model.dart';
 import '../../domain/models/reservation_record_detail.dart';
 import '../providers/offline_activity_detail_provider.dart';
@@ -24,6 +25,8 @@ class ServiceBookingRecordDetailPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final isReservation = type == 'reservation';
     final reservationId = int.tryParse(id);
+    // 背景图不延伸进 iPhone Duo 右侧竖栏
+    final rightInset = RightBarInsetPadding.insetOf(context);
 
     final Widget detailContent;
     if (isReservation) {
@@ -76,8 +79,12 @@ class ServiceBookingRecordDetailPage extends ConsumerWidget {
       backgroundColor: AppColors.servicePageBackground,
       body: Stack(
         children: [
-          const Positioned.fill(
-            child: IgnorePointer(
+          Positioned(
+            left: 0,
+            top: 0,
+            right: rightInset,
+            bottom: 0,
+            child: const IgnorePointer(
               child: Image(image: AssetImage('assets/images/service/service_record_bg.png'), fit: BoxFit.cover),
             ),
           ),

@@ -77,15 +77,16 @@ class ActivityDetailPage extends ConsumerWidget {
 
   /// 底部固定操作栏：已报名时按钮置灰显示"已报名"，可点击时跳转报名表单
   Widget _buildBottomBar(BuildContext context, WidgetRef ref, OfflineActivityDetail detail) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
-      ),
-      // 右侧竖栏统一由 RightBarInsetPadding 让开：它缩进一次并把右侧 padding 从子树移除，
-      // 内层 SafeArea 因此不会对同一竖栏再让一次。按钮用整宽 + 对称留白自然居中，
-      // 不再按屏幕宽度手算按钮宽度（手算在嵌套让位的容器里会算错）。
-      child: RightBarInsetPadding(
+    // 让位壳必须包在带背景的 Container 外层：Scaffold 会给 bottomNavigationBar
+    // 下发整屏宽的紧约束，Container 在内层时白色背景会铺进右侧竖栏。
+    // 放在外层后，Container 与按钮一起止于竖栏左侧。
+    // 内层 SafeArea 只处理底部，右侧 padding 已被 RightBarInsetPadding 移除，不会双让。
+    return RightBarInsetPadding(
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
+        ),
         child: SafeArea(
           top: false,
           bottom: true,

@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../data/models/service_coupon_model.dart';
 import '../providers/service_coupon_use_provider.dart';
 import '../widgets/service_coupon_code_card.dart';
@@ -63,6 +64,8 @@ class _ServiceCouponUsePageState extends ConsumerState<ServiceCouponUsePage> {
     });
     final state = ref.watch(serviceCouponUseProvider);
     final coupon = state.coupon ?? widget.coupon;
+    // 底部湖景插画不延伸进 iPhone Duo 右侧竖栏
+    final rightInset = RightBarInsetPadding.insetOf(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -74,7 +77,7 @@ class _ServiceCouponUsePageState extends ConsumerState<ServiceCouponUsePage> {
             const ColoredBox(color: Colors.white),
             Positioned(
               left: 0,
-              right: 0,
+              right: rightInset,
               bottom: 0,
               child: IgnorePointer(
                 child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),
