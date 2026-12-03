@@ -9,7 +9,7 @@ import '../../domain/models/offline_activity_item.dart';
 /// 挚友会列表单项卡片（真实 API 数据）
 ///
 /// 样式与原 [ServiceListItem] 一致：左图（100x100 网络图）+ 标题（16px w500，2行）
-/// + 副标题（12px）+ 红色描边"立即报名"按钮（胶囊形，最小宽 78）
+/// + 副标题（12px）+ 红色描边按钮（胶囊形，最小宽 78）
 /// 图片来自网络 URL，无图时显示占位。
 class FriendActivityListItem extends StatelessWidget {
   final OfflineActivityItem item;
@@ -88,7 +88,7 @@ class FriendActivityListItem extends StatelessWidget {
                     tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   ),
                   child: Text(
-                    '立即报名',
+                    item.isSignup ? '立即报名' : '详情',
                     style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.serviceButtonRed),
                     softWrap: false,
                     overflow: TextOverflow.visible,
