@@ -4,12 +4,14 @@ import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../features/points/mall/presentation/utils/butler_mini_program_launcher.dart';
 import '../router/route_names.dart';
+import '../theme/app_colors.dart';
 import 'app_router.dart';
 
 /// 窗口级的右侧竖栏按钮，叠在 Navigator 之上，贴合 iPhone Duo 竖栏。
 ///
 /// - 所有页面（Tab 根页面、二级、三级页面）在竖栏存在时都显示「管家服务」。
-/// - 服务中心 Tab 根页面额外显示「预约记录」。
+/// - 服务中心 Tab 及其全部子页面（预约详情、报名、活动详情等）额外显示「预约记录」。
+/// - 非 Tab 根页面（二级、三级页面）在竖栏顶部显示「返回」按钮。
 /// - Tab 根页面时按钮位于竖栏 Tab 栏上方；其他页面没有 Tab 栏，贴在同一基准高度。
 ///
 /// 本组件位于 Navigator 之上，没有 Overlay 祖先，所以用 Stack + Positioned 绘制，
@@ -33,11 +35,25 @@ class WindowRailButtons extends ConsumerWidget {
 
   static const _tabRoots = {RouteNames.home, RouteNames.points, RouteNames.service, RouteNames.profile};
 
-  /// 「预约记录」只在服务中心、预约服务详情、立即报名页显示
+  // [DIAG-临时] 重建计数，仅用于诊断浮层
+  static int _diagBuilds = 0;
+
+  /// 去掉末尾多余的 `/`（根路径 `/` 除外），保证 `/service/` 与 `/service` 判断一致
+  static String _normalizeLocation(String location) {
+    if (location.length > 1 && location.endsWith('/')) {
+      return location.substring(0, location.length - 1);
+    }
+    return location;
+  }
+
+  /// 「预约记录」：服务中心 Tab 及其全部子页面（预约详情、报名、活动详情等）显示
   static bool _showsRecordsButton(String location) {
-    if (location == RouteNames.service) return true;
-    if (location.startsWith('/service/reservation/')) return true;
-    return RegExp(r'^/service/project/[^/]+/book$').hasMatch(location);
+    return location == RouteNames.service || location.startsWith('${RouteNames.service}/');
+  }
+
+  /// 竖栏按钮底色：浅色模式用藏青色（AppColors.primary）；暗色模式用半透明黑底，与分享按钮一致
+  static Color _railButtonColor(BuildContext context) {
+    return Theme.of(context).brightness == Brightness.dark ? const Color(0x4D000000) : AppColors.primary;
   }
 
   @override
@@ -48,7 +64,7 @@ class WindowRailButtons extends ConsumerWidget {
       builder: (context, _) {
         // 取最顶层路由的 matchedLocation：push 进来的页面是 ImperativeRouteMatch，uri 不会反映它
         final matches = router.routerDelegate.currentConfiguration.matches;
-        final location = matches.isEmpty ? '' : matches.last.matchedLocation;
+        final location = _normalizeLocation(matches.isEmpty ? '' : matches.last.matchedLocation);
         final show = context.barEdge != null && onScreen(context);
         final isTabRoot = _tabRoots.contains(location);
         final isServiceRoot = _showsRecordsButton(location);
@@ -66,8 +82,8 @@ class WindowRailButtons extends ConsumerWidget {
               onPressed: () => router.push(RouteNames.serviceRecords),
               size: 36,
               iconSize: 20,
-              // 与积分商品详情的分享按钮同色（半透明黑底），暗黑模式下也能看清
-              backgroundColor: const Color(0x4D000000),
+              // 颜色与管家服务一致，由 _railButtonColor 决定（浅色藏青、暗色半透明黑底）
+              backgroundColor: _railButtonColor(context),
               foregroundColor: Colors.white,
             ),
           SideToolbarButton(
@@ -79,7 +95,7 @@ class WindowRailButtons extends ConsumerWidget {
             },
             size: 36,
             iconSize: 20,
-            backgroundColor: const Color(0x4D000000),
+            backgroundColor: _railButtonColor(context),
             foregroundColor: Colors.white,
           ),
         ];
@@ -88,6 +104,31 @@ class WindowRailButtons extends ConsumerWidget {
           fit: StackFit.expand,
           children: [
             child,
+            // [DIAG-临时] 实时诊断浮层：路由栈每一层路径 + 判断结果 + 重建计数，定位完成后删除
+            Positioned(
+              left: 4,
+              top: 4,
+              child: IgnorePointer(
+                child: Container(
+                  color: const Color(0xCC000000),
+                  padding: const EdgeInsets.all(4),
+                  child: Text(
+                    'n=${++_diagBuilds} loc=$location\n'
+                    'stack=${matches.map((m) => m.matchedLocation).join(' > ')}\n'
+                    'show=$show tab=$isTabRoot records=$isServiceRoot\n'
+                    'barEdge=${context.barEdge} scope=${BarEdgeScope.maybeOf(context)?.edge}\n'
+                    'onScreen=${onScreen(context)} canPop=${router.canPop()}\n'
+                    'win=${context.windowSize.width.toStringAsFixed(0)}x${context.windowSize.height.toStringAsFixed(0)}\n'
+                    'insets L${context.windowInsets.left.toStringAsFixed(0)} R${context.windowInsets.right.toStringAsFixed(0)} '
+                    'T${context.windowInsets.top.toStringAsFixed(0)} B${context.windowInsets.bottom.toStringAsFixed(0)}\n'
+                    'backTop=${SideToolbar.topOf(context).toStringAsFixed(0)} shareTop=${(SideToolbar.topOf(context) + 44).toStringAsFixed(0)}\n'
+                    'railBottom=${bottom.toStringAsFixed(0)} tabH(calc)=${_tabBarHeight.toStringAsFixed(0)} bottomGap=${_tabStyle.bottomGap.toStringAsFixed(0)}\n'
+                    'occ=${DuoDevice.regionsOf(context).occlusions.map((r) => '${r.isActive ? "on" : "off"} L${r.frame.left.toStringAsFixed(0)} T${r.frame.top.toStringAsFixed(0)} R${r.frame.right.toStringAsFixed(0)} B${r.frame.bottom.toStringAsFixed(0)}').join(' | ')}',
+                    style: const TextStyle(color: Colors.white, fontSize: 9, height: 1.25),
+                  ),
+                ),
+              ),
+            ),
             if (show)
               Positioned(
                 right: 0,
@@ -114,7 +155,7 @@ class WindowRailButtons extends ConsumerWidget {
                     onPressed: () => router.canPop() ? router.pop() : router.go(RouteNames.home),
                     size: 36,
                     iconSize: 20,
-                    backgroundColor: const Color(0x4D000000),
+                    backgroundColor: _railButtonColor(context),
                     foregroundColor: Colors.white,
                   ),
                 ),
