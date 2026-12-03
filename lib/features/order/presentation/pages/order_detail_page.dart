@@ -177,17 +177,21 @@ class _OrderDetailBody extends StatelessWidget {
       decoration: const BoxDecoration(
         gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.center, colors: [_OrderDetailTokens.headerStart, _OrderDetailTokens.headerEnd]),
       ),
-      child: CustomScrollView(
-        physics: const ClampingScrollPhysics(),
-        slivers: [
-          SliverToBoxAdapter(child: _StatusHeader(detail: detail)),
-          if (detail.timeline.isNotEmpty)
-            SliverToBoxAdapter(child: _LogisticsCard(detail: detail))
-          else if (_hasAddress(detail.address))
-            SliverToBoxAdapter(child: _AddressCard(address: detail.address)),
-          SliverToBoxAdapter(child: _OrderContentCard(detail: detail)),
-          SliverToBoxAdapter(child: SizedBox(height: 28)),
-        ],
+      // 背景铺满到底，内容让开 iPhone Duo 的右侧竖栏
+      child: SafeArea(
+        top: false,
+        child: CustomScrollView(
+          physics: const ClampingScrollPhysics(),
+          slivers: [
+            SliverToBoxAdapter(child: _StatusHeader(detail: detail)),
+            if (detail.timeline.isNotEmpty)
+              SliverToBoxAdapter(child: _LogisticsCard(detail: detail))
+            else if (_hasAddress(detail.address))
+              SliverToBoxAdapter(child: _AddressCard(address: detail.address)),
+            SliverToBoxAdapter(child: _OrderContentCard(detail: detail)),
+            SliverToBoxAdapter(child: SizedBox(height: 28)),
+          ],
+        ),
       ),
     );
   }

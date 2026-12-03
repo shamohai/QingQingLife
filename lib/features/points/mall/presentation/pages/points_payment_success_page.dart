@@ -102,38 +102,41 @@ class PointsPaymentSuccessPage extends ConsumerWidget {
                 ),
                 // 内容滚动区域
                 Positioned.fill(
-                  child: SingleChildScrollView(
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 34),
-                        // 成功图标，水平居中
-                        const Align(
-                          alignment: Alignment.center,
-                          child: Image(image: AssetImage('assets/images/points/icon-success.png'), width: 150, height: 150),
-                        ),
-                        const SizedBox(height: 1),
-                        // "提交订单成功" 标签
-                        const Align(
-                          alignment: Alignment.center,
-                          child: Text(
-                            '提交订单成功',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF000000), height: 1.0),
+                  child: SafeArea(
+                    top: false,
+                    child: SingleChildScrollView(
+                      child: Column(
+                        children: [
+                          const SizedBox(height: 34),
+                          // 成功图标，水平居中
+                          const Align(
+                            alignment: Alignment.center,
+                            child: Image(image: AssetImage('assets/images/points/icon-success.png'), width: 150, height: 150),
                           ),
-                        ),
-                        const SizedBox(height: 40),
-                        // ── 区域 2：订单信息白色卡片 ──
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.lg),
-                          child: Container(
-                            constraints: const BoxConstraints(maxWidth: 414),
-                            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.sm)),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.lg),
-                              child: _buildOrderCardContent(context, asyncDetail, effectiveOrderId),
+                          const SizedBox(height: 1),
+                          // "提交订单成功" 标签
+                          const Align(
+                            alignment: Alignment.center,
+                            child: Text(
+                              '提交订单成功',
+                              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF000000), height: 1.0),
                             ),
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 40),
+                          // ── 区域 2：订单信息白色卡片 ──
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.lg),
+                            child: Container(
+                              constraints: const BoxConstraints(maxWidth: 414),
+                              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.sm)),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.lg),
+                                child: _buildOrderCardContent(context, asyncDetail, effectiveOrderId),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

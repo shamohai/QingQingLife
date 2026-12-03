@@ -12,11 +12,10 @@ import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../domain/repositories/member_repository.dart';
 import '../providers/member_addresses_provider.dart';
 import '../widgets/address_card.dart';
-
-import 'package:iphone_duo/iphone_duo.dart';
 
 /// 收货地址列表页（/address）
 ///
@@ -42,7 +41,7 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
   @override
   Widget build(BuildContext context) {
     final addressesAsync = ref.watch(memberAddressesProvider);
-    final rightInset = EdgeBleed.sides(context).right;
+    final rightInset = RightBarInsetPadding.insetOf(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -65,17 +64,15 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
             SafeArea(
               // Match the 「我的」 page: keep the status-bar/menu inset above
               // the navigation row, while leaving the bottom bar to its own SafeArea.
+              // 右侧竖栏由 SafeArea 统一让开；不要再叠加 rightInset，否则会双倍缩进。
               top: true,
               bottom: false,
-              child: Padding(
-                padding: EdgeInsets.only(right: rightInset),
-                child: Column(
-                  children: [
-                    _buildNav(context),
-                    const SizedBox(height: _navToCardGap),
-                    Expanded(child: _buildContent(addressesAsync)),
-                  ],
-                ),
+              child: Column(
+                children: [
+                  _buildNav(context),
+                  const SizedBox(height: _navToCardGap),
+                  Expanded(child: _buildContent(addressesAsync)),
+                ],
               ),
             ),
 

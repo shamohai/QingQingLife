@@ -33,11 +33,12 @@ class ConfirmOrderPage extends ConsumerWidget {
       }
     });
 
-    return RightBarInsetPadding(
-      child: Scaffold(
-        backgroundColor: const Color(0xFFF3F5F7),
-        appBar: ConfirmOrderNavBar(onBack: () => Navigator.of(context).pop()),
-        body: orderState.preOrderInfoAsync.when(
+    // 让位交给 body：AppBar 与底部栏的背景仍铺满，内容各自让开竖栏
+    return Scaffold(
+      backgroundColor: const Color(0xFFF3F5F7),
+      appBar: ConfirmOrderNavBar(onBack: () => Navigator.of(context).pop()),
+      body: RightBarInsetPadding(
+        child: orderState.preOrderInfoAsync.when(
           loading: () => const Center(child: AppLoading()),
           error: (error, stack) => Center(
             child: AppError(message: '预下单信息加载失败: $error', onRetry: () => ref.invalidate(pointsConfirmOrderProvider(arg))),
@@ -50,14 +51,14 @@ class ConfirmOrderPage extends ConsumerWidget {
             return _buildContent(context, ref, product, arg, orderState, preInfo);
           },
         ),
-        bottomNavigationBar: orderState.preOrderInfoAsync.when(
-          data: (preInfo) {
-            final product = preInfo.product;
-            return product == null ? const SizedBox(height: 56) : _buildBottomBar(ref, arg, product);
-          },
-          loading: () => const SizedBox(height: 56),
-          error: (_, _) => const SizedBox(height: 56),
-        ),
+      ),
+      bottomNavigationBar: orderState.preOrderInfoAsync.when(
+        data: (preInfo) {
+          final product = preInfo.product;
+          return product == null ? const SizedBox(height: 56) : _buildBottomBar(ref, arg, product);
+        },
+        loading: () => const SizedBox(height: 56),
+        error: (_, _) => const SizedBox(height: 56),
       ),
     );
   }

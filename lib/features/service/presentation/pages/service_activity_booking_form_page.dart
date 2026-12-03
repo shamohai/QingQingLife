@@ -242,131 +242,145 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
-              child: SizedBox(
-                width: double.infinity,
-                child: Column(
-                  children: [
-                    // Section 1: Banner（412:180 比例，两侧 14dp padding，圆角 md）
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 0, 12, 0),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
-                        child: AspectRatio(aspectRatio: 412 / 180, child: _buildHeroImage()),
-                      ),
-                    ),
-                    // Section 2: 表单卡片（向上偏移 50dp 与 Banner 重叠）
-                    Transform.translate(
-                      offset: const Offset(0, -50),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
-                            boxShadow: const [BoxShadow(color: Color(0xFFE6E8E9), blurRadius: 7, offset: Offset(0, 2))],
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: AppSpacing.lg),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // Field 1: 联系人
-                              BookingFormField(
-                                label: '联系人',
-                                imageAsset: 'assets/images/service/service_booking_name.png',
-                                valueWidget: _buildTextField(_nameCtrl, maxLength: 30, hintText: '请输入联系人姓名'),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Banner 高度按可用宽度换算（两侧各 12），卡片上移 50 与之重叠
+                  final heroHeight = (constraints.maxWidth - 24) * 180 / 412;
+                  return SizedBox(
+                    width: double.infinity,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        // Section 1: Banner（412:180 比例，两侧 12dp padding，圆角 md）
+                        Positioned(
+                          left: 12,
+                          right: 12,
+                          top: 0,
+                          height: heroHeight,
+                          child: ClipRRect(borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)), child: _buildHeroImage()),
+                        ),
+                        // Section 2: 表单卡片。用布局留白实现上移 50dp 的重叠，
+                        // 不再使用 Transform.translate（它只改绘制位置，会在底部留下 50dp 空白）
+                        Padding(
+                          padding: EdgeInsets.only(top: heroHeight - 50),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
+                                boxShadow: const [BoxShadow(color: Color(0xFFE6E8E9), blurRadius: 7, offset: Offset(0, 2))],
                               ),
-                              // Field 2: 联系电话
-                              BookingFormField(
-                                label: '联系电话',
-                                imageAsset: 'assets/images/service/service_booking_phone.png',
-                                valueWidget: _buildTextField(_phoneCtrl, keyboardType: TextInputType.phone, maxLength: 11, hintText: '请输入联系人电话'),
-                              ),
-                              // Field 3: 身份证号码
-                              BookingFormField(
-                                label: '身份证号码',
-                                imageAsset: 'assets/images/service/service_booking_idcard.png',
-                                valueWidget: _buildTextField(_idCtrl, maxLength: 18, hintText: '请输入身份证号码'),
-                              ),
-                              // Field 4: 报名人数
-                              BookingFormField(
-                                label: '报名人数',
-                                imageAsset: 'assets/images/service/service_booking_count.png',
-                                valueWidget: _buildTextField(_partyCtrl, keyboardType: TextInputType.number, maxLength: 3, hintText: '请输入报名人数'),
-                              ),
-                              // Field 5: 备注（多行）
-                              const Text(
-                                '备注',
-                                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF213775)),
-                              ),
-                              const SizedBox(height: 10),
-                              Container(
-                                height: 140,
-                                decoration: BoxDecoration(color: const Color(0xFFF3F5F7), borderRadius: BorderRadius.circular(AppRadius.sm)),
-                                padding: const EdgeInsets.all(12),
-                                child: TextField(
-                                  controller: _notesCtrl,
-                                  maxLines: 5,
-                                  style: const TextStyle(fontSize: 16, color: Colors.black),
-                                  decoration: const InputDecoration(
-                                    hintText: '请输入备注信息',
-                                    hintStyle: TextStyle(fontSize: 16, color: Color(0xFF8E8E93)),
-                                    border: InputBorder.none,
-                                    enabledBorder: InputBorder.none,
-                                    focusedBorder: InputBorder.none,
-                                    contentPadding: EdgeInsets.zero,
-                                    filled: false,
+                              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: AppSpacing.lg),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  // Field 1: 联系人
+                                  BookingFormField(
+                                    label: '联系人',
+                                    imageAsset: 'assets/images/service/service_booking_name.png',
+                                    valueWidget: _buildTextField(_nameCtrl, maxLength: 30, hintText: '请输入联系人姓名'),
                                   ),
-                                ),
+                                  // Field 2: 联系电话
+                                  BookingFormField(
+                                    label: '联系电话',
+                                    imageAsset: 'assets/images/service/service_booking_phone.png',
+                                    valueWidget: _buildTextField(_phoneCtrl, keyboardType: TextInputType.phone, maxLength: 11, hintText: '请输入联系人电话'),
+                                  ),
+                                  // Field 3: 身份证号码
+                                  BookingFormField(
+                                    label: '身份证号码',
+                                    imageAsset: 'assets/images/service/service_booking_idcard.png',
+                                    valueWidget: _buildTextField(_idCtrl, maxLength: 18, hintText: '请输入身份证号码'),
+                                  ),
+                                  // Field 4: 报名人数
+                                  BookingFormField(
+                                    label: '报名人数',
+                                    imageAsset: 'assets/images/service/service_booking_count.png',
+                                    valueWidget: _buildTextField(_partyCtrl, keyboardType: TextInputType.number, maxLength: 3, hintText: '请输入报名人数'),
+                                  ),
+                                  // Field 5: 备注（多行）
+                                  const Text(
+                                    '备注',
+                                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF213775)),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Container(
+                                    height: 140,
+                                    decoration: BoxDecoration(color: const Color(0xFFF3F5F7), borderRadius: BorderRadius.circular(AppRadius.sm)),
+                                    padding: const EdgeInsets.all(12),
+                                    child: TextField(
+                                      controller: _notesCtrl,
+                                      maxLines: 5,
+                                      style: const TextStyle(fontSize: 16, color: Colors.black),
+                                      decoration: const InputDecoration(
+                                        hintText: '请输入备注信息',
+                                        hintStyle: TextStyle(fontSize: 16, color: Color(0xFF8E8E93)),
+                                        border: InputBorder.none,
+                                        enabledBorder: InputBorder.none,
+                                        focusedBorder: InputBorder.none,
+                                        contentPadding: EdgeInsets.zero,
+                                        filled: false,
+                                      ),
+                                    ),
+                                  ),
+                                  // 底部留出固定提交按钮的空间
+                                  const SizedBox(height: 80),
+                                ],
                               ),
-                              // 底部留出按钮空间
-                              const SizedBox(height: 80),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    ), // 闭合 Transform.translate
-                  ],
-                ),
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
           ],
         ),
       ),
       // 固定底部提交按钮
+      // 键盘弹出时 Home Indicator 已被键盘覆盖，底部不再保留安全区；并用高度因子锁住按钮高度，避免被拉伸
       bottomNavigationBar: SafeArea(
         top: false,
+        bottom: MediaQuery.viewInsetsOf(context).bottom == 0,
         child: Container(
           color: Colors.white,
           padding: const EdgeInsets.fromLTRB(30, AppSpacing.md, 30, AppSpacing.lg),
-          child: GestureDetector(
-            onTap: (_isSubmitting || _isAlreadyReserved) ? null : _handleSubmit,
-            child: Container(
-              width: double.infinity,
-              height: 51,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.round),
-                gradient: _isAlreadyReserved
-                    ? null
-                    : const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
-                      ),
-                color: _isAlreadyReserved ? AppColors.serviceButtonDisabled : null,
-              ),
-              child: Center(
-                child: _isSubmitting
-                    ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                    : Text(
-                        _isAlreadyReserved ? '已报名' : '提交报名',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w500,
-                          color: _isAlreadyReserved ? AppColors.serviceButtonDisabledText : Colors.white,
-                          height: 1.5,
+          child: Align(
+            alignment: Alignment.center,
+            heightFactor: 1,
+            child: GestureDetector(
+              onTap: (_isSubmitting || _isAlreadyReserved) ? null : _handleSubmit,
+              child: Container(
+                width: double.infinity,
+                height: 51,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.round),
+                  gradient: _isAlreadyReserved
+                      ? null
+                      : const LinearGradient(
+                          begin: Alignment.centerLeft,
+                          end: Alignment.centerRight,
+                          colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
                         ),
-                      ),
+                  color: _isAlreadyReserved ? AppColors.serviceButtonDisabled : null,
+                ),
+                child: Center(
+                  child: _isSubmitting
+                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                      : Text(
+                          _isAlreadyReserved ? '已报名' : '提交报名',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w500,
+                            color: _isAlreadyReserved ? AppColors.serviceButtonDisabledText : Colors.white,
+                            height: 1.5,
+                          ),
+                        ),
+                ),
               ),
             ),
           ),

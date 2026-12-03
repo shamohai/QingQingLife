@@ -56,17 +56,22 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
 
     final row = SizedBox(
       height: height,
-      child: Row(
-        children: [
-          ?leading,
-          Expanded(
-            child: Padding(
-              padding: EdgeInsets.only(left: titleSpacing),
-              child: Align(alignment: centerTitle ? Alignment.center : centerAlignment, child: centerContent ?? const SizedBox.shrink()),
+      // 让开 iPhone Duo 的侧边竖栏；外层已有 SafeArea 时不会重复让位
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: Row(
+          children: [
+            ?leading,
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(left: titleSpacing),
+                child: Align(alignment: centerTitle ? Alignment.center : centerAlignment, child: centerContent ?? const SizedBox.shrink()),
+              ),
             ),
-          ),
-          ?trailing,
-        ],
+            ?trailing,
+          ],
+        ),
       ),
     );
 

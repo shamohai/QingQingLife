@@ -66,14 +66,16 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
 
     return Scaffold(
       backgroundColor: AppColors.servicePageBackground,
-      body: SafeArea(
-        bottom: false,
-        child: asyncState.when(
-          loading: () => const Center(child: AppLoading()),
-          error: (error, _) => Center(
-            child: AppError(message: '加载失败，请稍后重试', onRetry: () => ref.read(serviceCartProvider(params).notifier).retry()),
+      body: RightBarInsetPadding(
+        child: SafeArea(
+          bottom: false,
+          child: asyncState.when(
+            loading: () => const Center(child: AppLoading()),
+            error: (error, _) => Center(
+              child: AppError(message: '加载失败，请稍后重试', onRetry: () => ref.read(serviceCartProvider(params).notifier).retry()),
+            ),
+            data: (state) => _buildContent(context, ref, state, params),
           ),
-          data: (state) => _buildContent(context, ref, state, params),
         ),
       ),
       bottomNavigationBar: asyncState.when<Widget?>(
@@ -144,13 +146,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.md),
               child: headImg.isNotEmpty
-                  ? Image.network(
-                      headImg,
-                      width: double.infinity,
-                      height: bannerHeight,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => placeholder(),
-                    )
+                  ? Image.network(headImg, width: double.infinity, height: bannerHeight, fit: BoxFit.cover, errorBuilder: (_, _, _) => placeholder())
                   : placeholder(),
             ),
           );

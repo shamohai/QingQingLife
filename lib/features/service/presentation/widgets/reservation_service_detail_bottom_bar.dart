@@ -36,8 +36,9 @@ class ReservationServiceDetailBottomBar extends ConsumerWidget {
         top: false,
         bottom: true,
         child: Padding(
-          // 上下留白对称（各 14），底部系统安全区由 SafeArea 追加
-          padding: EdgeInsets.fromLTRB(0, 14, rightInset, 14),
+          // 上下留白对称（各 14），底部系统安全区由 SafeArea 追加；
+          // 左右让位同样交给 SafeArea，避免与右内边距叠加
+          padding: const EdgeInsets.symmetric(vertical: 14),
           child: Center(
             heightFactor: 1,
             child: GestureDetector(

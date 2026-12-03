@@ -9,7 +9,6 @@ import 'package:qingqinglife/core/logging/app_logger.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
-import 'package:iphone_duo/iphone_duo.dart';
 
 /// 关于我们页（/member/about-us）
 ///
@@ -54,7 +53,7 @@ class _AboutUsPageState extends State<AboutUsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final rightInset = EdgeBleed.sides(context).right;
+    final rightInset = RightBarInsetPadding.insetOf(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,

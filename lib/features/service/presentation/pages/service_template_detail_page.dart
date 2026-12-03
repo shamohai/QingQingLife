@@ -13,6 +13,7 @@ import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../providers/share_cart_template_detail_provider.dart';
 
 /// 购酒享服务模板详情页面
@@ -48,14 +49,22 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
     return Scaffold(
       backgroundColor: AppColors.servicePageBackground,
       appBar: _buildAppBar(context),
-      body: detailAsync.when(
-        loading: () => const Center(child: AppLoading()),
-        error: (_, _) => Center(
-          child: AppError(message: '加载失败，请稍后重试', onRetry: () => ref.invalidate(shareCartTemplateDetailProvider(widget.templateId))),
+      body: RightBarInsetPadding(
+        child: SafeArea(
+          top: false,
+          child: detailAsync.when(
+            loading: () => const Center(child: AppLoading()),
+            error: (_, _) => Center(
+              child: AppError(message: '加载失败，请稍后重试', onRetry: () => ref.invalidate(shareCartTemplateDetailProvider(widget.templateId))),
+            ),
+            data: (detail) => _buildBody(detail, bottomInset),
+          ),
         ),
-        data: (detail) => _buildBody(detail, bottomInset),
       ),
-      bottomNavigationBar: detailAsync.maybeWhen(data: (detail) => _buildBottomBar(context, detail), orElse: () => null),
+      bottomNavigationBar: detailAsync.maybeWhen(
+        data: (detail) => RightBarInsetPadding(child: _buildBottomBar(context, detail)),
+        orElse: () => null,
+      ),
     );
   }
 
@@ -265,8 +274,6 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
 
   /// 底部固定操作栏：白色背景 + 向上阴影 + 渐变胶囊按钮
   Widget _buildBottomBar(BuildContext context, dynamic detail) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final btnWidth = screenWidth - 60;
     final headImg = detail.headImg as String;
     final cartId = detail.cartInfo?.cartId ?? 0;
 
@@ -280,23 +287,27 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
           boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
         ),
         child: Center(
-          child: GestureDetector(
-            onTap: () => _onAddToCartTap(context, ref, headImg, cartId),
-            child: Container(
-              width: btnWidth,
-              height: 51,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.round),
-                gradient: const LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  colors: [AppColors.serviceTabActive, AppColors.serviceCtaGradStart],
+          // 横向 30 的留白取代原先按整屏宽计算的 btnWidth，竖栏让开后按钮仍随可用宽度自适应
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 30),
+            child: GestureDetector(
+              onTap: () => _onAddToCartTap(context, ref, headImg, cartId),
+              child: Container(
+                width: double.infinity,
+                height: 51,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(AppRadius.round),
+                  gradient: const LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [AppColors.serviceTabActive, AppColors.serviceCtaGradStart],
+                  ),
                 ),
-              ),
-              child: const Center(
-                child: Text(
-                  '立即加购',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white),
+                child: const Center(
+                  child: Text(
+                    '立即加购',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white),
+                  ),
                 ),
               ),
             ),

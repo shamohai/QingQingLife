@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iphone_duo/iphone_duo.dart';
+
+import '../../../../../core/widgets/right_bar_inset_padding.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -52,7 +55,8 @@ class ServiceProductDetailPage extends ConsumerWidget {
 
   Widget _buildContent(BuildContext context, WidgetRef ref, ServiceProductDetail product) {
     // iPhone Duo 合上时右侧竖状态栏占用的宽度；头图背景仍铺满，内容与按钮让开它
-    final rightInset = EdgeBleed.sides(context).right;
+    // 外壳已统一让开时返回 0，避免与外壳缩进叠加
+    final rightInset = RightBarInsetPadding.insetOf(context);
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -64,14 +68,14 @@ class ServiceProductDetailPage extends ConsumerWidget {
           // 返回由窗口级 WindowRailButtons 统一提供，这里只保留分享，并排在返回按钮下方
           top: SideToolbar.topOf(context) + 44,
           actions: [SideRailAction(icon: Icons.share_outlined, tooltip: '分享', onTap: () => _share(context, product))],
-          child: twoPane ? _buildTwoPane(context, ref, product, available, rightInset) : _buildSingle(context, ref, product, rightInset),
+          child: twoPane ? _buildTwoPane(context, ref, product, available, rightInset) : _buildSingle(context, ref, product, rightInset, available),
         );
       },
     );
   }
 
   /// 单列：头图与内容同一滚动区域
-  Widget _buildSingle(BuildContext context, WidgetRef ref, ServiceProductDetail product, double rightInset) {
+  Widget _buildSingle(BuildContext context, WidgetRef ref, ServiceProductDetail product, double rightInset, double available) {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     return Stack(
       children: [
@@ -88,7 +92,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
                   onShare: () => _share(context, product),
                   // 合上态返回、分享按钮移入右侧操作列
                   showNavButtons: rightInset == 0,
-                  width: MediaQuery.sizeOf(context).width - rightInset,
+                  width: available,
                 ),
               ),
             ),

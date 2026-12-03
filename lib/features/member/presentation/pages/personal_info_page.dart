@@ -6,11 +6,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../providers/user_profile_provider.dart';
 import '../widgets/account_security_card.dart';
 import '../widgets/user_avatar_image.dart';
-
-import 'package:iphone_duo/iphone_duo.dart';
 
 /// 账号安全页（/member/personal-info）
 ///
@@ -45,7 +44,7 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
   @override
   Widget build(BuildContext context) {
     final profileState = ref.watch(userProfileProvider);
-    final rightInset = EdgeBleed.sides(context).right;
+    final rightInset = RightBarInsetPadding.insetOf(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -60,21 +59,19 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
             Positioned(top: 0, left: 0, right: rightInset, child: _buildBanner()),
 
             // ── 前景内容 ───────────────────────────────────────────────
+            // 右侧竖栏由 SafeArea 统一让开；不要再叠加 rightInset，否则会双倍缩进。
             SafeArea(
               bottom: false,
-              child: Padding(
-                padding: EdgeInsets.only(right: rightInset),
-                child: SingleChildScrollView(
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.only(bottom: _barHeight + MediaQuery.paddingOf(context).bottom + AppSpacing.lg),
-                  child: Column(
-                    children: [
-                      _buildNavBar(context),
-                      // 标题栏统一为 44 高，收回差值以保持头像在设计稿中的位置。
-                      const SizedBox(height: 74.7),
-                      _buildHeader(profileState),
-                    ],
-                  ),
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.only(bottom: _barHeight + MediaQuery.paddingOf(context).bottom + AppSpacing.lg),
+                child: Column(
+                  children: [
+                    _buildNavBar(context),
+                    // 标题栏统一为 44 高，收回差值以保持头像在设计稿中的位置。
+                    const SizedBox(height: 74.7),
+                    _buildHeader(profileState),
+                  ],
                 ),
               ),
             ),

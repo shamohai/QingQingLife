@@ -540,14 +540,10 @@ class MainShell extends StatelessWidget {
             label: _tabLabels[i],
           ),
       ],
-      // 竖栏存在时，Tab 内容让出右侧竖栏宽度；子树去掉右侧 padding，避免页面内 SafeArea 重复缩进
-      body: RightBarInsetPadding(
-        child: MediaQuery.removePadding(
-          context: context,
-          removeRight: true,
-          child: MainShellScope(hasBottomNavigation: true, child: navigationShell),
-        ),
-      ),
+      // 竖栏存在时，Tab 内容让出右侧竖栏宽度。
+      // RightBarInsetPadding 会缩进并移除子树的右侧 padding，页面内的 SafeArea
+      // 与 insetOf 因此不会对同一竖栏再让一次。
+      body: RightBarInsetPadding(child: MainShellScope(hasBottomNavigation: true, child: navigationShell)),
     );
   }
 }

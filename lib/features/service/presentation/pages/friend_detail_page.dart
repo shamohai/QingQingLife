@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/auth_redirect.dart';
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_radius.dart';
@@ -76,7 +77,9 @@ class FriendDetailPage extends ConsumerWidget {
 
   Widget _buildBottomBar(BuildContext context, WidgetRef ref, OfflineActivityDetail detail) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final btnWidth = screenWidth - 60;
+    // iPhone Duo 合上时右侧竖状态栏占用的宽度，按钮需要让开它
+    final rightInset = AppBreakpoints.sideBarInset(context, right: true);
+    final btnWidth = screenWidth - 60 - rightInset;
 
     return Container(
       height: 80,

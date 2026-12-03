@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:iphone_duo/iphone_duo.dart';
 
 /// 全屏右滑返回的页面，替代 [MaterialPage] 用于二级页、三级页等非 Tab 页面。
 ///
@@ -18,8 +17,10 @@ class SwipeBackPage<T> extends Page<T> {
 class _SwipeBackRoute<T> extends PageRoute<T> {
   _SwipeBackRoute(SwipeBackPage<T> page) : super(settings: page);
 
-  /// 全屏页面统一经由 iphone_duo 的 EdgeBleedArea 让开竖栏；页面内的 EdgeBleed/HeroBleed 仍可铺到玻璃边缘。
-  Widget get _child => EdgeBleedArea(child: (settings as SwipeBackPage<T>).child);
+  /// 保留系统原始的安全区：iPhone Duo 的侧边竖栏通过 MediaQuery padding 下发，
+  /// 页面内的 SafeArea 会自动让开它，背景与底部按钮行的背景仍可铺到玻璃边缘。
+  /// 不使用 EdgeBleedArea——它会移除侧边 padding，导致 SafeArea 失效、背景被截断。
+  Widget get _child => (settings as SwipeBackPage<T>).child;
 
   /// 拖动完成后的动画时长（与 Cupertino 保持一致）
   static const Duration _dropDuration = Duration(milliseconds: 350);

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../models/coupon_entry.dart';
 import '../widgets/coupon_entry_card.dart';
 
@@ -35,31 +36,33 @@ class MyCouponsPage extends StatelessWidget {
                 child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),
               ),
             ),
-            SafeArea(
-              bottom: false,
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                child: Column(
-                  children: [
-                    _buildNavBar(context),
-                    const SizedBox(height: AppSpacing.md),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                      child: Column(
-                        children: [
-                          for (var i = 0; i < CouponEntry.all.length; i++) ...[
-                            CouponEntryCard(entry: CouponEntry.all[i], onTap: () => _onCouponEntryTap(context, CouponEntry.all[i])),
-                            if (i != CouponEntry.all.length - 1) const SizedBox(height: AppSpacing.lg),
+            RightBarInsetPadding(
+              child: SafeArea(
+                bottom: false,
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Column(
+                    children: [
+                      _buildNavBar(context),
+                      const SizedBox(height: AppSpacing.md),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < CouponEntry.all.length; i++) ...[
+                              CouponEntryCard(entry: CouponEntry.all[i], onTap: () => _onCouponEntryTap(context, CouponEntry.all[i])),
+                              if (i != CouponEntry.all.length - 1) const SizedBox(height: AppSpacing.lg),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 54),
-                    const Text(
-                      '更多福利卡敬请期待…',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFF8E8E93), height: 1.4),
-                    ),
-                  ],
+                      const SizedBox(height: 54),
+                      const Text(
+                        '更多福利卡敬请期待…',
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFF8E8E93), height: 1.4),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

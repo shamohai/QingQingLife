@@ -10,6 +10,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../providers/points_detail_provider.dart';
 import '../widgets/points_record_item.dart';
 import '../../../../app/router/route_names.dart';
@@ -69,21 +70,23 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
 
     return Scaffold(
       backgroundColor: const Color(0xFFF3F5F7),
-      body: SafeArea(
-        child: Stack(
-          children: [
-            // 1. 渐变背景：高度 330px
-            // Container(
-            //   height: 330,
-            //   // decoration: const BoxDecoration(
-            //   //   gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFC65E), Color(0xFFF3F5F7)]),
-            //   // ),
-            // ),
-            // 2. Banner 内容区（AppBar + 当前积分）
-            _buildBannerContent(context, state),
-            // 3. 独立月份卡片列表：作为 Root Stack 的直接子节点，设置 top 偏移实现重叠，确保手势完全可以正常响应
-            Padding(padding: const EdgeInsets.only(top: 196), child: _buildRecordList(context, state)),
-          ],
+      body: RightBarInsetPadding(
+        child: SafeArea(
+          child: Stack(
+            children: [
+              // 1. 渐变背景：高度 330px
+              // Container(
+              //   height: 330,
+              //   // decoration: const BoxDecoration(
+              //   //   gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFC65E), Color(0xFFF3F5F7)]),
+              //   // ),
+              // ),
+              // 2. Banner 内容区（AppBar + 当前积分）
+              _buildBannerContent(context, state),
+              // 3. 独立月份卡片列表：作为 Root Stack 的直接子节点，设置 top 偏移实现重叠，确保手势完全可以正常响应
+              Padding(padding: const EdgeInsets.only(top: 196), child: _buildRecordList(context, state)),
+            ],
+          ),
         ),
       ),
     );

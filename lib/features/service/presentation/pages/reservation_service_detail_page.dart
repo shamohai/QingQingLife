@@ -55,24 +55,32 @@ class ReservationServiceDetailPage extends ConsumerWidget {
   }
 
   Widget _buildBody(ReservationServiceDetail detail) {
-    return CustomScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [
-        SliverToBoxAdapter(
-          child: SizedBox(
-            width: double.infinity,
-            child: Column(
-              children: [
-                ProjectDetailHeroImage(heroAsset: detail.headImgUrl, imageUrls: detail.bannerImages, horizontalPadding: AppSpacing.lg, aspectRatio: 412 / 180),
-                Transform.translate(
-                  offset: const Offset(0, -20),
-                  child: ReservationServiceDetailInfoCard(detail: detail),
-                ),
-              ],
+    return SafeArea(
+      top: false,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                children: [
+                  ProjectDetailHeroImage(
+                    heroAsset: detail.headImgUrl,
+                    imageUrls: detail.bannerImages,
+                    horizontalPadding: AppSpacing.lg,
+                    aspectRatio: 412 / 180,
+                  ),
+                  Transform.translate(
+                    offset: const Offset(0, -20),
+                    child: ReservationServiceDetailInfoCard(detail: detail),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

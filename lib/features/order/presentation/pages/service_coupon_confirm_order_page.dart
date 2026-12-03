@@ -74,6 +74,7 @@ class _ServiceCouponConfirmOrderPageState extends ConsumerState<ServiceCouponCon
     return Scaffold(
       backgroundColor: AppColors.servicePageBackground,
       appBar: ConfirmOrderNavBar(onBack: () => context.pop()),
+      // RightBarInsetPadding 会缩进并移除子树的右侧 padding，内层无需再用 SafeArea 让开
       body: RightBarInsetPadding(child: body),
       bottomNavigationBar: bottomNavigationBar != null ? RightBarInsetPadding(child: bottomNavigationBar) : null,
     );

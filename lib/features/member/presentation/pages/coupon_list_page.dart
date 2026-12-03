@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../data/models/coupon_group_model.dart';
 import '../providers/coupon_list_provider.dart';
 import '../widgets/coupon_group_card.dart';
@@ -51,16 +52,18 @@ class _CouponListPageState extends ConsumerState<CouponListPage> {
                 child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),
               ),
             ),
-            SafeArea(
-              bottom: false,
-              child: Column(
-                children: [
-                  _buildNavBar(context),
-                  _buildTabs(state),
-                  Expanded(
-                    child: RefreshIndicator(onRefresh: () => ref.read(couponListProvider.notifier).load(), child: _buildContent(state)),
-                  ),
-                ],
+            RightBarInsetPadding(
+              child: SafeArea(
+                bottom: false,
+                child: Column(
+                  children: [
+                    _buildNavBar(context),
+                    _buildTabs(state),
+                    Expanded(
+                      child: RefreshIndicator(onRefresh: () => ref.read(couponListProvider.notifier).load(), child: _buildContent(state)),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],

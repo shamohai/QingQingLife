@@ -19,7 +19,6 @@ import '../widgets/member_benefit_grid.dart';
 import '../widgets/member_level_tabs.dart';
 import '../widgets/member_monthly_benefits.dart';
 import '../widgets/member_summary_card.dart';
-import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 会员详情页（/member/level）
 ///
@@ -61,7 +60,10 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
-            child: RightBarInsetPadding(
+            child: SafeArea(
+              // 让开 iPhone Duo 右侧竖栏（外壳已让开时这里不重复缩进）
+              top: false,
+              bottom: false,
               child: Column(
                 children: [
                   // ── 蓝色渐变区：返回栏 + 等级页签 + 等级卡片 + 每月权益 ──

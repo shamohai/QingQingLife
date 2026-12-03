@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:iphone_duo/iphone_duo.dart';
 
+import '../../app/theme/app_colors.dart';
+
 /// 右侧竖栏中的一个操作按钮。
 class SideRailAction {
   const SideRailAction({required this.icon, required this.tooltip, required this.onTap});
@@ -8,6 +10,13 @@ class SideRailAction {
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
+}
+
+/// 右侧竖栏按钮的统一底色：浅色模式用藏青色（AppColors.primary），暗色模式用半透明黑底。
+///
+/// 返回、分享、管家服务、预约记录等竖栏按钮都应使用它，保证同一竖列颜色一致。
+Color railButtonColor(BuildContext context) {
+  return Theme.of(context).brightness == Brightness.dark ? const Color(0x4D000000) : AppColors.primary;
 }
 
 /// 页面的右侧操作列（返回、分享等）。
@@ -39,7 +48,7 @@ class SideActionRail extends StatelessWidget {
             onPressed: action.onTap,
             size: 36,
             iconSize: 20,
-            backgroundColor: const Color(0x4D000000),
+            backgroundColor: railButtonColor(context),
             foregroundColor: Colors.white,
           ),
       ],
