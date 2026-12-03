@@ -12,7 +12,7 @@ import '../../domain/models/offline_activity_item.dart';
 /// + 标题（18px w500，1行）+ 日期行（access_time icon + 日期 14px）
 /// + 限制条件行（account_circle icon + 限制条件 14px）
 /// + 状态行（进行中/已结束，不同颜色）
-/// + 固定 78x31 红色描边"立即报名"按钮
+/// + 固定 78x31 红色描边按钮
 /// 图片来自网络 URL，无图时显示占位。
 class OfflineActivityListItem extends StatelessWidget {
   final OfflineActivityItem item;
@@ -149,7 +149,7 @@ class OfflineActivityListItem extends StatelessWidget {
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         child: Text(
-                          '立即报名',
+                          item.isSignup ? '立即报名' : '详情',
                           style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.serviceButtonRed),
                           softWrap: false,
                         ),
