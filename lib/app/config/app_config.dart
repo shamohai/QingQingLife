@@ -4,10 +4,10 @@ abstract final class AppConfig {
   static const String appName = '青轻生活';
 
   /// 当前版本号（与 pubspec.yaml 中 version 字段保持同步）
-  static const String appVersionName = '1.0.0';
+  static const String appVersionName = '1.0.1';
 
   /// 当前版本 Code（整数，用于版本比较）
-  static const int appVersionCode = 1;
+  static const int appVersionCode = 2;
 
   /// 默认网络超时（秒）
   static const int defaultConnectTimeout = 60;

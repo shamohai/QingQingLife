@@ -15,8 +15,6 @@ import 'tab_page_view.dart';
 
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/points/mall/presentation/pages/points_mall_page.dart';
-import '../../features/points/mall/presentation/widgets/points_floating_buttons.dart';
-import '../../features/service/presentation/widgets/service_floating_buttons.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/member/presentation/pages/profile_page.dart';
 import '../../features/member/presentation/pages/member_level_page.dart';
@@ -68,7 +66,6 @@ import '../../features/order/presentation/pages/invoice_detail_page.dart';
 import '../../features/order/presentation/pages/mall_payment_success_page.dart';
 import '../../features/order/presentation/pages/order_detail_page.dart';
 import 'route_names.dart';
-import '../theme/app_breakpoints.dart';
 import '../../core/widgets/right_bar_inset_padding.dart';
 
 /// 根 Navigator Key：供 MaterialApp 之外（如 builder 中的全局弹窗）获取可用的 context
@@ -83,6 +80,19 @@ final appRouter = Provider<GoRouter>((ref) {
     initialLocation: devRoute.isNotEmpty ? devRoute : RouteNames.home,
     debugLogDiagnostics: false,
     refreshListenable: refreshListenable,
+    errorBuilder: (context, state) => Scaffold(
+      appBar: AppBar(title: const Text('页面未找到')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('抱歉，您访问的页面不存在或已删除'),
+            const SizedBox(height: 16),
+            ElevatedButton(onPressed: () => context.go(RouteNames.home), child: const Text('返回首页')),
+          ],
+        ),
+      ),
+    ),
     redirect: (context, state) async {
       // 链接分发页在路由层直接解析目标，成功则落地目标页面，失败时保留
       // 分发页展示错误态。必须在登录拦截之前执行：外部链接自身的登录要求

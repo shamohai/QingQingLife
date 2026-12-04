@@ -89,8 +89,14 @@ class EncryptInterceptor extends Interceptor {
         }
       }
     } catch (e, st) {
-      // 拦截器异常不阻断请求，继续发送原始数据
-      AppLogger.warning('拦截器异常', module: 'encrypt_interceptor', error: e, stackTrace: st);
+      AppLogger.error('签名或加密生成失败', module: 'encrypt_interceptor', error: e, stackTrace: st);
+      return handler.reject(
+        DioException(
+          requestOptions: options,
+          error: Exception('请求加签失败: $e'),
+          type: DioExceptionType.unknown,
+        ),
+      );
     }
 
     return handler.next(options);
