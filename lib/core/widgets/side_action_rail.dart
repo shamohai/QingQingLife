@@ -37,16 +37,17 @@ class SideActionRail extends StatelessWidget {
 
   /// 竖栏按钮组的推荐起始高度。
   ///
-  /// `SideToolbar.topOf` 只避开 iOS 上报的遮挡区；展开态实测仍会与竖栏底部的
-  /// Wi-Fi 图标相压，因此展开态额外留出一个按钮间距的安全余量。
-  static double railTopOf(BuildContext context, {double gap = 8}) {
-    final top = SideToolbar.topOf(context, gap: gap);
+  /// `SideToolbar.topOf` 只避开 iOS 上报的遮挡区：
+  /// - 折叠态：实测位置正好，保持 [SideToolbar.topOf] 的默认间隙；
+  /// - 展开态：状态图标区更高，额外补 [_expandedExtraTop]，避免返回按钮被 Wi-Fi 图标压住。
+  static double railTopOf(BuildContext context) {
+    final top = SideToolbar.topOf(context);
     final expanded = context.windowSize.width >= DuoBreakpoints.medium;
     return expanded ? top + _expandedExtraTop : top;
   }
 
-  /// 展开态竖栏状态图标区（摄像头 / 时间 / 电量 / Wi-Fi）比遮挡区高出的部分。
-  static const double _expandedExtraTop = 40;
+  /// 展开态在默认间隙之外额外补的高度。
+  static const double _expandedExtraTop = 12;
 
   @override
   Widget build(BuildContext context) {
