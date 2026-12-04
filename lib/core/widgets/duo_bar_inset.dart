@@ -42,6 +42,10 @@ class DuoBarInset extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 嵌套使用时只内缩一次，避免 Header 内部再次按 Body 边距收紧
+    if (context.dependOnInheritedWidgetOfExactType<_DuoBarInsetApplied>() != null) {
+      return child;
+    }
     if (!AppBreakpoints.hasRightSidebar(context)) {
       return child;
     }
@@ -51,9 +55,19 @@ class DuoBarInset extends StatelessWidget {
       content = ClipRRect(borderRadius: borderRadius!, clipBehavior: clipBehavior, child: content);
     }
 
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: horizontalMargin),
-      child: content,
+    return _DuoBarInsetApplied(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: horizontalMargin),
+        child: content,
+      ),
     );
   }
+}
+
+/// 标记“本子树已按 Body 边距内缩”，供嵌套的 [DuoBarInset] 判断是否重复缩进。
+class _DuoBarInsetApplied extends InheritedWidget {
+  const _DuoBarInsetApplied({required super.child});
+
+  @override
+  bool updateShouldNotify(_DuoBarInsetApplied oldWidget) => false;
 }

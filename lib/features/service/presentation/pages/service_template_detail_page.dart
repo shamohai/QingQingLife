@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/auth_redirect.dart';
 import '../../../../app/config/app_config.dart';
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -277,6 +278,8 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
   Widget _buildBottomBar(BuildContext context, dynamic detail) {
     final headImg = detail.headImg as String;
     final cartId = detail.cartInfo?.cartId ?? 0;
+    // Duo 竖栏模式下按钮与正文卡片左右对齐；普通手机保持 30 的设计留白。
+    final double sidePadding = AppBreakpoints.hasRightSidebar(context) ? 0 : 30;
 
     return DuoBarInset(
       borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -292,7 +295,7 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
           child: Center(
             // 横向 30 的留白取代原先按整屏宽计算的 btnWidth，竖栏让开后按钮仍随可用宽度自适应
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 30),
+              padding: EdgeInsets.symmetric(horizontal: sidePadding),
               child: GestureDetector(
                 onTap: () => _onAddToCartTap(context, ref, headImg, cartId),
                 child: Container(

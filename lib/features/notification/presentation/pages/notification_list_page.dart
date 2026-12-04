@@ -3,12 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../member/presentation/providers/user_profile_provider.dart';
 import '../../domain/models/notification_models.dart';
@@ -89,19 +91,23 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
   }
 
   Widget _buildHeader(NotificationListState state, NotificationListNotifier notifier) {
-    return Container(
-      width: double.infinity,
-      color: AppColors.notificationPanelBackground,
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            _buildAppBar(state, notifier),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 0, AppSpacing.compactPageMargin, 10),
-              child: NotificationTypeTabs(selected: state.selectedTypeValue, stats: state.typeStats, onSelect: notifier.selectType),
-            ),
-          ],
+    // Duo 竖栏模式下顶部区块与正文卡片同宽内缩，普通手机保持通栏
+    final bool duoBarMode = AppBreakpoints.hasRightSidebar(context);
+    return DuoBarInset(
+      child: Container(
+        width: double.infinity,
+        color: AppColors.notificationPanelBackground,
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              _buildAppBar(state, notifier),
+              Padding(
+                padding: EdgeInsets.fromLTRB(duoBarMode ? 0 : AppSpacing.compactPageMargin, 0, duoBarMode ? 0 : AppSpacing.compactPageMargin, 10),
+                child: NotificationTypeTabs(selected: state.selectedTypeValue, stats: state.typeStats, onSelect: notifier.selectType),
+              ),
+            ],
+          ),
         ),
       ),
     );

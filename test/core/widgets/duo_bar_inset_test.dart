@@ -160,6 +160,18 @@ void main() {
       expect(bodyWidth - rect.right, margin);
     });
 
+    testWidgets('嵌套使用时只内缩一次', (tester) async {
+      await _pump(
+        tester,
+        size: _duoCompactSize,
+        padding: _duoRightPadding,
+        child: const DuoBarInset(
+          child: DuoBarInset(child: SizedBox.expand(key: _key)),
+        ),
+      );
+      expect(tester.getSize(find.byKey(_key)).width, _duoCompactSize.width - margin * 2);
+    });
+
     testWidgets('状态栏在顶部（Case 3）时维持全宽', (tester) async {
       await _pump(
         tester,

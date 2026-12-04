@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/auth_redirect.dart';
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../core/providers/session_provider.dart';
@@ -23,6 +24,8 @@ class ReservationServiceDetailBottomBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final hasReserved = detail.myReservationInfo != null;
+    // Duo 竖栏模式下按钮与正文卡片左右对齐；普通手机保持 30 的设计留白。
+    final double sidePadding = AppBreakpoints.hasRightSidebar(context) ? 0 : 30;
 
     // 让位壳必须包在带背景的 Container 外层：Scaffold 会给 bottomNavigationBar
     // 下发整屏宽的紧约束，Container 在内层时白色背景会铺进右侧竖栏。
@@ -40,7 +43,7 @@ class ReservationServiceDetailBottomBar extends ConsumerWidget {
             top: false,
             bottom: true,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(30, 14, 30, 14),
+              padding: EdgeInsets.fromLTRB(sidePadding, 14, sidePadding, 14),
               child: SizedBox(
                 height: 51,
                 child: GestureDetector(

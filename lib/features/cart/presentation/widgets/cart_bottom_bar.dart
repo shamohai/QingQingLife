@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../core/widgets/duo_bar_inset.dart';
 import '../providers/cart_page_provider.dart';
 import 'cart_design_tokens.dart';
@@ -30,11 +31,13 @@ class CartBottomBar extends StatelessWidget {
           child: LayoutBuilder(
             builder: (context, constraints) {
               final buttonWidth = (constraints.maxWidth * 0.355).clamp(118.0, 156.0);
+              // Duo 竖栏模式下内容与正文卡片左右对齐；普通手机保持 14 的设计留白。
+              final double sidePadding = AppBreakpoints.hasRightSidebar(context) ? 0 : 14;
 
               return SizedBox(
                 height: 80,
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  padding: EdgeInsets.symmetric(horizontal: sidePadding),
                   child: Row(
                     children: [
                       InkWell(

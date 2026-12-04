@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../app/router/auth_redirect.dart';
 import '../../../../../app/router/route_names.dart';
+import '../../../../../app/theme/app_breakpoints.dart';
 import '../../../../../core/providers/session_provider.dart';
 import '../../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../../core/widgets/right_bar_inset_padding.dart';
@@ -27,6 +28,8 @@ class BottomActionBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // 先让开右侧竖栏（容器止于竖栏左侧），再按页面 Body 边距内缩，左右因此对称。
     // SafeArea 不处理右侧，避免同一竖栏让两次。
+    // Duo 竖栏模式下按钮直接与正文卡片左右对齐；普通手机保留 20 的设计留白。
+    final double sideMargin = AppBreakpoints.hasRightSidebar(context) ? 0 : 20;
     return RightBarInsetPadding(
       child: DuoBarInset(
         borderRadius: BorderRadius.circular(16),
@@ -42,7 +45,7 @@ class BottomActionBar extends ConsumerWidget {
                   onTap: () => _handleExchange(context, ref),
                   child: Container(
                     width: double.infinity,
-                    margin: const EdgeInsets.symmetric(horizontal: 20),
+                    margin: EdgeInsets.symmetric(horizontal: sideMargin),
                     height: 42,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(999),

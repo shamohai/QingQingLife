@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../../app/theme/app_breakpoints.dart';
 import '../../data/models/service_product_detail_model.dart';
 
 class ConfirmOrderBottomBar extends ConsumerWidget {
@@ -29,6 +30,8 @@ class ConfirmOrderBottomBar extends ConsumerWidget {
     final isPointsEnough = isBenefit || pointsBalance >= totalPoints;
     final isClickable = isPointsEnough && !isSubmitting;
 
+    // Duo 竖栏模式下内容与正文卡片左右对齐；普通手机保留 14 的设计留白。
+    final double sidePadding = AppBreakpoints.hasRightSidebar(context) ? 0 : 14;
     return Container(
       width: double.infinity,
       decoration: const BoxDecoration(
@@ -38,7 +41,7 @@ class ConfirmOrderBottomBar extends ConsumerWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: EdgeInsets.symmetric(horizontal: sidePadding, vertical: 12),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,

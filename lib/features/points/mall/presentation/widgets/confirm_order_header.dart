@@ -1,7 +1,8 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_page_header.dart';
+import '../../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../../member/domain/repositories/member_repository.dart';
 
@@ -16,17 +17,20 @@ class ConfirmOrderNavBar extends StatelessWidget implements PreferredSizeWidget 
 
   @override
   Widget build(BuildContext context) {
-    // 白色标题栏背景不延伸进右侧竖栏：与 body、底栏保持同一条右边界
+    // 白色标题栏背景不延伸进右侧竖栏：与 body、底栏保持同一条右边界。
+    // Duo 竖栏模式下再按 Body 边距内缩，标题栏与下方卡片同宽。
     return RightBarInsetPadding(
-      child: AppPageHeader(
-        title: '确认订单',
-        onBack: onBack ?? () => Navigator.of(context).pop(),
-        backgroundColor: Colors.white,
-        titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Color(0xFF1F2024)),
-        iconColor: const Color(0xFF1A1D1C),
-        titleSpacing: 0,
-        height: kToolbarHeight,
-        safeAreaTop: true,
+      child: DuoBarInset(
+        child: AppPageHeader(
+          title: '确认订单',
+          onBack: onBack ?? () => Navigator.of(context).pop(),
+          backgroundColor: Colors.white,
+          titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Color(0xFF1F2024)),
+          iconColor: const Color(0xFF1A1D1C),
+          titleSpacing: 0,
+          height: kToolbarHeight,
+          safeAreaTop: true,
+        ),
       ),
     );
   }

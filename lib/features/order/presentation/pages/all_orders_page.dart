@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -10,6 +11,7 @@ import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/duo_bar_inset.dart';
 import '../providers/all_orders_provider.dart';
 import '../widgets/order_card.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
@@ -152,21 +154,23 @@ class _HeaderSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.only(top: 8, bottom: 8),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.lg)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _TopNavBar(controller: controller, onSearch: onSearch),
-          const SizedBox(height: 12),
-          const _TabRow(),
-        ],
+    return DuoBarInset(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.only(top: 8, bottom: 8),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.lg)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _TopNavBar(controller: controller, onSearch: onSearch),
+            const SizedBox(height: 12),
+            const _TabRow(),
+          ],
+        ),
       ),
     );
   }
@@ -309,7 +313,7 @@ class _TabRowState extends ConsumerState<_TabRow> {
     return SingleChildScrollView(
       controller: _scrollController,
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: EdgeInsets.symmetric(horizontal: AppBreakpoints.hasRightSidebar(context) ? 0 : 24),
       physics: const BouncingScrollPhysics(),
       child: Row(
         children: List.generate(_TabRow._tabs.length, (index) {

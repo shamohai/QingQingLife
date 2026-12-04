@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/widgets/app_error.dart';
 import '../../../../../core/widgets/app_loading.dart';
+import '../../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../../app/router/route_names.dart';
 import '../../../../member/domain/repositories/member_repository.dart';
 import '../../data/models/points_payment_success_data.dart';
@@ -52,15 +53,17 @@ class ConfirmOrderPage extends ConsumerWidget {
           },
         ),
       ),
-      // 底栏与 body 一样让开右侧竖栏：白底不延伸到竖栏区域，与活动详情页保持一致
+      // 底栏与 body 一样让开右侧竖栏，并在 Duo 竖栏模式下按 Body 边距内缩
       bottomNavigationBar: RightBarInsetPadding(
-        child: orderState.preOrderInfoAsync.when(
-          data: (preInfo) {
-            final product = preInfo.product;
-            return product == null ? const SizedBox(height: 56) : _buildBottomBar(ref, arg, product);
-          },
-          loading: () => const SizedBox(height: 56),
-          error: (_, _) => const SizedBox(height: 56),
+        child: DuoBarInset(
+          child: orderState.preOrderInfoAsync.when(
+            data: (preInfo) {
+              final product = preInfo.product;
+              return product == null ? const SizedBox(height: 56) : _buildBottomBar(ref, arg, product);
+            },
+            loading: () => const SizedBox(height: 56),
+            error: (_, _) => const SizedBox(height: 56),
+          ),
         ),
       ),
     );
