@@ -27,8 +27,8 @@ import '../../features/member/presentation/pages/about_us_page.dart';
 import '../../features/member/presentation/pages/account_deletion_page.dart';
 import '../../features/member/presentation/pages/address_list_page.dart';
 import '../../features/member/presentation/pages/address_form_page.dart';
-import '../../features/member/presentation/pages/my_coupons_page.dart';
 import '../../features/member/presentation/pages/coupon_list_page.dart';
+import '../../features/member/presentation/pages/integrated_coupon_list_page.dart';
 import '../../features/member/presentation/pages/cash_coupon_share_receive_page.dart';
 import '../../features/member/presentation/pages/locked_red_packet_list_page.dart';
 import '../../features/member/presentation/pages/service_coupon_list_page.dart';
@@ -236,7 +236,7 @@ final appRouter = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: RouteNames.coupons,
-        pageBuilder: (c, s) => const SwipeBackPage(child: MyCouponsPage()),
+        pageBuilder: (c, s) => const SwipeBackPage(child: IntegratedCouponListPage()),
       ),
       GoRoute(
         path: RouteNames.couponList,

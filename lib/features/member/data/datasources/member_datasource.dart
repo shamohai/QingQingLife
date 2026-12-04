@@ -12,6 +12,7 @@ import '../models/available_welfare_model.dart';
 import '../models/cash_coupon_model.dart';
 import '../models/cash_coupon_share_model.dart';
 import '../models/coupon_group_model.dart';
+import '../models/integrated_coupon_model.dart';
 import '../models/member_authority_model.dart';
 import '../models/member_rank_models.dart';
 import '../models/member_sign_in_models.dart';
@@ -145,6 +146,15 @@ class MemberDataSource implements MemberRepository, MemberSignInRepository {
       '/api/promotion/getcoupongrouplist',
       data: <String, dynamic>{'status': status.apiValue, 'groupid': 0, 'receivecrmcoupon': false, 'receivewelfare': false},
       fromJson: (dynamic json) => CouponGroupListResult.fromJson(json as Map<String, dynamic>),
+    );
+  }
+
+  @override
+  Future<ApiResponse<IntegratedCouponListResult>> getIntegratedCouponList({required IntegratedCouponSearchStatus status}) {
+    return _post<IntegratedCouponListResult>(
+      '/api/promotion/allcoupons/getintegratedcouponlist',
+      data: <String, dynamic>{'status': status.apiValue},
+      fromJson: (dynamic json) => IntegratedCouponListResult.fromJson(Map<String, dynamic>.from(json as Map)),
     );
   }
 

@@ -5,6 +5,7 @@ import '../../data/models/available_welfare_model.dart';
 import '../../data/models/cash_coupon_model.dart';
 import '../../data/models/cash_coupon_share_model.dart';
 import '../../data/models/coupon_group_model.dart';
+import '../../data/models/integrated_coupon_model.dart';
 import '../../data/models/service_coupon_model.dart';
 import '../../data/models/member_rank_models.dart';
 import '../../../../core/network/api_response.dart';
@@ -36,6 +37,9 @@ abstract class MemberRepository {
 
   /// 获取我的优惠券分组列表（真实接口：POST /api/promotion/getcoupongrouplist）
   Future<ApiResponse<CouponGroupListResult>> getCouponGroupList({required CouponGroupStatus status});
+
+  /// 获取我的集成卡券列表（真实接口：POST /api/promotion/allcoupons/getintegratedcouponlist）
+  Future<ApiResponse<IntegratedCouponListResult>> getIntegratedCouponList({required IntegratedCouponSearchStatus status});
 
   /// 获取待解锁红包列表（真实接口：POST /api/promotion/getcashcouponlist）
   Future<ApiResponse<CashCouponListResult>> getCashCouponList({required CashCouponStatus status, required int pageIndex, required int pageSize});

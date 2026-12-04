@@ -52,6 +52,7 @@ devtools_options.yaml
 !/test/features/service/
 !/test/features/notification/
 /test/features/member/*
+!/test/features/member/integrated_coupon_list_test.dart
 /test/features/service/*
 /test/features/order/*
 !/test/features/notification/notification_models_test.dart
