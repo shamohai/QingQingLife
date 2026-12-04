@@ -310,10 +310,15 @@ class _TabRowState extends ConsumerState<_TabRow> {
     final notifier = ref.read(allOrdersProvider.notifier);
     _ensureActiveTabVisible(active);
 
+    // Duo 竖栏模式下白底卡片已由外层 DuoBarInset 内缩 Body 边距（10dp），
+    // 这里不能再用 0，否则首个 Tab 会贴到卡片边缘；按 16dp 补足，整体留白与普通手机的 24dp 视觉一致。
+    // 普通手机保持设计稿的 24dp 留白。
+    final double horizontalPadding = AppBreakpoints.hasRightSidebar(context) ? AppSpacing.lg : 24;
+
     return SingleChildScrollView(
       controller: _scrollController,
       scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.symmetric(horizontal: AppBreakpoints.hasRightSidebar(context) ? 0 : 24),
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       physics: const BouncingScrollPhysics(),
       child: Row(
         children: List.generate(_TabRow._tabs.length, (index) {

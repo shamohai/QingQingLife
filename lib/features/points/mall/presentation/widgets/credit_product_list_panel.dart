@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../app/router/route_names.dart';
 import '../../../../../core/presentation/paging/paging_list_view.dart';
+import '../../../../../core/providers/session_provider.dart';
 import '../../../../../core/widgets/app_empty.dart';
 import '../../data/models/get_credit_product_list_model.dart';
 import '../providers/credit_product_list_provider.dart';
@@ -28,6 +29,15 @@ class CreditProductListPanel extends ConsumerStatefulWidget {
 class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel> {
   int _activeIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(creditProductListProvider.notifier).ensureRangeLabel(kPointsRangeLabels[_activeIndex]);
+    });
+  }
+
   void _onRangeTap(int index) {
     setState(() => _activeIndex = index);
     ref.read(creditProductListProvider.notifier).setFilter(rangeLabel: kPointsRangeLabels[index], categoryId: widget.activeCategoryId);
@@ -44,7 +54,9 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
     // - 上层叠放真实的 Row（侧边栏 + 商品列表）
     // - 右侧白色 Container 覆盖掉右侧部分的灰色背景，左侧灰色背景自然延伸到底部
     // 仅 iPhone Duo 展开态（竖栏模式 context.barEdge != null）显示右侧 2 列；其余设备与折叠态保持单列横向卡片
+    final isLoggedIn = ref.watch(sessionProvider) == SessionState.authenticated;
     final isDuoExpanded = TwoPane.fits(context);
+    final showLoginPrompt = !isLoggedIn && _activeIndex == 0;
 
     return Stack(
       children: [
@@ -59,20 +71,68 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
             // 右侧分页商品列表
             Expanded(
               child: Container(
+                constraints: const BoxConstraints(minHeight: 270),
                 color: Colors.white,
                 child: Padding(
                   padding: const EdgeInsets.all(10),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      // 双列时每格与单列卡片同样式（左图右文，高 100）：按单元格宽度换算高宽比，避免格子过高
-                      const cardHeight = 100.0;
-                      const rowGap = 10.0;
-                      final cellWidth = (constraints.maxWidth - _kDuoColumnGap) / 2;
-                      return PagingListView<CreditProductItem>(
-                        provider: creditProductListProvider,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        enablePullToRefresh: false,
+                  child: showLoginPrompt
+                      ? Center(
+                          heightFactor: 1.0,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/images/service/icon_empty.png',
+                                  width: 100,
+                                  height: 100,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, _, _) => const Icon(Icons.inbox_outlined, size: 48, color: Colors.grey),
+                                ),
+                                const SizedBox(height: 10),
+                                const Text(
+                                  '没有可兑换商品',
+                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF1D1D1F)),
+                                ),
+                                const SizedBox(height: 3),
+                                const Text(
+                                  '当前积分 0',
+                                  style: TextStyle(fontSize: 11, color: Color(0xFF8E8E93)),
+                                ),
+                                const SizedBox(height: 14),
+                                ElevatedButton(
+                                  onPressed: () => context.push(RouteNames.login),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: const Color(0xFF213775),
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 6),
+                                    shape: const StadiumBorder(),
+                                    minimumSize: const Size(90, 32),
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: const Text(
+                                    '登录',
+                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : LayoutBuilder(
+                          builder: (context, constraints) {
+                            // 双列时每格与单列卡片同样式（左图右文，高 100）：按单元格宽度换算高宽比，避免格子过高
+                            const cardHeight = 100.0;
+                            const rowGap = 10.0;
+                            final cellWidth = (constraints.maxWidth - _kDuoColumnGap) / 2;
+                            return PagingListView<CreditProductItem>(
+                              provider: creditProductListProvider,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              enablePullToRefresh: false,
                         emptyWidget: const AppEmpty(message: '暂无商品'),
                         // 仅 iPhone Duo 展开时右侧 2 列；其余设备保持单列
                         columns: isDuoExpanded ? 2 : 1,

@@ -47,6 +47,12 @@ class CreditProductListNotifier extends PagingNotifier<CreditProductItem> {
   String? _activeRangeLabel;
   int? _activeCategoryId;
   String? _activeKeyword;
+  int _requestToken = 0;
+
+  /// 初始化或设置范围标签（如果尚未设置），防止初次挂载时触发默认的“我能兑换”请求
+  void ensureRangeLabel(String rangeLabel) {
+    _activeRangeLabel ??= rangeLabel;
+  }
 
   /// 同时切换积分段与商品分类，只刷新一次列表，避免先后两次请求产生旧参数请求
   void setFilter({required String rangeLabel, required int categoryId}) {
@@ -80,12 +86,28 @@ class CreditProductListNotifier extends PagingNotifier<CreditProductItem> {
   int get pageSize => 15;
 
   @override
-  Future<PagingResult<CreditProductItem>> fetchPage(int page, int pageSize) async {
-    final repository = ref.read(pointsRepositoryProvider);
+  Future<void> loadMore() async {
+    final isLoggedIn = ref.read(sessionProvider) == SessionState.authenticated;
     final label = _activeRangeLabel ?? kExchangeableRangeLabel;
+    if (!isLoggedIn && label == kExchangeableRangeLabel) {
+      return;
+    }
+    await super.loadMore();
+  }
+
+  @override
+  Future<PagingResult<CreditProductItem>> fetchPage(int page, int pageSize) async {
+    final currentToken = ++_requestToken;
+    final isLoggedIn = ref.read(sessionProvider) == SessionState.authenticated;
+    final label = _activeRangeLabel ?? kExchangeableRangeLabel;
+    if (!isLoggedIn && label == kExchangeableRangeLabel) {
+      return const PagingResult<CreditProductItem>(items: [], hasMore: false, totalItems: 0, totalPages: 0);
+    }
+    final repository = ref.read(pointsRepositoryProvider);
     final range = (label == kAllPointsRangeLabel || label.isEmpty)
         ? (min: 0, max: 0)
         : (label == kExchangeableRangeLabel ? await _exchangeableRange() : parseIntegralRange(label));
+    
     final response = await repository.getCreditProductList(
       page: page,
       pageSize: pageSize,
@@ -94,11 +116,25 @@ class CreditProductListNotifier extends PagingNotifier<CreditProductItem> {
       categoryId: _activeCategoryId,
       keywords: _activeKeyword,
     );
+
+    // 如果在此期间发起了新的请求，则忽略当前过期的异步结果
+    if (currentToken != _requestToken) {
+      return const PagingResult<CreditProductItem>(items: [], hasMore: false, totalItems: 0, totalPages: 0);
+    }
+
     if (!response.success || response.data == null) {
       throw Exception(response.message);
     }
     final data = response.data!;
-    return PagingResult<CreditProductItem>(items: data.products, hasMore: data.hasMore, totalItems: data.total, totalPages: (data.total / pageSize).ceil());
+    final products = data.products;
+    final totalPages = (data.total / pageSize).ceil();
+    final hasMore = products.isNotEmpty && data.hasMore && page < totalPages;
+    return PagingResult<CreditProductItem>(
+      items: products,
+      hasMore: hasMore,
+      totalItems: data.total,
+      totalPages: totalPages,
+    );
   }
 
   /// “我能兑换”：min 为 0；已登录 max 为积分余额，未登录 max 为 0。
