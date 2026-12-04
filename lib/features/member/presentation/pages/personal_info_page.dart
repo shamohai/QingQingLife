@@ -126,7 +126,7 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
       children: [
         const Padding(
           // 卡片上沿与头像上沿的距离（设计稿：头像顶 162.7 → 卡片顶 212.5）
-          padding: EdgeInsets.fromLTRB(14, 49.8, 14, 0),
+          padding: EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 49.8, AppSpacing.compactPageMargin, 0),
           child: AccountSecurityCard(),
         ),
         _buildAvatar(state),

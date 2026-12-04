@@ -136,7 +136,12 @@ class ActivityDetailPage extends ConsumerWidget {
               width: double.infinity,
               child: Column(
                 children: [
-                  ProjectDetailHeroImage(heroAsset: detail.postUrl, imageUrls: detail.bannerImages, horizontalPadding: AppSpacing.lg, aspectRatio: 412 / 180),
+                  ProjectDetailHeroImage(
+                    heroAsset: detail.postUrl,
+                    imageUrls: detail.bannerImages,
+                    horizontalPadding: AppSpacing.compactPageMargin,
+                    aspectRatio: 412 / 180,
+                  ),
                   Transform.translate(
                     offset: const Offset(0, -20),
                     child: ActivityDetailInfoCard(detail: detail),

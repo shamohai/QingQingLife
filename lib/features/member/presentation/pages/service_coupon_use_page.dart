@@ -91,7 +91,7 @@ class _ServiceCouponUsePageState extends ConsumerState<ServiceCouponUsePage> {
                   Expanded(
                     child: SingleChildScrollView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xl),
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 0, AppSpacing.compactPageMargin, AppSpacing.xl),
                       child: Column(
                         children: [
                           ServiceCouponCodeCard(coupon: coupon, onTransfer: _handleTransfer, onDeliver: _handleDeliver),

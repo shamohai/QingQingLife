@@ -49,7 +49,7 @@ class MyCouponsPage extends StatelessWidget {
                       _buildNavBar(context),
                       const SizedBox(height: AppSpacing.md),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                         child: Column(
                           children: [
                             for (var i = 0; i < CouponEntry.all.length; i++) ...[

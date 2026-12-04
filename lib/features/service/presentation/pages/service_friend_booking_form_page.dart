@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../core/network/exceptions/exceptions.dart';
@@ -294,7 +295,7 @@ class _ServiceFriendBookingFormPageState extends ConsumerState<ServiceFriendBook
           padding: EdgeInsets.zero,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 child: AspectRatio(aspectRatio: 412 / 180, child: _buildHeroImage()),
@@ -303,7 +304,7 @@ class _ServiceFriendBookingFormPageState extends ConsumerState<ServiceFriendBook
             Transform.translate(
               offset: const Offset(0, -50),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white,

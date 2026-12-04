@@ -4,6 +4,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/widgets/duo_bar_inset.dart';
 
 /// 服务中心顶部 Tab 栏
 ///
@@ -23,66 +24,69 @@ class ServiceTabBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
+    return DuoBarInset(
       borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppRadius.lg)),
-      child: Container(
-        width: double.infinity,
-        // 设计稿阴影：0px 2px 4px 0px rgba(0,0,0,0.1)
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, 2))],
-        ),
-        padding: const EdgeInsets.only(top: AppSpacing.lg), // xl -> lg，整体上移
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            // 可用宽度 = 屏幕宽 - 左右 padding
-            final availableWidth = constraints.maxWidth - AppSpacing.lg * 2;
-            // 每个 Tab 最小宽度 = 文字宽度 + 左右内边距
-            // 预估：最长文字"购酒享服务"约 60px + 左右 16px = 76px
-            // 4 个 Tab + 3 个分隔符 = 4*76 + 3*16 = 352px
-            const minTabWidth = 76.0;
-            const separatorWidth = AppSpacing.md; // 16
-            final minTotalWidth = minTabWidth * _tabKeys.length + separatorWidth * (_tabKeys.length - 1);
+      child: ClipRRect(
+        borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppRadius.lg)),
+        child: Container(
+          width: double.infinity,
+          // 设计稿阴影：0px 2px 4px 0px rgba(0,0,0,0.1)
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, 2))],
+          ),
+          padding: const EdgeInsets.only(top: AppSpacing.lg), // xl -> lg，整体上移
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // 可用宽度 = 屏幕宽 - 左右 padding
+              final availableWidth = constraints.maxWidth - AppSpacing.lg * 2;
+              // 每个 Tab 最小宽度 = 文字宽度 + 左右内边距
+              // 预估：最长文字"购酒享服务"约 60px + 左右 16px = 76px
+              // 4 个 Tab + 3 个分隔符 = 4*76 + 3*16 = 352px
+              const minTabWidth = 76.0;
+              const separatorWidth = AppSpacing.md; // 16
+              final minTotalWidth = minTabWidth * _tabKeys.length + separatorWidth * (_tabKeys.length - 1);
 
-            // 宽度足够：平均分配；不够：横向滚动
-            final useEqualWidth = availableWidth >= minTotalWidth;
+              // 宽度足够：平均分配；不够：横向滚动
+              final useEqualWidth = availableWidth >= minTotalWidth;
 
-            final tabs = List<Widget>.generate(_tabKeys.length, (index) {
-              final tabKey = _tabKeys[index];
-              final tabLabel = _tabLabels[index];
-              final isSelected = selectedTab == tabKey;
+              final tabs = List<Widget>.generate(_tabKeys.length, (index) {
+                final tabKey = _tabKeys[index];
+                final tabLabel = _tabLabels[index];
+                final isSelected = selectedTab == tabKey;
 
-              Widget tabContent = _TabLabel(label: tabLabel, isSelected: isSelected, onTap: () => onTabChanged(tabKey));
+                Widget tabContent = _TabLabel(label: tabLabel, isSelected: isSelected, onTap: () => onTabChanged(tabKey));
+
+                if (useEqualWidth) {
+                  // 宽屏：Expanded 平均分配
+                  return Expanded(child: Center(child: tabContent));
+                } else {
+                  // 窄屏：内容自适应宽度
+                  return tabContent;
+                }
+              });
 
               if (useEqualWidth) {
-                // 宽屏：Expanded 平均分配
-                return Expanded(child: Center(child: tabContent));
+                // 宽屏：Row 等分，无需滚动
+                return SizedBox(
+                  height: 44,
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: tabs),
+                );
               } else {
-                // 窄屏：内容自适应宽度
-                return tabContent;
+                // 窄屏：ListView 横向滚动
+                return SizedBox(
+                  height: 44,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                    itemCount: tabs.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
+                    itemBuilder: (_, index) => tabs[index],
+                  ),
+                );
               }
-            });
-
-            if (useEqualWidth) {
-              // 宽屏：Row 等分，无需滚动
-              return SizedBox(
-                height: 44,
-                child: Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: tabs),
-              );
-            } else {
-              // 窄屏：ListView 横向滚动
-              return SizedBox(
-                height: 44,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                  itemCount: tabs.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
-                  itemBuilder: (_, index) => tabs[index],
-                ),
-              );
-            }
-          },
+            },
+          ),
         ),
       ),
     );

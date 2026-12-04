@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../member/presentation/providers/member_addresses_provider.dart';
 import '../models/confirm_order_invoice_draft.dart';
 import '../providers/confirm_order_provider.dart';
@@ -49,7 +50,7 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
                 Expanded(
                   child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 24),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 10, AppSpacing.compactPageMargin, 24),
                     child: Column(
                       children: [
                         MallConfirmOrderProductCard(

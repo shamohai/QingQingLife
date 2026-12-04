@@ -167,7 +167,7 @@ class ServiceRecordsPage extends ConsumerWidget {
         return RefreshIndicator(
           onRefresh: () async => ref.invalidate(myReservationListProvider),
           child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: AppSpacing.md),
             itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (context, index) => ReservationRecordCard(
@@ -200,7 +200,7 @@ class ServiceRecordsPage extends ConsumerWidget {
           children: const [SizedBox(height: 200, child: AppEmpty(message: '暂无记录'))],
         ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: AppSpacing.md),
       separatorBuilder: const SizedBox(height: AppSpacing.sm),
       itemBuilder: (context, item, index) => OfflineActivityRecordCard(
         item: item,

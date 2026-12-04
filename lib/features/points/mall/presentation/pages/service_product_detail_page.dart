@@ -107,7 +107,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
             ),
           ],
         ),
-        // 底栏铺满整宽，白色背景延伸到玻璃边缘；按钮避开右侧竖栏由 BottomActionBar 内部完成
+        // 底栏自身让开右侧竖栏并按 Body 边距内缩，由 BottomActionBar 内部完成
         Positioned(
           left: 0,
           right: 0,

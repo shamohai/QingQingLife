@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/network/exceptions/exceptions.dart';
 import '../../../../core/providers/repository_providers.dart';
 import '../../../../core/widgets/app_image.dart';
@@ -15,6 +16,7 @@ import '../providers/all_orders_provider.dart';
 import '../providers/order_detail_provider.dart';
 import '../widgets/order_amount_text.dart';
 import '../widgets/order_card.dart' show showCancelOrderConfirmDialog;
+import '../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 /// 商城订单详情页。
@@ -110,34 +112,37 @@ class _BottomActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [BoxShadow(color: Color(0x18000000), blurRadius: 5, offset: Offset(0, -1))],
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 80,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              GestureDetector(
-                onTap: onCancel,
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 96),
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(color: Color(0xFFF3F5F7), borderRadius: BorderRadius.all(Radius.circular(999))),
-                  child: const Text(
-                    '取消订单',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.black),
+    return DuoBarInset(
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          boxShadow: [BoxShadow(color: Color(0x18000000), blurRadius: 5, offset: Offset(0, -1))],
+        ),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 80,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                GestureDetector(
+                  onTap: onCancel,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 96),
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(color: Color(0xFFF3F5F7), borderRadius: BorderRadius.all(Radius.circular(999))),
+                    child: const Text(
+                      '取消订单',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.black),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 14),
-            ],
+                const SizedBox(width: 14),
+              ],
+            ),
           ),
         ),
       ),
@@ -218,7 +223,7 @@ class _StatusHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final showPaymentHint = detail.backendStateCode == 30 && detail.waitPay;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 11, 16, 21),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 11, AppSpacing.compactPageMargin, 21),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -264,7 +269,7 @@ class _AddressCard extends StatelessWidget {
     final region = [address.province, address.city, address.district].where((value) => value.isNotEmpty).join(' ');
     final detailText = address.detail.isNotEmpty ? address.detail : address.fullAddress;
     return _CardShell(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      margin: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 0, AppSpacing.compactPageMargin, 8),
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -321,7 +326,7 @@ class _OrderContentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _CardShell(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      margin: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 0, AppSpacing.compactPageMargin, 8),
       padding: const EdgeInsets.fromLTRB(10, 13, 10, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -483,7 +488,7 @@ class _LogisticsCard extends StatelessWidget {
     final latest = detail.timeline.isNotEmpty ? detail.timeline.last : null;
     final address = detail.address;
     return _CardShell(
-      margin: const EdgeInsets.fromLTRB(12, 11, 12, 18),
+      margin: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 11, AppSpacing.compactPageMargin, 18),
       padding: const EdgeInsets.fromLTRB(14, 13, 14, 15),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

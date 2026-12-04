@@ -245,7 +245,7 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   // Banner 高度按可用宽度换算（两侧各 12），卡片上移 50 与之重叠
-                  final heroHeight = (constraints.maxWidth - 24) * 180 / 412;
+                  final heroHeight = (constraints.maxWidth - AppSpacing.compactPageMargin * 2) * 180 / 412;
                   return SizedBox(
                     width: double.infinity,
                     child: Stack(
@@ -253,8 +253,8 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
                       children: [
                         // Section 1: Banner（412:180 比例，两侧 12dp padding，圆角 md）
                         Positioned(
-                          left: 12,
-                          right: 12,
+                          left: AppSpacing.compactPageMargin,
+                          right: AppSpacing.compactPageMargin,
                           top: 0,
                           height: heroHeight,
                           child: ClipRRect(borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)), child: _buildHeroImage()),
@@ -264,7 +264,7 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
                         Padding(
                           padding: EdgeInsets.only(top: heroHeight - 50),
                           child: Padding(
-                            padding: const EdgeInsets.only(left: 12, right: 12, bottom: 20),
+                            padding: const EdgeInsets.only(left: AppSpacing.compactPageMargin, right: AppSpacing.compactPageMargin, bottom: 20),
                             child: Container(
                               decoration: BoxDecoration(
                                 color: Colors.white,

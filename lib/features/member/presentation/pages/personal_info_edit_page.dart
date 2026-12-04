@@ -139,7 +139,7 @@ class _PersonalInfoEditPageState extends ConsumerState<PersonalInfoEditPage> {
       alignment: Alignment.topCenter,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, 50.5, AppSpacing.md, 0),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 50.5, AppSpacing.compactPageMargin, 0),
           child: PersonalInfoFormCard(initialNickname: state.nickname, initialGender: state.gender, initialBirthday: state.birthday, onSave: _savePersonalInfo),
         ),
         _buildAvatar(state),

@@ -171,7 +171,7 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
     return ListView.separated(
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 24 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, 24 + MediaQuery.paddingOf(context).bottom),
       // 底部追加一个加载更多的占位项
       itemCount: state.messages.length + (state.loadingMore ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: 10),
