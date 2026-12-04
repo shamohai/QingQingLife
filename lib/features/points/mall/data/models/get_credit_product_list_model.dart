@@ -11,7 +11,13 @@ class CreditProductItem {
   final CreditProductType productType;
   final String productName;
   final String imgUrl;
+
+  /// 积分售价
   final int creditPrice;
+
+  /// 市场价（元），用于展示划线原价
+  final double marketPrice;
+
   final int? stock;
   final int praise;
   final int commentCount;
@@ -27,6 +33,7 @@ class CreditProductItem {
     required this.productName,
     required this.imgUrl,
     required this.creditPrice,
+    this.marketPrice = 0,
     this.stock,
     required this.praise,
     required this.commentCount,
@@ -44,6 +51,7 @@ class CreditProductItem {
       productName: json['productname'] as String? ?? '',
       imgUrl: json['imgurl'] as String? ?? '',
       creditPrice: (json['creditcount'] as num?)?.toInt() ?? (json['creditprice'] as num?)?.toInt() ?? 0,
+      marketPrice: (json['marketprice'] as num?)?.toDouble() ?? 0,
       stock: json['stock'] != null ? (json['stock'] as num).toInt() : null,
       praise: (json['praise'] as num?)?.toInt() ?? 0,
       commentCount: (json['commentcount'] as num?)?.toInt() ?? 0,

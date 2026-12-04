@@ -58,28 +58,30 @@ class CreditProductListNotifier extends PagingNotifier<CreditProductItem> {
   void setFilter({required String rangeLabel, required int categoryId}) {
     _activeRangeLabel = rangeLabel;
     _activeCategoryId = categoryId;
-    loadFirstPage();
+    // 筛选条件已改变：即使上一次请求仍在途，也必须立刻按新条件重新请求
+    loadFirstPage(force: true);
   }
 
   /// 切换商品分类 Tab，刷新列表
   /// [categoryId] 为 0 表示全部分类
   void setCategoryId(int categoryId) {
     _activeCategoryId = categoryId;
-    loadFirstPage();
+    loadFirstPage(force: true);
   }
 
   /// 清除积分限制范围（min=0, max=0），常用于全部商品页/首页金刚区跳转
   void clearPointsFilter({int categoryId = 0}) {
     _activeRangeLabel = kAllPointsRangeLabel;
     _activeCategoryId = categoryId;
-    loadFirstPage();
+    loadFirstPage(force: true);
   }
 
   /// 设置关键词并从第一页重新加载。
   void setKeyword(String keyword) {
     final normalizedKeyword = keyword.trim();
     _activeKeyword = normalizedKeyword.isEmpty ? null : normalizedKeyword;
-    loadFirstPage();
+    // 关键词变更同样需要立即请求，避免上一轮搜索的迟到结果覆盖当前关键词
+    loadFirstPage(force: true);
   }
 
   @override

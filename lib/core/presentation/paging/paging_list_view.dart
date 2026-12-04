@@ -11,18 +11,29 @@ abstract class PagingNotifier<T> extends Notifier<PagingData<T>> {
   /// 每页大小
   int get pageSize => 20;
 
+  /// 首屏请求代次：只采纳最后一次发出的请求结果，避免切换筛选条件时旧请求的
+  /// 迟到结果覆盖新列表（快速连点时旧请求往往比新请求更晚返回）。
+  int _firstPageGeneration = 0;
+
   @override
   PagingData<T> build() {
     return const PagingData(items: [], hasMore: true, currentPage: 1);
   }
 
-  Future<void> loadFirstPage() async {
-    if (state.status == PagingStatus.loading) return;
+  /// 加载第一页。
+  ///
+  /// [force] 为 true 时忽略「正在加载中」的守卫：筛选条件已改变，旧请求的参数已经
+  /// 过期，必须立即发出新请求，否则页面会一直显示上一个筛选条件的数据。
+  Future<void> loadFirstPage({bool force = false}) async {
+    if (!force && state.status == PagingStatus.loading) return;
 
+    final generation = ++_firstPageGeneration;
     state = state.copyWith(status: PagingStatus.loading, errorMessage: null);
     try {
       final result = await fetchPage(1, pageSize);
       if (!ref.mounted) return;
+      // 期间又发起了新的首屏请求，当前结果已过期，不得覆盖更新的数据
+      if (generation != _firstPageGeneration) return;
       state = PagingData<T>(
         status: result.items.isEmpty ? PagingStatus.empty : PagingStatus.loaded,
         items: result.items,
@@ -34,6 +45,7 @@ abstract class PagingNotifier<T> extends Notifier<PagingData<T>> {
       );
     } catch (e) {
       if (!ref.mounted) return;
+      if (generation != _firstPageGeneration) return;
       state = state.copyWith(status: PagingStatus.error, errorMessage: e.toString());
     }
   }
