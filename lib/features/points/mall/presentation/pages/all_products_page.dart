@@ -167,7 +167,8 @@ class _AllProductsPageState extends ConsumerState<AllProductsPage> {
         padding: const EdgeInsets.all(AppSpacing.md),
         child: Center(
           child: InkWell(
-            onTap: () => ref.read(allCreditProductListProvider.notifier).loadMore(),
+            // 用户主动重试：loadMore 在错误态下会被拦截，走 retryLoadMore 才能重新发起请求
+            onTap: () => ref.read(allCreditProductListProvider.notifier).retryLoadMore(),
             child: const Text('加载失败，点击重试', style: TextStyle(fontSize: 12, color: Colors.grey)),
           ),
         ),

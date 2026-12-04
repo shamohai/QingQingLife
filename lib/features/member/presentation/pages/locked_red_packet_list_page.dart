@@ -150,7 +150,8 @@ class _LockedRedPacketListPageState extends ConsumerState<LockedRedPacketListPag
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
         if (notification.metrics.extentAfter < 240) {
-          ref.read(lockedRedPacketListProvider.notifier).loadMore();
+          // 滚动触底自动加载：失败后由 provider 拦截重试，避免接口异常时反复请求
+          ref.read(lockedRedPacketListProvider.notifier).loadMore(auto: true);
         }
         return false;
       },

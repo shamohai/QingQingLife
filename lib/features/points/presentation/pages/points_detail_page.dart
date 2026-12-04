@@ -188,7 +188,7 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
       child: NotificationListener<ScrollNotification>(
         onNotification: (notification) {
           if (notification is ScrollUpdateNotification && notification.metrics.pixels >= notification.metrics.maxScrollExtent - 160) {
-            ref.read(pointsDetailProvider.notifier).loadMore();
+            ref.read(pointsDetailProvider.notifier).loadMore(auto: true);
           }
           return false;
         },
@@ -207,10 +207,11 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && constraints.hasBoundedHeight && state.hasMore && !state.isLoading && !state.isLoadingMore) {
+          if (mounted && constraints.hasBoundedHeight && state.hasMore && !state.isLoading && !state.isLoadingMore && state.errorMessage == null) {
             final contentHeight = _estimateMonthListHeight(state, months);
             if (contentHeight <= constraints.maxHeight) {
-              ref.read(pointsDetailProvider.notifier).loadMore();
+              // 自动补页属于自动触发：失败后不再重试，避免接口异常时每帧重新发起请求
+              ref.read(pointsDetailProvider.notifier).loadMore(auto: true);
             }
           }
         });

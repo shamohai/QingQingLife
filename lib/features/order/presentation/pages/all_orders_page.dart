@@ -59,7 +59,8 @@ class _AllOrdersPageState extends ConsumerState<AllOrdersPage> {
 
   void _loadNearBottom() {
     if (_scrollController.position.extentAfter < 240) {
-      ref.read(allOrdersProvider.notifier).loadMore();
+      // 滚动触底自动加载：失败后由 provider 拦截重试，避免接口异常时反复请求
+      ref.read(allOrdersProvider.notifier).loadMore(auto: true);
     }
   }
 
@@ -128,7 +129,7 @@ class _AllOrdersPageState extends ConsumerState<AllOrdersPage> {
                                   ? const Center(child: AppLoading())
                                   : Center(
                                       child: state.hasMore
-                                          ? TextButton(onPressed: notifier.loadMore, child: const Text('加载更多'))
+                                          ? TextButton(onPressed: () => notifier.loadMore(), child: const Text('加载更多'))
                                           : const Text('没有更多订单了', style: TextStyle(color: AppColors.onSurfaceVariant)),
                                     ),
                             ),

@@ -58,7 +58,8 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
     if (position.pixels >= position.maxScrollExtent - 200) {
-      ref.read(notificationListProvider.notifier).loadMore();
+      // 滚动触底自动加载：失败后由 provider 拦截重试，避免接口异常时反复请求
+      ref.read(notificationListProvider.notifier).loadMore(auto: true);
     }
   }
 

@@ -166,4 +166,45 @@ void main() {
     expect(client.requests.length, 2);
     expect(container.read(allOrdersProvider).isLoading, isFalse);
   });
+
+  test('空页或重复页立即终止分页，不会无限请求下一页', () async {
+    final client = _ApiClient((body) async => body['pageindex'] == 1 ? _response(ids: [1], total: 1000) : _response(ids: [1], total: 1000));
+    final container = _container(client);
+    final notifier = container.read(allOrdersProvider.notifier);
+    await notifier.initialize();
+    expect(container.read(allOrdersProvider).hasMore, isTrue);
+
+    // 第二页只返回与首页重复的订单：没有任何新增数据，必须终止分页
+    await notifier.loadMore();
+    expect(client.requests.length, 2);
+    expect(container.read(allOrdersProvider).hasMore, isFalse);
+
+    // 滚动触底自动触发也不会再请求
+    await notifier.loadMore(auto: true);
+    expect(client.requests.length, 2);
+  });
+
+  test('加载更多失败后滚动触底不再自动重试，手动触发仍可重试', () async {
+    final pending = Completer<Map<String, dynamic>>();
+    final client = _ApiClient((body) => body['pageindex'] == 1 ? Future.value(_response(ids: [1], total: 1000)) : pending.future);
+    final container = _container(client);
+    final notifier = container.read(allOrdersProvider.notifier);
+    await notifier.initialize();
+
+    final failedRequest = notifier.loadMore();
+    pending.complete({'result': 1, 'descr': '请稍后重试'});
+    await failedRequest;
+    expect(container.read(allOrdersProvider).error, isNotNull);
+    expect(client.requests.length, 2);
+
+    // 自动触发（滚动触底）被拦截，不会重复请求
+    await notifier.loadMore(auto: true);
+    expect(client.requests.length, 2);
+
+    // 用户手动点击「加载更多」可以重试
+    client.respond = (_) async => _response(ids: [2], total: 1000);
+    await notifier.loadMore();
+    expect(client.requests.length, 3);
+    expect(container.read(allOrdersProvider).orders.map((order) => order.id), ['1', '2']);
+  });
 }

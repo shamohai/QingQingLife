@@ -45,11 +45,13 @@ class HomeRecommendCreditProductsNotifier extends PagingNotifier<CreditProductIt
       throw Exception(response.message);
     }
     final data = response.data!;
+    final totalPages = pageSize > 0 ? (data.total / pageSize).ceil() : 1;
     return PagingResult<CreditProductItem>(
       items: data.products,
-      hasMore: data.hasMore,
+      // 空页或已达到后端给出的总页数即终止，避免 hasMore 与实际数据不一致时无限翻页
+      hasMore: data.products.isNotEmpty && data.hasMore && page < totalPages,
       totalItems: data.total,
-      totalPages: pageSize > 0 ? (data.total / pageSize).ceil() : 1,
+      totalPages: totalPages,
     );
   }
 }

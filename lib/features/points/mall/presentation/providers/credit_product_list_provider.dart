@@ -96,6 +96,17 @@ class CreditProductListNotifier extends PagingNotifier<CreditProductItem> {
   }
 
   @override
+  Future<void> retryLoadMore() async {
+    // 未登录且处于「我能兑换」时不存在可兑换商品，不做无意义的重试请求
+    final isLoggedIn = ref.read(sessionProvider) == SessionState.authenticated;
+    final label = _activeRangeLabel ?? kExchangeableRangeLabel;
+    if (!isLoggedIn && label == kExchangeableRangeLabel) {
+      return;
+    }
+    await super.retryLoadMore();
+  }
+
+  @override
   Future<PagingResult<CreditProductItem>> fetchPage(int page, int pageSize) async {
     final currentToken = ++_requestToken;
     final isLoggedIn = ref.read(sessionProvider) == SessionState.authenticated;
@@ -107,7 +118,7 @@ class CreditProductListNotifier extends PagingNotifier<CreditProductItem> {
     final range = (label == kAllPointsRangeLabel || label.isEmpty)
         ? (min: 0, max: 0)
         : (label == kExchangeableRangeLabel ? await _exchangeableRange() : parseIntegralRange(label));
-    
+
     final response = await repository.getCreditProductList(
       page: page,
       pageSize: pageSize,
@@ -129,12 +140,7 @@ class CreditProductListNotifier extends PagingNotifier<CreditProductItem> {
     final products = data.products;
     final totalPages = (data.total / pageSize).ceil();
     final hasMore = products.isNotEmpty && data.hasMore && page < totalPages;
-    return PagingResult<CreditProductItem>(
-      items: products,
-      hasMore: hasMore,
-      totalItems: data.total,
-      totalPages: totalPages,
-    );
+    return PagingResult<CreditProductItem>(items: products, hasMore: hasMore, totalItems: data.total, totalPages: totalPages);
   }
 
   /// “我能兑换”：min 为 0；已登录 max 为积分余额，未登录 max 为 0。

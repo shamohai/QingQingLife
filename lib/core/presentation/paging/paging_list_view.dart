@@ -17,7 +17,7 @@ abstract class PagingNotifier<T> extends Notifier<PagingData<T>> {
   }
 
   Future<void> loadFirstPage() async {
-    if (state.status == PagingStatus.loading && state.items.isEmpty) return;
+    if (state.status == PagingStatus.loading) return;
 
     state = state.copyWith(status: PagingStatus.loading, errorMessage: null);
     try {
@@ -26,7 +26,8 @@ abstract class PagingNotifier<T> extends Notifier<PagingData<T>> {
       state = PagingData<T>(
         status: result.items.isEmpty ? PagingStatus.empty : PagingStatus.loaded,
         items: result.items,
-        hasMore: result.hasMore,
+        // 首页返回空数组时一律视为没有下一页，避免接口 hasMore 与实际数据不一致导致反复请求
+        hasMore: result.items.isNotEmpty && result.hasMore,
         currentPage: 1,
         totalItems: result.totalItems,
         totalPages: result.totalPages,
@@ -38,8 +39,19 @@ abstract class PagingNotifier<T> extends Notifier<PagingData<T>> {
   }
 
   Future<void> loadMore() async {
-    if (state.status == PagingStatus.loading || !state.hasMore) return;
+    // 请求失败后不再自动重试：滚动触底会反复触发 loadMore，
+    // 接口异常时会形成无限请求。错误态下改由用户主动点击重试（retryLoadMore）。
+    if (state.status == PagingStatus.loading || state.status == PagingStatus.error || !state.hasMore) return;
+    await _loadNextPage();
+  }
 
+  /// 错误态下由用户主动触发的「加载更多」重试
+  Future<void> retryLoadMore() async {
+    if (state.status == PagingStatus.loading || !state.hasMore) return;
+    await _loadNextPage();
+  }
+
+  Future<void> _loadNextPage() async {
     final nextPage = state.currentPage + 1;
     state = state.copyWith(status: PagingStatus.loading, errorMessage: null);
 
@@ -50,7 +62,8 @@ abstract class PagingNotifier<T> extends Notifier<PagingData<T>> {
       state = PagingData<T>(
         status: PagingStatus.loaded,
         items: newItems,
-        hasMore: result.hasMore,
+        // 空页表示已经到底，强制终止分页，避免接口 hasMore 与实际数据不一致时反复请求
+        hasMore: result.items.isNotEmpty && result.hasMore,
         currentPage: nextPage,
         totalItems: result.totalItems,
         totalPages: result.totalPages,
@@ -154,8 +167,10 @@ class _PagingListViewState<T> extends ConsumerState<PagingListView<T>> {
   }
 
   void _triggerFirstLoad() {
+    // 仅在从未加载（initial）时发起首屏请求。
+    // empty 表示已经请求过且结果为空，重复触发会造成接口空数据时反复请求。
     final pagingData = ref.read(widget.provider) as PagingData<T>;
-    if (pagingData.status == PagingStatus.initial || (pagingData.status == PagingStatus.empty && pagingData.items.isEmpty)) {
+    if (pagingData.status == PagingStatus.initial) {
       _getNotifier()?.loadFirstPage();
     }
   }
@@ -284,7 +299,8 @@ class _PagingListViewState<T> extends ConsumerState<PagingListView<T>> {
             padding: const EdgeInsets.all(16),
             child: Center(
               child: InkWell(
-                onTap: () => _getNotifier()?.loadMore(),
+                // 用户主动重试：loadMore 在错误态下会直接返回，这里走 retryLoadMore 才能重新发起请求
+                onTap: () => _getNotifier()?.retryLoadMore(),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
