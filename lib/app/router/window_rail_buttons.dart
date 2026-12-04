@@ -129,7 +129,7 @@ class WindowRailButtons extends ConsumerWidget {
               Positioned(
                 right: 0,
                 width: context.windowInsets.right,
-                top: SideToolbar.topOf(context),
+                top: SideActionRail.railTopOf(context),
                 child: Center(
                   child: SideToolbarButton(
                     icon: const Icon(Icons.arrow_back_ios_new, size: 20),

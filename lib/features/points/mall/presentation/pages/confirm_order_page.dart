@@ -81,21 +81,27 @@ class ConfirmOrderPage extends ConsumerWidget {
 
     return Stack(
       children: [
-        // 背景渐变及图片
+        // 背景渐变及图片：Duo 竖栏模式下与正文卡片同宽，普通手机铺满
         Positioned.fill(
-          child: Column(
-            children: [
-              Expanded(flex: 50, child: Container(color: const Color(0xFFF3F5F7))),
-              Expanded(
-                flex: 50,
-                child: Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF3F5F7), Color(0xFFFFFFFF)]),
-                    image: DecorationImage(image: AssetImage('assets/images/order/order_bottom_bg.png'), fit: BoxFit.cover, alignment: Alignment.bottomCenter),
+          child: DuoBarInset(
+            child: Column(
+              children: [
+                Expanded(flex: 50, child: Container(color: const Color(0xFFF3F5F7))),
+                Expanded(
+                  flex: 50,
+                  child: Container(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF3F5F7), Color(0xFFFFFFFF)]),
+                      image: DecorationImage(
+                        image: AssetImage('assets/images/order/order_bottom_bg.png'),
+                        fit: BoxFit.cover,
+                        alignment: Alignment.bottomCenter,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         // 内容滚动区
