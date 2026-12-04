@@ -2,6 +2,7 @@
 
 import '../../../../../app/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_page_header.dart';
+import '../../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../../member/domain/repositories/member_repository.dart';
 
 /// 确认订单顶部导航栏（使用 Flutter AppBar）
@@ -15,15 +16,18 @@ class ConfirmOrderNavBar extends StatelessWidget implements PreferredSizeWidget 
 
   @override
   Widget build(BuildContext context) {
-    return AppPageHeader(
-      title: '确认订单',
-      onBack: onBack ?? () => Navigator.of(context).pop(),
-      backgroundColor: Colors.white,
-      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Color(0xFF1F2024)),
-      iconColor: const Color(0xFF1A1D1C),
-      titleSpacing: 0,
-      height: kToolbarHeight,
-      safeAreaTop: true,
+    // 白色标题栏背景不延伸进右侧竖栏：与 body、底栏保持同一条右边界
+    return RightBarInsetPadding(
+      child: AppPageHeader(
+        title: '确认订单',
+        onBack: onBack ?? () => Navigator.of(context).pop(),
+        backgroundColor: Colors.white,
+        titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Color(0xFF1F2024)),
+        iconColor: const Color(0xFF1A1D1C),
+        titleSpacing: 0,
+        height: kToolbarHeight,
+        safeAreaTop: true,
+      ),
     );
   }
 }

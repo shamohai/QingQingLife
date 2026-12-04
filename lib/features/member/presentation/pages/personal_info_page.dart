@@ -77,7 +77,9 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
             ),
 
             // ── 底部操作栏（固定，不随内容滚动）────────────────────────
-            Positioned(left: 0, right: rightInset, bottom: 0, child: _buildBottomBar(context)),
+            // 让位交给 RightBarInsetPadding：它会把右侧 padding 从子树移除，
+            // 内层 SafeArea 因此不会对同一竖栏再让一次（否则按钮会被挤窄并左偏）。
+            Positioned(left: 0, right: 0, bottom: 0, child: RightBarInsetPadding(child: _buildBottomBar(context))),
           ],
         ),
       ),
@@ -124,7 +126,7 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
       children: [
         const Padding(
           // 卡片上沿与头像上沿的距离（设计稿：头像顶 162.7 → 卡片顶 212.5）
-          padding: EdgeInsets.fromLTRB(14, 49.8, 14, 0),
+          padding: EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 49.8, AppSpacing.compactPageMargin, 0),
           child: AccountSecurityCard(),
         ),
         _buildAvatar(state),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/widgets/duo_bar_inset.dart';
 import '../providers/cart_page_provider.dart';
 import 'cart_design_tokens.dart';
 import 'cart_selection_control.dart';
@@ -16,50 +17,53 @@ class CartBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final actionEnabled = state.hasSelectedItems;
 
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [BoxShadow(color: Color(0x18000000), blurRadius: 8, offset: Offset(0, -2))],
-      ),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: 4),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final buttonWidth = (constraints.maxWidth * 0.355).clamp(118.0, 156.0);
+    return DuoBarInset(
+      borderRadius: BorderRadius.circular(16),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          boxShadow: [BoxShadow(color: Color(0x18000000), blurRadius: 8, offset: Offset(0, -2))],
+        ),
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: 4),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final buttonWidth = (constraints.maxWidth * 0.355).clamp(118.0, 156.0);
 
-            return SizedBox(
-              height: 80,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Row(
-                  children: [
-                    InkWell(
-                      onTap: () => onToggleAll(!state.allSelected),
-                      borderRadius: BorderRadius.circular(4),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CartSelectionControl(selected: state.allSelected, onTap: () => onToggleAll(!state.allSelected)),
-                            const SizedBox(width: 5),
-                            const Text('全选', style: TextStyle(color: CartDesignTokens.muted, fontSize: 14, height: 1)),
-                          ],
+              return SizedBox(
+                height: 80,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    children: [
+                      InkWell(
+                        onTap: () => onToggleAll(!state.allSelected),
+                        borderRadius: BorderRadius.circular(4),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CartSelectionControl(selected: state.allSelected, onTap: () => onToggleAll(!state.allSelected)),
+                              const SizedBox(width: 5),
+                              const Text('全选', style: TextStyle(color: CartDesignTokens.muted, fontSize: 14, height: 1)),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: state.isManaging
-                          ? _ManagementActions(deleteEnabled: actionEnabled, onClearAll: onClearAll, onDelete: onPrimaryAction, buttonWidth: buttonWidth)
-                          : _SettlementAction(enabled: actionEnabled, buttonWidth: buttonWidth, onPressed: onPrimaryAction, state: state),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: state.isManaging
+                            ? _ManagementActions(deleteEnabled: actionEnabled, onClearAll: onClearAll, onDelete: onPrimaryAction, buttonWidth: buttonWidth)
+                            : _SettlementAction(enabled: actionEnabled, buttonWidth: buttonWidth, onPressed: onPrimaryAction, state: state),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );

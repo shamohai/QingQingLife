@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../app/theme/app_spacing.dart';
 
 /// 商城订单提交成功页所需的展示数据。
 ///
@@ -51,7 +52,7 @@ class MallPaymentSuccessPage extends StatelessWidget {
                 children: [
                   const _TopGradient(),
                   SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(12, 52, 12, 32),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 52, AppSpacing.compactPageMargin, 32),
                     child: Column(
                       children: [
                         _SuccessHeader(data: payment),

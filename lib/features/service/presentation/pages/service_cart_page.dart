@@ -141,7 +141,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
             child: const Center(child: Text('活动介绍banner图', style: AppTextStyles.labelSmall)),
           );
           return Container(
-            margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            margin: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
             decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.md)),
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.md),
@@ -164,7 +164,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
 
     return SliverToBoxAdapter(
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: AppSpacing.sm),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.md), color: Colors.white),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -267,7 +267,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
   Widget _buildContinueAddSection(BuildContext context, ServiceCartState state, WidgetRef ref, ServiceCartInitialParams params) {
     return SliverToBoxAdapter(
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+        margin: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: AppSpacing.sm),
         decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.md), color: Colors.white),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

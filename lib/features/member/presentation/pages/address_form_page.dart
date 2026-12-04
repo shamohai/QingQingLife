@@ -9,6 +9,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/providers/repository_providers.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../domain/repositories/member_repository.dart';
 import '../providers/member_addresses_provider.dart';
 
@@ -75,6 +76,9 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    // 底部湖景插画与白色底衬不延伸进 iPhone Duo 右侧竖栏
+    final rightInset = RightBarInsetPadding.insetOf(context);
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
@@ -83,11 +87,17 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
           fit: StackFit.expand,
           children: [
             // 湖泊图片底衬白色（图片底边以下为白条，对齐设计稿页面底部）
-            const Positioned(top: 504, left: 0, right: 0, bottom: 0, child: ColoredBox(color: Colors.white)),
             Positioned(
               top: 504,
               left: 0,
-              right: 0,
+              right: rightInset,
+              bottom: 0,
+              child: const ColoredBox(color: Colors.white),
+            ),
+            Positioned(
+              top: 504,
+              left: 0,
+              right: rightInset,
               child: IgnorePointer(
                 child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),
               ),

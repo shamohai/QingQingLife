@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../features/auth/presentation/providers/auth_provider.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 
@@ -89,7 +90,7 @@ class _AccountDeletionPageState extends ConsumerState<AccountDeletionPage> {
                   children: [
                     _buildNavBar(context),
                     const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16),
+                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                       child: Text(
                         _agreementTitle,
                         style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C), height: 1.4),
@@ -99,7 +100,7 @@ class _AccountDeletionPageState extends ConsumerState<AccountDeletionPage> {
                     // 适用说明 + 特别重要提示
                     for (final paragraph in _introParagraphs)
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                         child: Text(
                           paragraph,
                           style: TextStyle(
@@ -114,7 +115,7 @@ class _AccountDeletionPageState extends ConsumerState<AccountDeletionPage> {
                     // 第一条 / 第二条协议正文
                     for (final paragraph in _sections) ...[
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                         child: Text(
                           paragraph,
                           style: TextStyle(
@@ -130,7 +131,7 @@ class _AccountDeletionPageState extends ConsumerState<AccountDeletionPage> {
                     const SizedBox(height: 10),
                     // ── 勾选确认行 ─────────────────────────────────────
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => setState(() => _agreed = !_agreed),

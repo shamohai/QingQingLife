@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../member/presentation/providers/user_profile_provider.dart';
 import '../../domain/models/notification_models.dart';
 import '../providers/notification_list_provider.dart';
@@ -68,16 +69,20 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.notificationPageBackground,
-        body: Column(
-          children: [
-            // ── 顶部区块：返回栏 + 类型入口 ─────────────────────────
-            _buildHeader(state, notifier),
+        // 整页让开 iPhone Duo 右侧竖栏：顶部区块、列表卡片与滚动条右边界统一对齐。
+        // 让位后右侧 padding 从子树移除，内层 SafeArea 不会对同一竖栏再让一次。
+        body: RightBarInsetPadding(
+          child: Column(
+            children: [
+              // ── 顶部区块：返回栏 + 类型入口 ─────────────────────────
+              _buildHeader(state, notifier),
 
-            // ── 通知列表区 ─────────────────────────────────────────
-            Expanded(
-              child: RefreshIndicator(onRefresh: () => notifier.load(), child: _buildBody(state, notifier)),
-            ),
-          ],
+              // ── 通知列表区 ─────────────────────────────────────────
+              Expanded(
+                child: RefreshIndicator(onRefresh: () => notifier.load(), child: _buildBody(state, notifier)),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -166,7 +171,7 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
     return ListView.separated(
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 24 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, 24 + MediaQuery.paddingOf(context).bottom),
       // 底部追加一个加载更多的占位项
       itemCount: state.messages.length + (state.loadingMore ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: 10),

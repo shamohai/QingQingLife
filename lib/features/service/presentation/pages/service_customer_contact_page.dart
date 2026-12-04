@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/config/app_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_image.dart';
@@ -60,7 +61,7 @@ class ServiceCustomerContactPage extends ConsumerWidget {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                   child: _NavRow(title: title, onBack: () => context.pop()),
                 ),
                 const Expanded(child: Center(child: AppLoading())),
@@ -76,7 +77,7 @@ class ServiceCustomerContactPage extends ConsumerWidget {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                   child: _NavRow(title: title, onBack: () => context.pop()),
                 ),
                 Expanded(
@@ -100,7 +101,7 @@ class ServiceCustomerContactPage extends ConsumerWidget {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                 child: _NavRow(title: title, onBack: () => context.pop()),
               ),
               Expanded(
@@ -140,7 +141,7 @@ class ServiceCustomerContactPage extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                 sliver: SliverToBoxAdapter(
                   child: _NavRow(title: title, onBack: () => context.pop()),
                 ),
@@ -148,21 +149,21 @@ class ServiceCustomerContactPage extends ConsumerWidget {
               if (!hasContent) const SliverFillRemaining(hasScrollBody: false, child: AppEmpty(message: '暂无客服信息')),
               if (info.qrCodeUrl.isNotEmpty)
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                   sliver: SliverToBoxAdapter(
                     child: Padding(padding: const EdgeInsets.only(top: 10), child: _QrCodeCard(info)),
                   ),
                 ),
               if (info.phoneNumber.isNotEmpty || info.phoneLabel.isNotEmpty || info.phoneSubtitle.isNotEmpty)
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                   sliver: SliverToBoxAdapter(
                     child: Padding(padding: const EdgeInsets.only(top: 10), child: _PhoneCard(info)),
                   ),
                 ),
               if (info.descriptionHtml.isNotEmpty)
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                   sliver: SliverToBoxAdapter(
                     child: Padding(padding: const EdgeInsets.only(top: 10), child: _RulesCard(info)),
                   ),
@@ -243,7 +244,7 @@ class _DefaultCustomerServiceContentState extends State<_DefaultCustomerServiceC
     final description = widget.info.servicedescr.trim();
     final fallbackTel = widget.info.fallbacktel.trim();
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 10, AppSpacing.compactPageMargin, 24),
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(24),

@@ -50,7 +50,12 @@ class ServiceCouponReceivePage extends ConsumerWidget {
                           ? _buildInvalidContent(context)
                           : SingleChildScrollView(
                               physics: const AlwaysScrollableScrollPhysics(),
-                              padding: EdgeInsets.fromLTRB(AppSpacing.lg, 0, AppSpacing.lg, 186 + MediaQuery.viewPaddingOf(context).bottom),
+                              padding: EdgeInsets.fromLTRB(
+                                AppSpacing.compactPageMargin,
+                                0,
+                                AppSpacing.compactPageMargin,
+                                186 + MediaQuery.viewPaddingOf(context).bottom,
+                              ),
                               child: Column(
                                 children: [
                                   _buildBrand(),

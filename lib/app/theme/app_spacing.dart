@@ -12,7 +12,7 @@ abstract final class AppSpacing {
   static const double xxxxl = 48;
 
   // ── 紧凑型电商布局语义常量 ────────────────────────────────────────────────
-  /// 页面左右外边距（紧凑型推荐 12.0dp）
+  /// 页面左右外边距（紧凑型推荐 10.0dp）
   static const double compactPageMargin = 10;
 
   /// 卡片紧凑内边距（10.0dp 或 12.0dp）
@@ -25,7 +25,7 @@ abstract final class AppSpacing {
   static const double compactSectionGap = md;
 
   // ── 常用 EdgeInsets 快捷封装 ──────────────────────────────────────────────
-  /// 页面左右紧凑内边距 EdgeInsets.symmetric(horizontal: 12)
+  /// 页面左右紧凑内边距 EdgeInsets.symmetric(horizontal: 10)
   static const EdgeInsets edgeInsetsCompactPage = EdgeInsets.symmetric(horizontal: compactPageMargin);
 
   /// 页面左右外边距（与 [compactPageMargin] 一致，供页面级布局统一引用）

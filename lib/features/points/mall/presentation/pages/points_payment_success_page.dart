@@ -125,7 +125,7 @@ class PointsPaymentSuccessPage extends ConsumerWidget {
                           const SizedBox(height: 40),
                           // ── 区域 2：订单信息白色卡片 ──
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.lg),
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: AppSpacing.lg),
                             child: Container(
                               constraints: const BoxConstraints(maxWidth: 414),
                               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.sm)),

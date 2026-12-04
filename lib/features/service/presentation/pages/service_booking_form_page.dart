@@ -426,7 +426,7 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   // 头图高度按可用宽度换算（两侧各 12），卡片上移 50 与之重叠
-                  final heroHeight = (constraints.maxWidth - 24) * 180 / 412;
+                  final heroHeight = (constraints.maxWidth - AppSpacing.compactPageMargin * 2) * 180 / 412;
                   return SizedBox(
                     width: double.infinity,
                     child: Stack(
@@ -434,8 +434,8 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
                       children: [
                         // 头图（绝对定位在顶部）
                         Positioned(
-                          left: 12,
-                          right: 12,
+                          left: AppSpacing.compactPageMargin,
+                          right: AppSpacing.compactPageMargin,
                           top: 0,
                           height: heroHeight,
                           child: ClipRRect(
@@ -452,7 +452,7 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
                         Padding(
                           padding: EdgeInsets.only(top: heroHeight - 50),
                           child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            padding: const EdgeInsets.only(left: AppSpacing.compactPageMargin, right: AppSpacing.compactPageMargin, bottom: 20),
                             child: Container(
                               decoration: BoxDecoration(
                                 color: Colors.white,
@@ -574,9 +574,6 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
                                       ),
                                     ),
                                   ),
-
-                                  // 底部留出固定提交按钮的空间
-                                  const SizedBox(height: 80),
                                 ],
                               ),
                             ),

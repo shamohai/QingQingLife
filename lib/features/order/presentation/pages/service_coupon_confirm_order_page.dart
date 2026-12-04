@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_loading.dart';
@@ -88,7 +89,7 @@ class _ServiceCouponConfirmOrderPageState extends ConsumerState<ServiceCouponCon
       },
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-        padding: const EdgeInsets.fromLTRB(12, 10, 12, 28),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 10, AppSpacing.compactPageMargin, 28),
         child: Column(
           children: [
             if (!preDeal.dontShowAddress) ...[

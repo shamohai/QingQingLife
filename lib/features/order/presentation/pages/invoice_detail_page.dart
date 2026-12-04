@@ -58,7 +58,11 @@ class _InvoiceDetailPageState extends ConsumerState<InvoiceDetailPage> {
               bottom: false,
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.only(left: AppSpacing.md, right: AppSpacing.md, bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.lg),
+                padding: EdgeInsets.only(
+                  left: AppSpacing.compactPageMargin,
+                  right: AppSpacing.compactPageMargin,
+                  bottom: MediaQuery.paddingOf(context).bottom + AppSpacing.lg,
+                ),
                 child: Column(
                   children: [
                     _buildNavBar(context),

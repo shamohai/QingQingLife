@@ -19,12 +19,17 @@ class RightBarInsetPadding extends StatelessWidget {
 
   final Widget child;
 
+  /// 是否在祖先 Widget 树中已被 [RightBarInsetPadding] 让开过右侧竖栏。
+  static bool hasConsumed(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<_RightBarInsetConsumed>() != null;
+  }
+
   /// 当前还需要让开的右侧竖栏宽度，用于 `Positioned` 定位或宽度计算。
   ///
   /// 已处于让位过的树内（含外层 `SafeArea` 已让开的情况）时返回 0，
   /// 页面无需再自行让开，避免叠加成双倍缩进。
   static double insetOf(BuildContext context) {
-    if (context.dependOnInheritedWidgetOfExactType<_RightBarInsetConsumed>() != null) return 0;
+    if (hasConsumed(context)) return 0;
     return AppBreakpoints.sideBarInset(context, right: true);
   }
 

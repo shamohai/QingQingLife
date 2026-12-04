@@ -24,7 +24,13 @@ class ProjectDetailHeroImage extends StatefulWidget {
   final double horizontalPadding;
   final double? aspectRatio;
 
-  const ProjectDetailHeroImage({super.key, required this.heroAsset, this.imageUrls = const [], this.horizontalPadding = AppSpacing.lg, this.aspectRatio});
+  const ProjectDetailHeroImage({
+    super.key,
+    required this.heroAsset,
+    this.imageUrls = const [],
+    this.horizontalPadding = AppSpacing.compactPageMargin,
+    this.aspectRatio,
+  });
 
   @override
   State<ProjectDetailHeroImage> createState() => _ProjectDetailHeroImageState();

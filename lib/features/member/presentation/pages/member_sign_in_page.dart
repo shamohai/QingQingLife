@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
@@ -117,17 +118,17 @@ class _MemberSignInPageState extends ConsumerState<MemberSignInPage> {
             _buildHeader(overview),
             const SizedBox(height: 21),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
               child: MemberSignInCalendarGrid(consecutiveDays: overview.consecutiveDays, days: overview.days),
             ),
             const SizedBox(height: 11),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
               child: MemberSignInMilestoneTrack(milestones: overview.milestones),
             ),
             const SizedBox(height: 11),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
               child: MemberSignInRecords(records: overview.records),
             ),
           ],

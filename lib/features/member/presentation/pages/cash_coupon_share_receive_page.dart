@@ -56,7 +56,12 @@ class _CashCouponShareReceivePageState extends ConsumerState<CashCouponShareRece
                     onRefresh: () => ref.read(cashCouponShareReceiveProvider(widget.shareCode).notifier).load(),
                     child: ListView(
                       physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(AppSpacing.lg, 10, AppSpacing.lg, 20 + MediaQuery.viewPaddingOf(context).bottom),
+                      padding: EdgeInsets.fromLTRB(
+                        AppSpacing.compactPageMargin,
+                        10,
+                        AppSpacing.compactPageMargin,
+                        20 + MediaQuery.viewPaddingOf(context).bottom,
+                      ),
                       children: [
                         const SizedBox(height: 12),
                         const Text(
