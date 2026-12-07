@@ -144,24 +144,30 @@ class _ProductCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 商品图片，圆角 4dp；无货时叠加灰色蒙层与斜向“暂时缺货”印章
+            // 商品图片，正方形 1:1 保持真实比例；无货时叠加灰色蒙层与斜向“暂时缺货”印章
             ClipRRect(
               borderRadius: BorderRadius.circular(4),
-              child: Stack(
-                children: [
-                  AppNetworkImage(
-                    url: product.imgUrl,
-                    width: double.infinity,
-                    height: 140,
-                    fit: BoxFit.cover,
-                    errorWidget: Container(
-                      height: 140,
-                      color: const Color(0xFFF5F5F5),
-                      child: const Icon(Icons.image_not_supported_outlined, color: Colors.grey),
+              child: AspectRatio(
+                aspectRatio: 1.0,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    AppNetworkImage(
+                      url: product.imgUrl,
+                      width: double.infinity,
+                      height: double.infinity,
+                      fit: BoxFit.cover,
+                      errorWidget: Container(
+                        color: const Color(0xFFF5F5F5),
+                        child: const Icon(Icons.image_not_supported_outlined, color: Colors.grey),
+                      ),
                     ),
-                  ),
-                  if (outOfStock) ...[Positioned.fill(child: ColoredBox(color: const Color(0x80000000))), const Positioned.fill(child: _OutOfStockStamp())],
-                ],
+                    if (outOfStock) ...[
+                      Positioned.fill(child: ColoredBox(color: const Color(0x80000000))),
+                      const Positioned.fill(child: _OutOfStockStamp()),
+                    ],
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: 6),

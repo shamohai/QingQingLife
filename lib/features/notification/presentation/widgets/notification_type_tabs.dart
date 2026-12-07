@@ -28,13 +28,50 @@ class NotificationTypeTabs extends StatelessWidget {
   Widget build(BuildContext context) {
     if (stats.isEmpty) return const SizedBox.shrink();
 
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [for (final stat in stats) _TypeTab(stat: stat, isSelected: selected == stat.typeValue, onTap: () => onSelect(stat.typeValue))],
-      ),
+    const minItemWidth = 80.0;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth;
+        final fitsInRow = stats.isNotEmpty && (availableWidth >= stats.length * minItemWidth);
+
+        if (fitsInRow) {
+          // 屏幕宽度足够装下所有 Tab 时，各按钮平分全宽，均匀分布（宽屏下拉开距离，避免居中挤在一起）
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final stat in stats)
+                Expanded(
+                  child: _TypeTab(
+                    stat: stat,
+                    isSelected: selected == stat.typeValue,
+                    onTap: () => onSelect(stat.typeValue),
+                  ),
+                ),
+            ],
+          );
+        }
+
+        // 标签过多超出可用宽度时，退回到横向滚动
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final stat in stats)
+                SizedBox(
+                  width: 88,
+                  child: _TypeTab(
+                    stat: stat,
+                    isSelected: selected == stat.typeValue,
+                    onTap: () => onSelect(stat.typeValue),
+                  ),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -51,52 +88,51 @@ class _TypeTab extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
-      child: SizedBox(
-        width: 88,
-        child: Column(
-          children: [
-            SizedBox(
-              width: 52,
-              height: 52,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  // 选中态：图标下柔和圆形光晕（浅色阴影背景，替代整卡高亮）
-                  if (isSelected)
-                    Positioned.fill(
-                      child: Center(
-                        child: Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withValues(alpha: 0.65),
-                            boxShadow: [
-                              BoxShadow(color: AppColors.notificationAccent.withValues(alpha: 0.14), blurRadius: 10, spreadRadius: 2),
-                              BoxShadow(color: Colors.white.withValues(alpha: 0.9), blurRadius: 3),
-                            ],
-                          ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          SizedBox(
+            width: 52,
+            height: 52,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // 选中态：图标下柔和圆形光晕（浅色阴影背景，替代整卡高亮）
+                if (isSelected)
+                  Positioned.fill(
+                    child: Center(
+                      child: Container(
+                        width: 52,
+                        height: 52,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white.withValues(alpha: 0.65),
+                          boxShadow: [
+                            BoxShadow(color: AppColors.notificationAccent.withValues(alpha: 0.14), blurRadius: 10, spreadRadius: 2),
+                            BoxShadow(color: Colors.white.withValues(alpha: 0.9), blurRadius: 3),
+                          ],
                         ),
                       ),
                     ),
-                  Center(child: _buildIcon()),
-                  if (stat.unreadCount > 0) Positioned(top: 0, right: 0, child: _buildBadge()),
-                ],
-              ),
+                  ),
+                Center(child: _buildIcon()),
+                if (stat.unreadCount > 0) Positioned(top: 0, right: 0, child: _buildBadge()),
+              ],
             ),
-            const SizedBox(height: 6),
-            Text(
-              stat.displayName,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
-                color: isSelected ? AppColors.notificationAccent : AppColors.notificationTextMuted,
-              ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            stat.displayName,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+              color: isSelected ? AppColors.notificationAccent : AppColors.notificationTextMuted,
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
