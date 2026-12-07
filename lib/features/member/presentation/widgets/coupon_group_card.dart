@@ -2,6 +2,7 @@ import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/models/coupon_group_model.dart';
+import '../../../../core/utils/app_date_format.dart';
 
 /// 单一状态优惠券卡片。
 class CouponGroupCard extends StatelessWidget {
@@ -149,17 +150,12 @@ class CouponGroupCard extends StatelessWidget {
   }
 
   static String _validityText(CouponGroupInfo coupon) {
-    final start = _formatDate(coupon.startTime);
-    final end = _formatDate(coupon.endTime);
+    final start = AppDateFormat.date(coupon.startTime);
+    final end = AppDateFormat.date(coupon.endTime);
     if (start.isEmpty && end.isEmpty) return '';
     if (start.isEmpty) return '有效期至$end';
     if (end.isEmpty) return '有效期$start起';
     return '有效期$start至$end';
-  }
-
-  static String _formatDate(DateTime? date) {
-    if (date == null) return '';
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
   }
 
   static String _verticalText(String value) {

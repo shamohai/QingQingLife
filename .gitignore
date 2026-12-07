@@ -71,3 +71,4 @@ pubspec.lock
 /.workbuddy/
 .lanhu_schema.json
 .vscode/launch.json
+.workbuddy-ai/

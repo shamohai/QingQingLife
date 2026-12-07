@@ -28,14 +28,11 @@ dependencies:
   # Network
   dio: ^5.11.0
   crypto: ^3.0.7
-  encrypt: ^5.0.3
 
-  #定位
+  # 定位
   geolocator: ^14.1.2
-  permission_handler: ^13.0.1
 
   # Model / JSON
-  freezed_annotation: ^3.1.0
   json_annotation: ^4.12.0
 
   # Storage
@@ -53,7 +50,6 @@ dependencies:
   uuid: ^4.6.0
   web: ^1.1.1
   # Device
-  connectivity_plus: ^7.3.1
   url_launcher: ^6.3.2
   share_plus: ^13.3.1
   image_picker: ^1.2.3
@@ -64,12 +60,6 @@ dependencies:
   webview_flutter_web: ^0.2.3+4
   flutter_widget_from_html: ^0.17.4
   package_info_plus: ^10.2.1
-
-  platform_adaptive_widgets:
-    hosted:
-      name: platform_adaptive_widgets
-      url: https://pub.dev
-    version: ^2.1.2
 
   # Social login
   fluwx: ^6.0.6
@@ -84,7 +74,6 @@ dev_dependencies:
 
   # Code generation
   build_runner: ^2.16.0
-  freezed: ^4.0.0
   json_serializable: ^6.14.1
   riverpod_generator: any
 

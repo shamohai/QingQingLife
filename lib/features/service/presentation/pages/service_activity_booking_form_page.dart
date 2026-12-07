@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../app/router/route_names.dart';
 
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -11,8 +13,8 @@ import '../../../../core/widgets/app_image.dart';
 import '../../domain/models/offline_activity_detail_model.dart';
 import '../../domain/models/service_booking_success_data.dart';
 import '../providers/offline_activity_signup_provider.dart';
-import 'service_booking_success_page.dart';
 import '../widgets/booking_form_field.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 /// 活动报名填写信息页面
 ///
@@ -104,7 +106,7 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
   }
 
   void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, msg);
   }
 
   Future<void> _handleSubmit() async {
@@ -154,21 +156,18 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
         _isSubmitting = false;
         _isAlreadyReserved = true;
       });
-      await Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => ServiceBookingSuccessPage(
-            data: ServiceBookingSuccessData(source: ServiceBookingSuccessSource.activity, sourceId: widget.detail.activityId),
-          ),
-        ),
+      await context.push(
+        RouteNames.serviceBookingSuccess,
+        extra: ServiceBookingSuccessData(source: ServiceBookingSuccessSource.activity, sourceId: widget.detail.activityId),
       );
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message), behavior: SnackBarBehavior.floating));
+      AppToast.show(context, e.message);
     } catch (_) {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('网络异常，请稍后重试'), behavior: SnackBarBehavior.floating));
+      AppToast.show(context, '网络异常，请稍后重试');
     }
   }
 
@@ -303,12 +302,12 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
                                   // Field 5: 备注（多行）
                                   const Text(
                                     '备注',
-                                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF213775)),
+                                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primary),
                                   ),
                                   const SizedBox(height: 10),
                                   Container(
                                     height: 140,
-                                    decoration: BoxDecoration(color: const Color(0xFFF3F5F7), borderRadius: BorderRadius.circular(AppRadius.sm)),
+                                    decoration: BoxDecoration(color: AppColors.servicePageBackground, borderRadius: BorderRadius.circular(AppRadius.sm)),
                                     padding: const EdgeInsets.all(12),
                                     child: TextField(
                                       controller: _notesCtrl,

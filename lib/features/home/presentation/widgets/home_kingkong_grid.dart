@@ -6,6 +6,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../product/domain/repositories/product_repository.dart';
 import '../../../../core/widgets/app_image.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 金刚区：10格图标导航（2行5列），白色卡片容器
 /// 设计稿：66x66 图标 + 14px 黑色文字，16px 水平间距
@@ -97,7 +98,7 @@ class _KingKongItem extends StatelessWidget {
             item.label,
             style: AppTextStyles.labelSmall.copyWith(
               fontSize: 12, // 设计稿 12px 标准标签字号
-              color: const Color(0xFF1A1D1C), // 设计稿黑色文字
+              color: AppColors.onSurface, // 设计稿黑色文字
               fontWeight: FontWeight.w500,
             ),
             maxLines: 1,

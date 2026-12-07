@@ -5,6 +5,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../providers/member_level_provider.dart';
 import 'member_benefit_lock_badge.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 会员详情页 - 每月权益（白色圆角卡片，横向滚动的权益券）
 ///
@@ -50,7 +51,7 @@ class MemberMonthlyBenefits extends ConsumerWidget {
               const SizedBox(width: 4),
               const Text(
                 '每月权益',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1A1D1C)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.onSurface),
               ),
               const SizedBox(width: 4),
               Flexible(

@@ -37,6 +37,27 @@ String? normalizeImageUrl(String raw) {
   return Uri.parse(resolved).toString();
 }
 
+/// 统一网络图片 ImageProvider。
+///
+/// 有些场景需要 ImageProvider 而不是 Widget（例如用 `ImageStream` 预解析
+/// 图片宽高比、`DecorationImage`、`FadeInImage`）。这些地方过去直接写
+/// `NetworkImage(url)`，既没有磁盘缓存也没有统一 URL 归一化。
+///
+/// 与 [AppNetworkImage] 保持同一套缓存策略：
+/// - Web 用 [NetworkImage]（交给浏览器缓存）；
+/// - 移动端用 [CachedNetworkImageProvider]（内存 + 磁盘二级缓存）。
+///
+/// 本地 `assets/` 路径返回 [AssetImage]。
+ImageProvider appImageProvider(String rawUrl, {int? memCacheWidth, int? memCacheHeight}) {
+  final url = normalizeImageUrl(rawUrl);
+  if (url == null) return const AssetImage('assets/icon/logo_web.png');
+  if (url.startsWith('assets/') || url.startsWith('data:') || url.startsWith('blob:')) {
+    return AssetImage(url);
+  }
+  if (kIsWeb) return NetworkImage(url);
+  return CachedNetworkImageProvider(url, maxWidth: memCacheWidth, maxHeight: memCacheHeight);
+}
+
 /// 统一网络图片展示组件
 ///
 /// 基于 [cached_network_image] 封装，实现了以下功能：

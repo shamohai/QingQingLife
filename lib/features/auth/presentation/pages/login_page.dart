@@ -16,6 +16,8 @@ import '../../../../core/storage/secure_storage.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../providers/auth_provider.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 登录页（微信授权）
 ///
@@ -48,8 +50,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   static const String _defaultTestDeviceId = '17835616055244338';
 
   // ── 设计稿色值 ─────────────────────────────────────────────────────
-  static const Color _buttonBlue = Color(0xFF213775);
-  static const Color _linkBlue = Color(0xFF0088FF);
+  static const Color _buttonBlue = AppColors.primary;
+  static const Color _linkBlue = AppColors.serviceProjectBlue;
   static const Color _textGray = Color(0xFF8E8E93);
 
   /// 协议链接点击识别器，dispose 时释放。
@@ -155,11 +157,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final authToken = _authTokenController.text.trim();
     final deviceId = _deviceIdController.text.trim();
     if (authToken.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请输入 authtoken')));
+      AppToast.show(context, '请输入 authtoken');
       return;
     }
     if (deviceId.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请输入设备 ID')));
+      AppToast.show(context, '请输入设备 ID');
       return;
     }
     setState(() => _showLoading = true);
@@ -314,7 +316,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       builder: (context, constraints) {
         final double available = constraints.maxHeight - contentHeight;
         final double scale = (available <= 0 || !available.isFinite) ? 0 : math.min(1.0, available / designGap);
-        final double panelHeight = kIsWeb ? webTestPanelHeight : 0;
+        const double panelHeight = kIsWeb ? webTestPanelHeight : 0;
         final double heroGap = math.max(0, math.min(470 * scale, available - panelHeight));
         final column = Column(
           children: [

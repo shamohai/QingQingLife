@@ -13,6 +13,8 @@ import '../../data/models/cash_coupon_model.dart';
 import '../providers/locked_red_packet_provider.dart';
 import '../widgets/coupon_group_card.dart';
 import '../widgets/locked_red_packet_detail_sheet.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 待解锁红包列表页（/coupons/red-packet）。
 class LockedRedPacketListPage extends ConsumerStatefulWidget {
@@ -100,7 +102,7 @@ class _LockedRedPacketListPageState extends ConsumerState<LockedRedPacketListPag
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: status == state.status ? FontWeight.w600 : FontWeight.w400,
-                        color: status == state.status ? const Color(0xFF173A70) : const Color(0xFF1A1D1C),
+                        color: status == state.status ? const Color(0xFF173A70) : AppColors.onSurface,
                         height: 1.2,
                       ),
                     ),
@@ -193,9 +195,7 @@ class _LockedRedPacketListPageState extends ConsumerState<LockedRedPacketListPag
 
   void _showDetail(BuildContext context, CashCouponInfo coupon) {
     if (coupon.couponSn.isEmpty) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('红包信息无效，请刷新后重试'), behavior: SnackBarBehavior.floating));
+      AppToast.show(context, '红包信息无效，请刷新后重试');
       return;
     }
 

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/widgets/app_image.dart';
 import '../../data/models/service_product_detail_model.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 积分商城服务商品详情 — Hero 区域
 ///
@@ -192,7 +193,7 @@ class _HeroSectionState extends State<HeroSection> {
         //       gradient: LinearGradient(
         //         begin: Alignment.topCenter,
         //         end: Alignment.bottomCenter,
-        //         colors: [Color(0x0D000000), Color(0xFFF3F5F7)],
+        //         colors: [Color(0x0D000000), AppColors.servicePageBackground],
         //       ),
         //     ),
         //   ),
@@ -212,7 +213,7 @@ class _HeroSectionState extends State<HeroSection> {
                   width: 10,
                   height: 10,
                   margin: const EdgeInsets.symmetric(horizontal: 4),
-                  decoration: BoxDecoration(color: _currentPage == index ? const Color(0xFF0088FF) : Colors.white, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: _currentPage == index ? AppColors.serviceProjectBlue : Colors.white, shape: BoxShape.circle),
                 ),
               ),
             ),

@@ -14,6 +14,7 @@ import '../providers/member_sign_in_provider.dart';
 import '../widgets/member_sign_in_calendar_grid.dart';
 import '../widgets/member_sign_in_milestone_track.dart';
 import '../widgets/member_sign_in_records.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 /// 会员签到页（/member/sign-in）
 ///
@@ -43,7 +44,7 @@ class _MemberSignInPageState extends ConsumerState<MemberSignInPage> {
   Future<void> _handleSignIn() async {
     final result = await ref.read(memberSignInProvider.notifier).signIn();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result?.message ?? '签到失败，请稍后重试'), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, result?.message ?? '签到失败，请稍后重试');
   }
 
   @override

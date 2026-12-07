@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/models/service_coupon_model.dart';
+import '../../../../app/theme/app_colors.dart';
 
 class ServiceCouponCodeCard extends StatelessWidget {
   final ServiceCouponInfo coupon;
@@ -48,7 +49,7 @@ class ServiceCouponCodeCard extends StatelessWidget {
                 const SizedBox(height: 5),
                 Text(
                   coupon.couponSn,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400, color: Color(0xFF1A1D1C), height: 1.2),
+                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400, color: AppColors.onSurface, height: 1.2),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

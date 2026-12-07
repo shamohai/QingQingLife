@@ -17,6 +17,7 @@ import '../../domain/entities/service_coupon_order.dart';
 import '../providers/service_coupon_order_provider.dart';
 import 'mall_payment_success_page.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 /// 服务券支付订单确认页。
 ///
@@ -129,7 +130,7 @@ class _ServiceCouponConfirmOrderPageState extends ConsumerState<ServiceCouponCon
     final addresses = await ref.read(memberAddressesProvider.future);
     if (!mounted) return;
     if (addresses.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('暂无可用收货地址')));
+      AppToast.show(context, '暂无可用收货地址');
       return;
     }
 
@@ -144,7 +145,7 @@ class _ServiceCouponConfirmOrderPageState extends ConsumerState<ServiceCouponCon
 
     final addressId = int.tryParse(selected.id ?? '');
     if (addressId == null || addressId <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('所选地址无效，请重新选择')));
+      AppToast.show(context, '所选地址无效，请重新选择');
       return;
     }
     setState(() => _selectedAddressId = addressId);
@@ -162,7 +163,7 @@ class _ServiceCouponConfirmOrderPageState extends ConsumerState<ServiceCouponCon
     setState(() => _isSubmitting = false);
 
     if (!response.success || response.data == null || response.data!.orderId <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(response.success ? '订单提交失败，请稍后重试' : response.message)));
+      AppToast.show(context, response.success ? '订单提交失败，请稍后重试' : response.message);
       return;
     }
 

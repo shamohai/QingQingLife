@@ -7,6 +7,8 @@ import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_page_header.dart';
 import '../providers/cash_coupon_share_provider.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/utils/app_date_format.dart';
 
 /// 好友分享的待解锁红包领取页。
 class CashCouponShareReceivePage extends ConsumerStatefulWidget {
@@ -151,7 +153,7 @@ class _CashCouponShareReceivePageState extends ConsumerState<CashCouponShareRece
             if (shareExpireTime != null) ...[
               const SizedBox(height: 14),
               Text(
-                '分享有效期至 ${_formatDate(shareExpireTime)}',
+                '分享有效期至 ${AppDateFormat.date(shareExpireTime.toLocal(), fallback: '—')}',
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 11, color: Color(0xFF777777)),
               ),
@@ -176,7 +178,7 @@ class _CashCouponShareReceivePageState extends ConsumerState<CashCouponShareRece
           ),
           if (productName.isNotEmpty) _detailRow('限定商品', productName),
           _detailRow('老用户返利', '￥$rebate'),
-          if (startTime != null || endTime != null) _detailRow('使用期限', '${_formatDate(startTime)} 至 ${_formatDate(endTime)}'),
+          if (startTime != null || endTime != null) _detailRow('使用期限', '${AppDateFormat.date(startTime?.toLocal(), fallback: '—')} 至 ${AppDateFormat.date(endTime?.toLocal(), fallback: '—')}'),
           if (activityHtml.trim().isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(activityHtml, style: const TextStyle(fontSize: 12, color: Color(0xFF555555), height: 1.6)),
@@ -295,15 +297,7 @@ class _CashCouponShareReceivePageState extends ConsumerState<CashCouponShareRece
     final success = await ref.read(cashCouponShareReceiveProvider(widget.shareCode).notifier).receive();
     if (!context.mounted) return;
     if (!success) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('领取成功，红包已放入我的卡包'), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, '领取成功，红包已放入我的卡包');
   }
 
-  static String _formatDate(DateTime? value) {
-    if (value == null) return '—';
-    final date = value.toLocal();
-    String two(int part) => part.toString().padLeft(2, '0');
-    return '${date.year}-${two(date.month)}-${two(date.day)}';
-  }
 }

@@ -9,6 +9,8 @@ import '../../../../../core/network/api_response.dart';
 import '../../../../order/domain/repositories/order_repository.dart';
 import '../../../../order/presentation/providers/order_detail_provider.dart';
 import '../../data/models/points_payment_success_data.dart';
+import '../../../../../core/utils/app_date_format.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 积分提交订单成功页面
 ///
@@ -54,24 +56,13 @@ class PointsPaymentSuccessPage extends ConsumerWidget {
     }
   }
 
-  String _formatDateTime(DateTime dt) {
-    if (dt.millisecondsSinceEpoch == 0) return '-';
-    final y = dt.year.toString().padLeft(4, '0');
-    final m = dt.month.toString().padLeft(2, '0');
-    final d = dt.day.toString().padLeft(2, '0');
-    final hh = dt.hour.toString().padLeft(2, '0');
-    final mm = dt.minute.toString().padLeft(2, '0');
-    final ss = dt.second.toString().padLeft(2, '0');
-    return '$y-$m-$d $hh:$mm:$ss';
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final effectiveOrderId = orderId.isNotEmpty ? orderId : (transactionNo.isNotEmpty ? transactionNo : orderNo);
     final asyncDetail = effectiveOrderId.isNotEmpty ? ref.watch(orderDetailProvider(effectiveOrderId)) : null;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F5F7),
+      backgroundColor: AppColors.servicePageBackground,
       body: Column(
         children: [
           Expanded(
@@ -82,13 +73,13 @@ class PointsPaymentSuccessPage extends ConsumerWidget {
                   child: Column(
                     children: [
                       // 上半部 50% 纯背景色 #F3F5F7，无渐变
-                      Expanded(flex: 50, child: Container(color: const Color(0xFFF3F5F7))),
+                      Expanded(flex: 50, child: Container(color: AppColors.servicePageBackground)),
                       // 下半部 50% 背景图加图层
                       Expanded(
                         flex: 50,
                         child: Container(
                           decoration: const BoxDecoration(
-                            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF3F5F7), Color(0xFFFFFFFF)]),
+                            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.servicePageBackground, Color(0xFFFFFFFF)]),
                             image: DecorationImage(
                               image: AssetImage('assets/images/order/order_bottom_bg.png'),
                               fit: BoxFit.cover,
@@ -168,7 +159,7 @@ class PointsPaymentSuccessPage extends ConsumerWidget {
           final orderSn = detail.orderNo.isNotEmpty ? detail.orderNo : (orderNo.isNotEmpty ? orderNo : '-');
           final orderStateDesc = detail.statusText.isNotEmpty ? detail.statusText : '提交成功';
           final payIntegralCount = detail.payIntegralCount ?? detail.pointsCost ?? pointsDeducted;
-          final createTimeStr = _formatDateTime(detail.createTime);
+          final createTimeStr = AppDateFormat.dateTimeSeconds(detail.createTime, fallback: '-');
           final mobileStr = (detail.mobile != null && detail.mobile!.isNotEmpty)
               ? detail.mobile!
               : (detail.address.phone.isNotEmpty ? detail.address.phone : '-');
@@ -294,14 +285,14 @@ class PillButton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onTap,
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFF213775)),
+          side: const BorderSide(color: AppColors.primary),
           shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(AppRadius.round))),
           minimumSize: Size.zero,
           padding: EdgeInsets.zero,
         ),
         child: Text(
           label,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF213775), height: 1.0),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primary, height: 1.0),
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../providers/butler_mini_program_provider.dart';
+import '../../../../../core/widgets/app_toast.dart';
 
 const _miniProgramUsername = 'gh_c55d2ab30511';
 
@@ -54,7 +55,5 @@ Future<void> launchMiniProgramPath(BuildContext context, {required String path, 
 }
 
 void _showMessage(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+  AppToast.show(context, message);
 }

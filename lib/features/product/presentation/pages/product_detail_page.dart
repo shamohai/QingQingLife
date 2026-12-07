@@ -13,6 +13,7 @@ import '../../../../core/widgets/app_loading.dart';
 import '../providers/product_detail_provider.dart';
 import '../widgets/product_detail_widgets.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 class ProductDetailPage extends ConsumerWidget {
   final String productId;
@@ -88,7 +89,5 @@ class ProductDetailPage extends ConsumerWidget {
     }
   }
 
-  void _message(BuildContext context, String action) => ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text('当前为本地预览，$action功能待接入')));
+  void _message(BuildContext context, String action) => AppToast.show(context, '当前为本地预览，$action功能待接入');
 }

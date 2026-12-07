@@ -9,6 +9,8 @@ import '../../../../core/deeplink/app_link.dart';
 import '../../../../core/widgets/app_share_sheet.dart';
 import '../../data/models/service_coupon_model.dart';
 import '../providers/service_coupon_transfer_provider.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 Future<ServiceCouponTransferResult?> runServiceCouponTransferFlow({
   required BuildContext context,
@@ -31,15 +33,11 @@ Future<ServiceCouponTransferResult?> runServiceCouponTransferFlow({
   if (navigator.mounted) navigator.pop();
   if (!context.mounted) return result;
 
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(result.message), behavior: SnackBarBehavior.floating));
+  AppToast.show(context, result.message);
 
   if (result.success && context.mounted) {
     if (result.shareGroup.isEmpty) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('转赠成功，但未获取到分享编号，请刷新后重试'), behavior: SnackBarBehavior.floating));
+      AppToast.show(context, '转赠成功，但未获取到分享编号，请刷新后重试');
       return result;
     }
 
@@ -82,9 +80,7 @@ Future<ServiceCouponTransferResult?> runServiceCouponCancelTransferFlow({
   if (navigator.mounted) navigator.pop();
   if (!context.mounted) return result;
 
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(result.message), behavior: SnackBarBehavior.floating));
+  AppToast.show(context, result.message);
   return result;
 }
 
@@ -135,7 +131,7 @@ class _ServiceCouponTransferDialogState extends State<_ServiceCouponTransferDial
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
               child: Text(
                 '可转赠数量：${widget.maxCount}张',
-                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C), height: 1.2),
+                style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.onSurface, height: 1.2),
               ),
             ),
             Padding(
@@ -146,7 +142,7 @@ class _ServiceCouponTransferDialogState extends State<_ServiceCouponTransferDial
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 onChanged: _handleCountChanged,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C)),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.onSurface),
                 decoration: InputDecoration(
                   filled: true,
                   fillColor: const Color(0xFFF5F5F5),
@@ -162,7 +158,7 @@ class _ServiceCouponTransferDialogState extends State<_ServiceCouponTransferDial
               ),
             ),
             const SizedBox(height: 18),
-            const Divider(height: 1, thickness: 1, color: Color(0xFFEEEEEE)),
+            const Divider(height: 1, thickness: 1, color: AppColors.serviceDivider),
             SizedBox(
               height: 52,
               child: Row(
@@ -176,7 +172,7 @@ class _ServiceCouponTransferDialogState extends State<_ServiceCouponTransferDial
                       ),
                     ),
                   ),
-                  const VerticalDivider(width: 1, thickness: 1, color: Color(0xFFEEEEEE)),
+                  const VerticalDivider(width: 1, thickness: 1, color: AppColors.serviceDivider),
                   Expanded(
                     child: TextButton(
                       onPressed: _confirm,

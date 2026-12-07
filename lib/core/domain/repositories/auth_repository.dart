@@ -39,9 +39,6 @@ abstract class AuthRepository {
   /// 获取当前已登录用户的详细资料
   Future<ApiResponse<UserInfo>> getCurrentUser();
 
-  /// 使用 RefreshToken 刷新已过期的 AccessToken，实现无感登录
-  Future<ApiResponse<String>> refreshToken();
-
   /// 检查当前是否存在有效的登录状态（通常基于 Token 是否存在）
   Future<bool> isLoggedIn();
 }
@@ -51,10 +48,9 @@ class AuthResult {
   /// 服务端 authtoken（整数 ID 转字符串），是唯一的登录凭证。
   /// 由 `SessionNotifier.login` 写入 SecureStorage，不再另存第二份。
   final String accessToken;
-  final String? refreshToken; // 暂不支持，保留字段
   final UserInfo userInfo;
 
-  const AuthResult({required this.accessToken, this.refreshToken, required this.userInfo});
+  const AuthResult({required this.accessToken, required this.userInfo});
 
   factory AuthResult.fromJson(Map<String, dynamic> json) {
     // 后端返回 authtoken（int），直接取整数字段
@@ -64,7 +60,7 @@ class AuthResult {
     }
     final accessToken = authToken.toString();
     final userInfo = UserInfo.fromJson(json);
-    return AuthResult(accessToken: accessToken, refreshToken: null, userInfo: userInfo);
+    return AuthResult(accessToken: accessToken, userInfo: userInfo);
   }
 }
 

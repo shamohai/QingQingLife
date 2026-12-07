@@ -17,6 +17,7 @@ import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../providers/share_cart_template_detail_provider.dart';
+import '../../domain/models/share_cart_template_detail_model.dart';
 
 /// 购酒享服务模板详情页面
 ///
@@ -95,13 +96,13 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
   }
 
   /// 主体内容：Banner + 白色信息卡片 + 详情富文本 + 客服信息区
-  Widget _buildBody(dynamic detail, double bottomInset) {
-    final headImg = detail.headImg as String;
-    final requirements = detail.requirements as String;
-    final descriptionHtml = detail.descriptionHtml as String;
-    final serviceQrImg = detail.serviceQrImg as String;
-    final contactRemark = detail.contactRemark as String;
-    final contacttPhone = detail.contacttPhone as String;
+  Widget _buildBody(ShareCartTemplateDetail detail, double bottomInset) {
+    final headImg = detail.headImg;
+    final requirements = detail.requirements;
+    final descriptionHtml = detail.descriptionHtml;
+    final serviceQrImg = detail.serviceQrImg;
+    final contactRemark = detail.contactRemark;
+    final contacttPhone = detail.contacttPhone;
 
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -275,8 +276,8 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
   }
 
   /// 底部固定操作栏：白色背景 + 向上阴影 + 渐变胶囊按钮
-  Widget _buildBottomBar(BuildContext context, dynamic detail) {
-    final headImg = detail.headImg as String;
+  Widget _buildBottomBar(BuildContext context, ShareCartTemplateDetail detail) {
+    final headImg = detail.headImg;
     final cartId = detail.cartInfo?.cartId ?? 0;
     // Duo 竖栏模式下按钮与正文卡片左右对齐；普通手机保持 30 的设计留白。
     final double sidePadding = AppBreakpoints.hasRightSidebar(context) ? 0 : 30;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../app/router/route_names.dart';
 
 import '../../../../app/router/auth_redirect.dart';
 import '../../../../app/theme/app_breakpoints.dart';
@@ -17,7 +18,6 @@ import '../../domain/models/offline_activity_detail_model.dart';
 import '../providers/offline_activity_detail_provider.dart';
 import '../widgets/project_detail_hero_image.dart';
 import '../widgets/friend_detail_info_card.dart';
-import '../pages/service_friend_booking_form_page.dart';
 
 /// 挚友报名会详情页面（挚友会 tab - 真实 API 数据）
 ///
@@ -74,7 +74,7 @@ class FriendDetailPage extends ConsumerWidget {
 
     // 已登录：跳转报名表单页
     if (!context.mounted) return;
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ServiceFriendBookingFormPage(detail: detail)));
+    context.push(RouteNames.serviceFriendBookingForm.replaceFirst(':id', detail.activityId), extra: detail);
   }
 
   Widget _buildBottomBar(BuildContext context, WidgetRef ref, OfflineActivityDetail detail) {

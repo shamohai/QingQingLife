@@ -8,6 +8,8 @@ import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../models/coupon_entry.dart';
 import '../widgets/coupon_entry_card.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 我的卡券页（/coupons）
 ///
@@ -27,7 +29,7 @@ class MyCouponsPage extends StatelessWidget {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3F5F7),
+        backgroundColor: AppColors.servicePageBackground,
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -98,8 +100,6 @@ class MyCouponsPage extends StatelessWidget {
       context.push(RouteNames.lockedRedPacketList);
       return;
     }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('${entry.title}列表页待接入'), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, '${entry.title}列表页待接入');
   }
 }

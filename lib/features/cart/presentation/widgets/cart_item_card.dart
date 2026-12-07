@@ -4,6 +4,7 @@ import '../../domain/models/cart_page_models.dart';
 import 'cart_design_tokens.dart';
 import 'cart_product_image.dart';
 import 'cart_selection_control.dart';
+import '../../../../core/utils/money.dart';
 
 class CartItemCard extends StatelessWidget {
   const CartItemCard({super.key, required this.item, required this.onToggle, required this.onQuantityChanged});
@@ -131,7 +132,7 @@ class _CartPrice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final value = (cents / 100).toStringAsFixed(2);
+    final value = Money.formatCents(cents, currency: '');
     final parts = value.split('.');
 
     return FittedBox(

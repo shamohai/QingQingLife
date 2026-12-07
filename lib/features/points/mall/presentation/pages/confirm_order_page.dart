@@ -16,6 +16,8 @@ import '../widgets/confirm_order_header.dart';
 import '../widgets/confirm_order_product_card.dart';
 import '../widgets/confirm_order_redeemer_form.dart';
 import '../../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../../core/widgets/app_toast.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 class ConfirmOrderPage extends ConsumerWidget {
   final String productId;
@@ -30,13 +32,13 @@ class ConfirmOrderPage extends ConsumerWidget {
     final orderState = ref.watch(pointsConfirmOrderProvider(arg));
     ref.listen(pointsConfirmOrderProvider(arg), (previous, next) {
       if (previous?.isPreOrderValidating == true && !next.isPreOrderValidating && next.quantityValidationError != null) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(next.quantityValidationError!)));
+        AppToast.show(context, next.quantityValidationError!);
       }
     });
 
     // 让位交给 body：AppBar 与底部栏的背景仍铺满，内容各自让开竖栏
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F5F7),
+      backgroundColor: AppColors.servicePageBackground,
       appBar: ConfirmOrderNavBar(onBack: () => Navigator.of(context).pop()),
       body: RightBarInsetPadding(
         child: orderState.preOrderInfoAsync.when(
@@ -86,12 +88,12 @@ class ConfirmOrderPage extends ConsumerWidget {
           child: DuoBarInset(
             child: Column(
               children: [
-                Expanded(flex: 50, child: Container(color: const Color(0xFFF3F5F7))),
+                Expanded(flex: 50, child: Container(color: AppColors.servicePageBackground)),
                 Expanded(
                   flex: 50,
                   child: Container(
                     decoration: const BoxDecoration(
-                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF3F5F7), Color(0xFFFFFFFF)]),
+                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.servicePageBackground, Color(0xFFFFFFFF)]),
                       image: DecorationImage(
                         image: AssetImage('assets/images/order/order_bottom_bg.png'),
                         fit: BoxFit.cover,
@@ -205,7 +207,7 @@ class ConfirmOrderPage extends ConsumerWidget {
       );
     } else {
       final errorMsg = submitResult.message.isNotEmpty ? submitResult.message : '提交订单失败';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(errorMsg)));
+      AppToast.show(context, errorMsg);
     }
   }
 }

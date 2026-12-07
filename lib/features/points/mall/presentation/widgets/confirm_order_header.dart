@@ -5,6 +5,7 @@ import '../../../../../core/widgets/app_page_header.dart';
 import '../../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../../member/domain/repositories/member_repository.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 确认订单顶部导航栏（使用 Flutter AppBar）
 class ConfirmOrderNavBar extends StatelessWidget implements PreferredSizeWidget {
@@ -26,7 +27,7 @@ class ConfirmOrderNavBar extends StatelessWidget implements PreferredSizeWidget 
           onBack: onBack ?? () => Navigator.of(context).pop(),
           backgroundColor: Colors.white,
           titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Color(0xFF1F2024)),
-          iconColor: const Color(0xFF1A1D1C),
+          iconColor: AppColors.onSurface,
           titleSpacing: 0,
           height: kToolbarHeight,
           safeAreaTop: true,
@@ -75,8 +76,8 @@ class ConfirmOrderHeader extends StatelessWidget {
             Container(
               width: 36,
               height: 36,
-              decoration: const BoxDecoration(color: Color(0xFFF3F5F7), shape: BoxShape.circle),
-              child: const Icon(Icons.add, color: Color(0xFF213775), size: 22),
+              decoration: const BoxDecoration(color: AppColors.servicePageBackground, shape: BoxShape.circle),
+              child: const Icon(Icons.add, color: AppColors.primary, size: 22),
             ),
             const SizedBox(width: 12),
             const Expanded(
@@ -93,7 +94,7 @@ class ConfirmOrderHeader extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, size: 16, color: Color(0xFF213775)),
+            const Icon(Icons.arrow_forward_ios, size: 16, color: AppColors.primary),
           ],
         ),
       ),
@@ -120,7 +121,7 @@ class ConfirmOrderHeader extends StatelessWidget {
                   'assets/images/points/confirm_order_location.png',
                   width: 18,
                   height: 18,
-                  errorBuilder: (_, _, _) => const Icon(Icons.location_on, size: 18, color: Color(0xFF213775)),
+                  errorBuilder: (_, _, _) => const Icon(Icons.location_on, size: 18, color: AppColors.primary),
                 ),
                 const SizedBox(width: 4),
                 Expanded(
@@ -147,7 +148,7 @@ class ConfirmOrderHeader extends StatelessWidget {
                 const SizedBox(width: 8),
                 const Text(
                   '修改地址>',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Color(0xFF213775)),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: AppColors.primary),
                 ),
               ],
             ),

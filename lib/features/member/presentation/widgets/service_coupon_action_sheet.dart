@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 服务券点击后的底部操作菜单。
 ///
@@ -34,7 +35,7 @@ class ServiceCouponActionSheet extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 56),
                       child: Text(
                         couponName,
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C), height: 1.2),
+                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.onSurface, height: 1.2),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
@@ -48,7 +49,7 @@ class ServiceCouponActionSheet extends StatelessWidget {
                     child: IconButton(
                       tooltip: '关闭',
                       onPressed: () => Navigator.of(context).pop(),
-                      icon: const Icon(Icons.close, size: 26, color: Color(0xFF1A1D1C)),
+                      icon: const Icon(Icons.close, size: 26, color: AppColors.onSurface),
                     ),
                   ),
                 ],
@@ -80,7 +81,7 @@ class _ActionRow extends StatelessWidget {
             child: Center(
               child: Text(
                 label,
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Color(0xFF1A1D1C), height: 1.2),
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: AppColors.onSurface, height: 1.2),
               ),
             ),
           ),

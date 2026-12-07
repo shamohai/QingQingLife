@@ -11,6 +11,8 @@ import '../../../../../core/widgets/app_empty.dart';
 import '../../data/models/get_credit_product_list_model.dart';
 import '../providers/credit_product_list_provider.dart';
 import 'points_category_sidebar.dart';
+import '../../../../../core/widgets/app_image.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 积分商城商品列表面板
 ///
@@ -73,7 +75,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
     return Stack(
       children: [
         // 底层：侧边栏背景色延伸层，覆盖整个高度（由右侧商品列表撑开）
-        Positioned(left: 0, top: 0, bottom: 0, width: 120, child: ColoredBox(color: const Color(0xFFF3F5F7))),
+        Positioned(left: 0, top: 0, bottom: 0, width: 120, child: ColoredBox(color: AppColors.servicePageBackground)),
         // 上层：真实内容 Row
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,7 +116,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                                 ElevatedButton(
                                   onPressed: () => context.push(RouteNames.login),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF213775),
+                                    backgroundColor: AppColors.primary,
                                     foregroundColor: Colors.white,
                                     elevation: 0,
                                     padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 6),
@@ -177,13 +179,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
             // 商品图片
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.network(
-                item.imgUrl,
-                width: 100,
-                height: 100,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(width: 100, height: 100, color: const Color(0xFFEEEEEE)),
-              ),
+              child: AppNetworkImage(url: item.imgUrl, width: 100, height: 100, fit: BoxFit.cover),
             ),
             const SizedBox(width: 12),
             // 商品信息
@@ -213,7 +209,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                         //     decoration: BoxDecoration(color: const Color(0x1AFF2105), borderRadius: BorderRadius.circular(4)),
                         //     child: const Text(
                         //       '服务',
-                        //       style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: Color(0xFFFF2105)),
+                        //       style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: AppColors.serviceButtonRed),
                         //     ),
                         //   ),
                       ],
@@ -237,11 +233,11 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                                   children: [
                                     Text(
                                       '${item.creditPrice}',
-                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFFF2105)),
+                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.serviceButtonRed),
                                     ),
                                     const Text(
                                       ' 积分',
-                                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: Color(0xFFFF2105)),
+                                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: AppColors.serviceButtonRed),
                                     ),
                                   ],
                                 ),
@@ -269,7 +265,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                           OutlinedButton(
                             onPressed: () => GoRouter.of(context).push(RouteNames.serviceProductDetail.replaceFirst(':id', item.productId.toString())),
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFFFF2105), width: 1),
+                              side: const BorderSide(color: AppColors.serviceButtonRed, width: 1),
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                               shape: const StadiumBorder(),
                               minimumSize: Size.zero,
@@ -277,14 +273,14 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                             ),
                             child: const Text(
                               '查看',
-                              style: TextStyle(fontSize: 10, color: Color(0xFFFF2105), fontWeight: FontWeight.w500),
+                              style: TextStyle(fontSize: 10, color: AppColors.serviceButtonRed, fontWeight: FontWeight.w500),
                             ),
                           )
                         else
                           OutlinedButton(
                             onPressed: () => GoRouter.of(context).push(RouteNames.productDetail.replaceFirst(':id', item.productId.toString())),
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFFFF2105), width: 1),
+                              side: const BorderSide(color: AppColors.serviceButtonRed, width: 1),
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                               shape: const StadiumBorder(),
                               minimumSize: Size.zero,
@@ -292,7 +288,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                             ),
                             child: const Text(
                               '兑换',
-                              style: TextStyle(fontSize: 10, color: Color(0xFFFF2105), fontWeight: FontWeight.w500),
+                              style: TextStyle(fontSize: 10, color: AppColors.serviceButtonRed, fontWeight: FontWeight.w500),
                             ),
                           ),
                       ],

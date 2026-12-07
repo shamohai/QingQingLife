@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../data/models/integrated_coupon_model.dart';
+import '../../../../core/utils/app_date_format.dart';
+import '../../../../app/theme/app_colors.dart';
 
 class IntegratedCouponDetailSheet extends StatelessWidget {
   final IntegratedCouponInfo coupon;
@@ -12,7 +14,7 @@ class IntegratedCouponDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final endTime = coupon.endTime;
-    final expiryText = endTime == null ? '以卡券实际规则为准' : '有效期至${_formatDate(endTime)}';
+    final expiryText = endTime == null ? '以卡券实际规则为准' : '有效期至${AppDateFormat.date(endTime)}';
     final amountText = coupon.money > Decimal.zero ? '¥${coupon.money.toStringAsFixed(2)}' : '以卡券实际规则为准';
 
     return SafeArea(
@@ -32,7 +34,7 @@ class IntegratedCouponDetailSheet extends StatelessWidget {
               Center(
                 child: Text(
                   coupon.origCouponName.isEmpty ? '卡券详情' : coupon.origCouponName,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C)),
+                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -57,9 +59,6 @@ class IntegratedCouponDetailSheet extends StatelessWidget {
     );
   }
 
-  static String _formatDate(DateTime date) {
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-  }
 }
 
 class _DetailRow extends StatelessWidget {

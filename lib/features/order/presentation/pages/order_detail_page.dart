@@ -19,6 +19,9 @@ import '../widgets/order_amount_text.dart';
 import '../widgets/order_card.dart' show showCancelOrderConfirmDialog;
 import '../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/utils/money.dart';
 
 /// 商城订单详情页。
 ///
@@ -85,11 +88,11 @@ class _OrderDetailScaffoldState extends ConsumerState<_OrderDetailScaffold> {
       if (ref.exists(allOrdersProvider)) {
         ref.read(allOrdersProvider.notifier).loadOrders();
       }
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('订单已取消')));
+      AppToast.show(context, '订单已取消');
     } catch (error) {
       if (!mounted) return;
       final message = error is NetworkException ? error.message : '请稍后重试';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('取消订单失败：$message')));
+      AppToast.show(context, '取消订单失败：$message');
     } finally {
       if (mounted) setState(() => _cancelling = false);
     }
@@ -136,7 +139,7 @@ class _BottomActionBar extends StatelessWidget {
                     height: 44,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(color: Color(0xFFF3F5F7), borderRadius: BorderRadius.all(Radius.circular(999))),
+                    decoration: const BoxDecoration(color: AppColors.servicePageBackground, borderRadius: BorderRadius.all(Radius.circular(999))),
                     child: const Text(
                       '取消订单',
                       style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.black),
@@ -171,13 +174,13 @@ PreferredSizeWidget _buildAppBar(BuildContext context) {
 }
 
 class _OrderDetailTokens {
-  static const pageBackground = Color(0xFFF3F5F7);
+  static const pageBackground = AppColors.servicePageBackground;
   static const headerStart = Color(0xFFE0E8FF);
-  static const headerEnd = Color(0xFFF3F5F7);
-  static const navy = Color(0xFF213775);
+  static const headerEnd = AppColors.servicePageBackground;
+  static const navy = AppColors.primary;
   static const muted = Color(0xFF8E8E97);
   static const divider = Color(0xFFE1E4DC);
-  static const accent = Color(0xFFFF2105);
+  static const accent = AppColors.serviceButtonRed;
 }
 
 class _OrderDetailBody extends StatelessWidget {
@@ -352,10 +355,10 @@ class _OrderContentCard extends StatelessWidget {
           if (detail.paySerialNumber != null) _MetaRow(label: '交易单号', value: detail.paySerialNumber!),
           if (detail.payTypeName != null) _MetaRow(label: '支付方式', value: detail.payTypeName!),
           if ((detail.orderTypeLabel ?? '').isNotEmpty) _MetaRow(label: '订单类型', value: detail.orderTypeLabel!),
-          if (_hasDate(detail.createTime)) _MetaRow(label: '下单时间', value: _formatDate(detail.createTime)),
-          if (detail.payTime != null) _MetaRow(label: '付款时间', value: _formatDate(detail.payTime!)),
-          if (detail.shipTime != null) _MetaRow(label: '发货时间', value: _formatDate(detail.shipTime!)),
-          if (detail.receiveTime != null) _MetaRow(label: '收货时间', value: _formatDate(detail.receiveTime!)),
+          if (_hasDate(detail.createTime)) _MetaRow(label: '下单时间', value: AppDateFormat.dateTime(detail.createTime)),
+          if (detail.payTime != null) _MetaRow(label: '付款时间', value: AppDateFormat.dateTime(detail.payTime)),
+          if (detail.shipTime != null) _MetaRow(label: '发货时间', value: AppDateFormat.dateTime(detail.shipTime)),
+          if (detail.receiveTime != null) _MetaRow(label: '收货时间', value: AppDateFormat.dateTime(detail.receiveTime)),
         ],
       ),
     );
@@ -363,7 +366,7 @@ class _OrderContentCard extends StatelessWidget {
 
   bool _hasDate(DateTime date) => date.millisecondsSinceEpoch != 0;
 
-  String _money(int cents) => '¥${(cents / 100).toStringAsFixed(2)}';
+  String _money(int cents) => Money.formatCents(cents);
 
   String _moneyOrPoints(int cents, String? description, bool isCredit) {
     if (description != null && description.isNotEmpty && !description.startsWith('0')) return description;
@@ -687,7 +690,3 @@ class _MetaRow extends StatelessWidget {
   }
 }
 
-String _formatDate(DateTime date) {
-  return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')} '
-      '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-}

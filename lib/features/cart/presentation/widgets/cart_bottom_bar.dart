@@ -5,6 +5,7 @@ import '../../../../core/widgets/duo_bar_inset.dart';
 import '../providers/cart_page_provider.dart';
 import 'cart_design_tokens.dart';
 import 'cart_selection_control.dart';
+import '../../../../core/utils/money.dart';
 
 class CartBottomBar extends StatelessWidget {
   const CartBottomBar({super.key, required this.state, required this.onToggleAll, required this.onPrimaryAction, required this.onClearAll});
@@ -185,8 +186,8 @@ class _SettlementSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final value = (state.selectedPayableCents / 100).toStringAsFixed(2);
-    final savedYuan = (state.selectedSavingsCents / 100).toStringAsFixed(0);
+    final value = Money.formatCents(state.selectedPayableCents, currency: '');
+    final savedYuan = Money.formatCentsWhole(state.selectedSavingsCents, currency: '');
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,

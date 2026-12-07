@@ -5,6 +5,9 @@ abstract final class AppConstants {
   // 用户令牌只保存一份：服务端 authtoken 即登录凭证，
   // 不要再用第二套 Key 保存同一个值，否则两处会各自过期、难以判断真实登录态。
   static const String authTokenKey = 'auth_token';
+
+  /// 历史遗留 Key：旧版本曾写入刷新令牌，当前后端没有刷新接口，
+  /// 仅在登出时用于清理残留值，不再读写。
   static const String refreshTokenKey = 'refresh_token';
   static const String deviceIdKey = 'auth_device_id';
   static const String userIdKey = 'user_id';

@@ -9,6 +9,10 @@ import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
 import '../../domain/repositories/invoice_repository.dart';
 import '../providers/invoice_detail_provider.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/utils/money.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 发票申请记录详情页
 ///
@@ -147,9 +151,9 @@ class _InvoiceDetailPageState extends ConsumerState<InvoiceDetailPage> {
           _InfoRow(label: '开票金额', value: '', valueWidget: _amountText(detail.amountCents)),
           const SizedBox(height: 14),
           // ── 时间信息 ──────────────────────────────────────────────
-          _InfoRow(label: '下单时间', value: _formatTime(detail.orderTime)),
-          _InfoRow(label: '申请时间', value: _formatTime(detail.applyTime)),
-          _InfoRow(label: '开票时间', value: detail.invoiceTime != null ? _formatTime(detail.invoiceTime!) : '--'),
+          _InfoRow(label: '下单时间', value: AppDateFormat.dateTimeSeconds(detail.orderTime)),
+          _InfoRow(label: '申请时间', value: AppDateFormat.dateTimeSeconds(detail.applyTime)),
+          _InfoRow(label: '开票时间', value: detail.invoiceTime != null ? AppDateFormat.dateTimeSeconds(detail.invoiceTime) : '--'),
           const SizedBox(height: 20),
           // ── 保存发票按钮 ──────────────────────────────────────────
           _SaveInvoiceButton(invoiceId: detail.id),
@@ -169,15 +173,6 @@ class _InvoiceDetailPageState extends ConsumerState<InvoiceDetailPage> {
   }
 
   static const _cardDecoration = BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(12)));
-
-  static String _formatTime(DateTime time) {
-    final mm = time.month.toString().padLeft(2, '0');
-    final dd = time.day.toString().padLeft(2, '0');
-    final hh = time.hour.toString().padLeft(2, '0');
-    final mi = time.minute.toString().padLeft(2, '0');
-    final ss = time.second.toString().padLeft(2, '0');
-    return '${time.year}-$mm-$dd $hh:$mi:$ss';
-  }
 
   static Text _amountText(int amountCents) {
     final yuan = amountCents / 100;
@@ -224,16 +219,16 @@ class _ProductSection extends StatelessWidget {
                       detail.title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C)),
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.onSurface),
                     ),
                   ),
                   const SizedBox(width: 8),
                   Text.rich(
                     TextSpan(
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C)),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.onSurface),
                       children: [
                         const TextSpan(text: '¥', style: TextStyle(fontSize: 11)),
-                        TextSpan(text: (detail.amountCents / 100).toStringAsFixed(2), style: const TextStyle(fontSize: 15)),
+                        TextSpan(text: Money.formatCents(detail.amountCents, currency: ''), style: const TextStyle(fontSize: 15)),
                       ],
                     ),
                   ),
@@ -335,15 +330,15 @@ class _SaveInvoiceButton extends StatelessWidget {
       height: 48,
       child: OutlinedButton(
         onPressed: () {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('保存发票功能开发中，敬请期待'), duration: Duration(seconds: 1)));
+          AppToast.show(context, '保存发票功能开发中，敬请期待', duration: Duration(seconds: 1));
         },
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFF213775), width: 1),
+          side: const BorderSide(color: AppColors.primary, width: 1),
           shape: const StadiumBorder(),
         ),
         child: const Text(
           '保存发票',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF213775)),
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.primary),
         ),
       ),
     );

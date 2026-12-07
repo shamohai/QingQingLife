@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../app/router/route_names.dart';
 
 import '../../../../app/router/auth_redirect.dart';
 import '../../../../app/theme/app_breakpoints.dart';
@@ -17,7 +18,6 @@ import '../../domain/models/offline_activity_detail_model.dart';
 import '../providers/offline_activity_detail_provider.dart';
 import '../widgets/activity_detail_info_card.dart';
 import '../widgets/project_detail_hero_image.dart';
-import '../pages/service_activity_booking_form_page.dart';
 
 /// 活动详情页面（活动报名 tab - 真实 API 数据）
 ///
@@ -74,7 +74,7 @@ class ActivityDetailPage extends ConsumerWidget {
 
     // 已登录：跳转报名表单页
     if (!context.mounted) return;
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ServiceActivityBookingFormPage(detail: detail)));
+    context.push(RouteNames.serviceActivityBookingForm.replaceFirst(':id', detail.activityId), extra: detail);
   }
 
   /// 底部固定操作栏：已报名时按钮置灰显示"已报名"，可点击时跳转报名表单

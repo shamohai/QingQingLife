@@ -55,7 +55,7 @@ class ServiceTabBar extends StatelessWidget {
                 final tabLabel = _tabLabels[index];
                 final isSelected = selectedTab == tabKey;
 
-                Widget tabContent = _TabLabel(label: tabLabel, isSelected: isSelected, onTap: () => onTabChanged(tabKey));
+                final Widget tabContent = _TabLabel(label: tabLabel, isSelected: isSelected, onTap: () => onTabChanged(tabKey));
 
                 if (useEqualWidth) {
                   // 宽屏：Expanded 平均分配

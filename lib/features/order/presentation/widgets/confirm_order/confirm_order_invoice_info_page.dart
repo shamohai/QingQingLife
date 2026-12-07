@@ -189,7 +189,7 @@ class _MallConfirmOrderInvoiceInfoPageState extends State<MallConfirmOrderInvoic
                               gradient: const LinearGradient(
                                 begin: Alignment.centerRight,
                                 end: Alignment.centerLeft,
-                                colors: [Color(0xFF3152AF), Color(0xFF213775)],
+                                colors: [AppColors.serviceCtaGradStart, AppColors.primary],
                               ),
                               borderRadius: BorderRadius.circular(100),
                             ),

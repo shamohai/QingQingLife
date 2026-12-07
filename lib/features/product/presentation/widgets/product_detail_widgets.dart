@@ -160,7 +160,7 @@ class _ProductHeroState extends State<ProductHero> with WidgetsBindingObserver {
                     height: 10,
                     margin: EdgeInsets.only(left: i == 0 ? 0 : 10),
                     key: ValueKey('product-hero-dot-$i'),
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: i == _currentIndex ? const Color(0xFF0088FF) : Colors.white),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: i == _currentIndex ? AppColors.serviceProjectBlue : Colors.white),
                   ),
                 ),
               ),
@@ -265,7 +265,7 @@ class PriceBenefits extends StatelessWidget {
               children: [
                 Text(detail.product.description, style: _t(14, height: 1.5)),
                 const SizedBox(height: 15),
-                const Divider(height: 1, color: Color(0xFFEEEEEE)),
+                const Divider(height: 1, color: AppColors.serviceDivider),
                 InkWell(
                   onTap: onCoupon,
                   child: Padding(
@@ -334,7 +334,7 @@ class ReviewsSection extends StatelessWidget {
                         height: 7,
                         decoration: const BoxDecoration(
                           borderRadius: BorderRadius.all(Radius.circular(100)),
-                          gradient: LinearGradient(colors: [Color(0xFF0088FF), Color(0x00F3F5F7)]),
+                          gradient: LinearGradient(colors: [AppColors.serviceProjectBlue, Color(0x00F3F5F7)]),
                         ),
                       ),
                     ),
@@ -429,7 +429,7 @@ class DetailSection extends StatelessWidget {
                   height: 7,
                   decoration: const BoxDecoration(
                     borderRadius: BorderRadius.all(Radius.circular(100)),
-                    gradient: LinearGradient(colors: [Color(0xFF0088FF), Color(0x00F3F5F7)]),
+                    gradient: LinearGradient(colors: [AppColors.serviceProjectBlue, Color(0x00F3F5F7)]),
                   ),
                 ),
               ),

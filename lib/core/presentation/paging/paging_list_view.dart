@@ -92,7 +92,9 @@ abstract class PagingNotifier<T> extends Notifier<PagingData<T>> {
 /// 通用分页列表 Widget
 class PagingListView<T> extends ConsumerStatefulWidget {
   /// 分页数据 Provider
-  final dynamic provider;
+  /// 分页数据 Provider。类型化后 `ref.read(...)` 直接拿到 `PagingData<T>`，
+  /// 避免整条链路上都是 dynamic 导致方法名写错也能编译通过。
+  final NotifierProvider<PagingNotifier<T>, PagingData<T>> provider;
 
   /// 构建列表项
   final Widget Function(BuildContext context, T item, int index) itemBuilder;
@@ -181,13 +183,13 @@ class _PagingListViewState<T> extends ConsumerState<PagingListView<T>> {
   void _triggerFirstLoad() {
     // 仅在从未加载（initial）时发起首屏请求。
     // empty 表示已经请求过且结果为空，重复触发会造成接口空数据时反复请求。
-    final pagingData = ref.read(widget.provider) as PagingData<T>;
+    final pagingData = ref.read(widget.provider);
     if (pagingData.status == PagingStatus.initial) {
       _getNotifier()?.loadFirstPage();
     }
   }
 
-  dynamic _getNotifier() {
+  PagingNotifier<T>? _getNotifier() {
     try {
       return ref.read(widget.provider.notifier);
     } catch (_) {
@@ -208,7 +210,7 @@ class _PagingListViewState<T> extends ConsumerState<PagingListView<T>> {
   void _onScroll() {
     if (!_scrollController.hasClients) return;
     if (_scrollController.position.extentAfter < 200 && !_isLoadingMore) {
-      final pagingData = ref.read(widget.provider) as PagingData<T>;
+      final pagingData = ref.read(widget.provider);
       if (pagingData.hasMore && !pagingData.isLoading && !pagingData.isError) {
         final notifier = _getNotifier();
         if (notifier != null) {
@@ -223,7 +225,7 @@ class _PagingListViewState<T> extends ConsumerState<PagingListView<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final pagingData = ref.watch(widget.provider) as PagingData<T>;
+    final pagingData = ref.watch(widget.provider);
 
     // 初始加载状态
     if (pagingData.status == PagingStatus.loading && pagingData.items.isEmpty) {

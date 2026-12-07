@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import '../../../../app/router/route_names.dart';
 
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -12,7 +13,8 @@ import '../../domain/models/reservation_service_detail_model.dart';
 import '../../domain/models/service_booking_success_data.dart';
 import '../../data/datasources/service_remote_datasource.dart';
 import '../widgets/booking_form_field.dart';
-import 'service_booking_success_page.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/widgets/app_image.dart';
 
 /// 预约项目填写信息页面
 ///
@@ -136,7 +138,7 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
     if (calendar == null) return;
 
     final dateKey = DateFormat('yyyy-MM-dd').format(date);
-    List<Map<String, dynamic>> slotObjects = [];
+    final List<Map<String, dynamic>> slotObjects = [];
 
     if (calendar is List) {
       for (final item in calendar) {
@@ -224,7 +226,7 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
   }
 
   void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, msg);
   }
 
   Future<void> _openDatePicker() async {
@@ -339,17 +341,14 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
         _isSubmitting = false;
         _isAlreadyReserved = true; // 提交成功后设为已报名状态，表单变只读
       });
-      await Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => ServiceBookingSuccessPage(
-            data: ServiceBookingSuccessData(source: ServiceBookingSuccessSource.reservation, sourceId: reservationId.toString()),
-          ),
-        ),
+      await context.push(
+        RouteNames.serviceBookingSuccess,
+        extra: ServiceBookingSuccessData(source: ServiceBookingSuccessSource.reservation, sourceId: reservationId.toString()),
       );
     } catch (_) {
       if (!mounted) return;
       setState(() => _isSubmitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('提交失败，请稍后重试'), behavior: SnackBarBehavior.floating));
+      AppToast.show(context, '提交失败，请稍后重试');
     }
   }
 
@@ -441,7 +440,7 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
                           child: ClipRRect(
                             borderRadius: BorderRadius.all(Radius.circular(AppRadius.md)),
                             child: headImgUrl.startsWith('http')
-                                ? Image.network(headImgUrl, width: double.infinity, fit: BoxFit.cover, errorBuilder: (_, _, _) => _defaultHeroImage())
+                                ? AppNetworkImage(url: headImgUrl, width: double.infinity, fit: BoxFit.cover, errorWidget: _defaultHeroImage())
                                 : headImgUrl.isNotEmpty
                                 ? Image.asset(headImgUrl, width: double.infinity, fit: BoxFit.cover, errorBuilder: (_, _, _) => _defaultHeroImage())
                                 : _defaultHeroImage(),
@@ -546,13 +545,13 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
                                   // Notes
                                   const Text(
                                     '备注',
-                                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF213775)),
+                                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primary),
                                   ),
                                   const SizedBox(height: 10),
                                   Container(
                                     height: 140,
                                     decoration: BoxDecoration(
-                                      color: _isAlreadyReserved ? const Color(0xFFF5F5F5) : const Color(0xFFF3F5F7),
+                                      color: _isAlreadyReserved ? const Color(0xFFF5F5F5) : AppColors.servicePageBackground,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     padding: const EdgeInsets.all(12),

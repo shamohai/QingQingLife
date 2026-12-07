@@ -42,12 +42,15 @@ import '../../features/service/presentation/pages/service_records_page.dart';
 import '../../features/service/presentation/pages/reservation_service_detail_page.dart';
 import '../../features/service/presentation/pages/friend_detail_page.dart';
 import '../../features/service/presentation/pages/activity_detail_page.dart';
+import '../../features/service/presentation/pages/service_activity_booking_form_page.dart';
+import '../../features/service/presentation/pages/service_friend_booking_form_page.dart';
 import '../../features/service/presentation/pages/service_booking_form_page.dart';
 import '../../features/service/presentation/pages/service_booking_success_page.dart';
 import '../../features/service/presentation/pages/service_booking_record_detail_page.dart';
 import '../../features/service/presentation/pages/service_template_detail_page.dart';
 import '../../features/service/presentation/pages/service_customer_contact_page.dart';
 import '../../features/service/domain/models/reservation_service_detail_model.dart';
+import '../../features/service/domain/models/offline_activity_detail_model.dart';
 import '../../features/product/presentation/pages/product_detail_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/phone_bind_page.dart';
@@ -61,6 +64,8 @@ import '../../features/order/presentation/pages/service_coupon_confirm_order_pag
 import '../../features/points/presentation/pages/points_detail_page.dart';
 import '../../features/order/presentation/pages/all_orders_page.dart';
 import '../../features/order/presentation/pages/confirm_order_page.dart' as mall_order;
+import '../../features/order/presentation/widgets/confirm_order/confirm_order_invoice_info_page.dart';
+import '../../features/order/presentation/models/confirm_order_invoice_draft.dart';
 import '../../features/order/presentation/pages/invoice_center_page.dart';
 import '../../features/order/presentation/pages/invoice_detail_page.dart';
 import '../../features/order/presentation/pages/mall_payment_success_page.dart';
@@ -199,6 +204,16 @@ final appRouter = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteNames.activityDetail,
         pageBuilder: (c, s) => SwipeBackPage(child: ActivityDetailPage(activityId: s.pathParameters['id']!)),
+      ),
+      // 活动 / 挚友会报名表单：与预约报名一致走 GoRouter，
+      // 详情数据通过 extra 传递（详情页已持有完整对象，不再重复请求）。
+      GoRoute(
+        path: RouteNames.serviceActivityBookingForm,
+        pageBuilder: (c, s) => SwipeBackPage(child: ServiceActivityBookingFormPage(detail: s.extra as OfflineActivityDetail)),
+      ),
+      GoRoute(
+        path: RouteNames.serviceFriendBookingForm,
+        pageBuilder: (c, s) => SwipeBackPage(child: ServiceFriendBookingFormPage(detail: s.extra as OfflineActivityDetail)),
       ),
       GoRoute(
         name: 'serviceBookingForm',
@@ -409,6 +424,13 @@ final appRouter = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteNames.mallConfirmOrder,
         pageBuilder: (c, s) => const SwipeBackPage(child: mall_order.ConfirmOrderPage()),
+        routes: [
+          // 发票信息填写页：保存后把草稿通过 pop 结果返回确认订单页
+          GoRoute(
+            path: 'invoice-info',
+            pageBuilder: (c, s) => SwipeBackPage(child: MallConfirmOrderInvoiceInfoPage(initialValue: s.extra as MallConfirmOrderInvoiceDraft?)),
+          ),
+        ],
       ),
       GoRoute(
         path: RouteNames.mallPaymentSuccess,
@@ -557,37 +579,3 @@ class MainShell extends StatelessWidget {
   }
 }
 
-class _TabItem extends StatelessWidget {
-  final int index;
-  final String selectedAsset;
-  final String unselectedAsset;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-  const _TabItem({
-    required this.index,
-    required this.selectedAsset,
-    required this.unselectedAsset,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Image.asset(isSelected ? selectedAsset : unselectedAsset, width: 26, height: 26),
-          const SizedBox(height: 3),
-          Text(
-            label,
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w400, color: isSelected ? const Color(0xFF213775) : const Color(0xFF656565)),
-          ),
-        ],
-      ),
-    );
-  }
-}

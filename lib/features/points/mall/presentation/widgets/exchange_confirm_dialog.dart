@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 积分商城兑换确认弹窗
 ///
@@ -53,7 +54,7 @@ class ExchangeConfirmDialog extends StatelessWidget {
                       Expanded(
                         child: TextButton(
                           onPressed: () => Navigator.pop(context, true),
-                          style: TextButton.styleFrom(foregroundColor: const Color(0xFF213775), shape: const RoundedRectangleBorder()),
+                          style: TextButton.styleFrom(foregroundColor: AppColors.primary, shape: const RoundedRectangleBorder()),
                           child: const Text('确认', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w500, height: 1.4)),
                         ),
                       ),

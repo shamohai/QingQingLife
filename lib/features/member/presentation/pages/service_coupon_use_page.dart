@@ -13,6 +13,8 @@ import '../../data/models/service_coupon_model.dart';
 import '../providers/service_coupon_use_provider.dart';
 import '../widgets/service_coupon_code_card.dart';
 import '../widgets/service_coupon_transfer_dialog.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 服务券到店兑换页（/coupons/service/use）
 class ServiceCouponUsePage extends ConsumerStatefulWidget {
@@ -129,7 +131,7 @@ class _ServiceCouponUsePageState extends ConsumerState<ServiceCouponUsePage> {
         children: [
           const Text(
             '您即将使用',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C), height: 1.2),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.onSurface, height: 1.2),
           ),
           const SizedBox(width: 10),
           SizedBox(
@@ -142,7 +144,7 @@ class _ServiceCouponUsePageState extends ConsumerState<ServiceCouponUsePage> {
               textAlign: TextAlign.center,
               onTapOutside: (_) => _countFocusNode.unfocus(),
               onChanged: _onCountChanged,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C), height: 1.2),
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.onSurface, height: 1.2),
               decoration: InputDecoration(
                 isDense: true,
                 filled: true,
@@ -166,7 +168,7 @@ class _ServiceCouponUsePageState extends ConsumerState<ServiceCouponUsePage> {
           const SizedBox(width: 10),
           const Text(
             '张服务券',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C), height: 1.2),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.onSurface, height: 1.2),
           ),
           if (state.errorMessage != null) ...[const Spacer(), const Icon(Icons.sync_problem, size: 16, color: Color(0xFFFF8A3D))],
         ],
@@ -185,7 +187,7 @@ class _ServiceCouponUsePageState extends ConsumerState<ServiceCouponUsePage> {
         children: [
           const Text(
             '使用说明',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C), height: 1.2),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.onSurface, height: 1.2),
           ),
           const SizedBox(height: 8),
           Text(
@@ -232,16 +234,12 @@ class _ServiceCouponUsePageState extends ConsumerState<ServiceCouponUsePage> {
     final state = ref.read(serviceCouponUseProvider);
     final coupon = state.coupon ?? widget.coupon;
     if (coupon.serviceCouponId <= 0) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('服务券信息无效，请刷新后重试'), behavior: SnackBarBehavior.floating));
+      AppToast.show(context, '服务券信息无效，请刷新后重试');
       return;
     }
     final count = int.tryParse(_countController.text);
     if (count == null || count <= 0) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('请输入服务券数量'), behavior: SnackBarBehavior.floating));
+      AppToast.show(context, '请输入服务券数量');
       _countFocusNode.requestFocus();
       return;
     }
@@ -292,8 +290,6 @@ class _ServiceCouponUsePageState extends ConsumerState<ServiceCouponUsePage> {
   }
 
   void _showMaxCountMessage(int maxCount) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('最多可使用$maxCount张'), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, '最多可使用$maxCount张');
   }
 }

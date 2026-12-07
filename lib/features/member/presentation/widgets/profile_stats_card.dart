@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../providers/user_profile_provider.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 资产统计卡片（积分 / 卡券 / 天佑德值）
 ///
@@ -52,7 +53,7 @@ class ProfileStatsCard extends ConsumerWidget {
                       children: [
                         TextSpan(
                           text: '${state.expiringPoints}积分',
-                          style: const TextStyle(fontSize: 12, color: Color(0xFF0088FF), fontWeight: FontWeight.w500),
+                          style: const TextStyle(fontSize: 12, color: AppColors.serviceProjectBlue, fontWeight: FontWeight.w500),
                         ),
                         TextSpan(
                           text: '将于${state.expiringDate!.year}年${state.expiringDate!.month}月${state.expiringDate!.day}日到期',
@@ -93,7 +94,7 @@ class _StatItem extends StatelessWidget {
             children: [
               Text(
                 number,
-                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFF1A1D1C), height: 1.15),
+                style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.onSurface, height: 1.15),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -104,7 +105,7 @@ class _StatItem extends StatelessWidget {
                 children: [
                   Text(
                     label,
-                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: Color(0xFF666666)),
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: AppColors.serviceTabInactive),
                   ),
                   if (showInfoIcon) ...[const SizedBox(width: 2), const Icon(Icons.info_outline, size: 13, color: Color(0xFF999999))],
                 ],
@@ -122,6 +123,6 @@ class _StatDivider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(width: 1, height: 32, color: const Color(0xFFEEEEEE));
+    return Container(width: 1, height: 32, color: AppColors.serviceDivider);
   }
 }

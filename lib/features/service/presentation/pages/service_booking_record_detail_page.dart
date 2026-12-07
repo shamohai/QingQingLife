@@ -9,6 +9,7 @@ import '../../../../core/network/exceptions/exceptions.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_loading.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../domain/models/offline_activity_detail_model.dart';
 import '../../domain/models/reservation_record_detail.dart';
@@ -106,10 +107,7 @@ class ServiceBookingRecordDetailPage extends ConsumerWidget {
 
 void _showApiException(BuildContext context, ApiException exception) {
   final message = exception.toDisplayMessage(fallback: '加载失败，请稍后重试');
-  final messenger = ScaffoldMessenger.of(context);
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  AppToast.show(context, message);
 }
 
 String _detailLoadErrorMessage(Object error) {

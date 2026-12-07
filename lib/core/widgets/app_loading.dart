@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 /// 居中加载指示器
 class AppLoading extends StatelessWidget {

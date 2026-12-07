@@ -19,6 +19,8 @@ import '../widgets/member_benefit_grid.dart';
 import '../widgets/member_level_tabs.dart';
 import '../widgets/member_monthly_benefits.dart';
 import '../widgets/member_summary_card.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 会员详情页（/member/level）
 ///
@@ -163,7 +165,7 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
           padding: EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.md, AppSpacing.compactPageMargin, AppSpacing.sm),
           child: Text(
             '会员权益',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1A1D1C)),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.onSurface),
           ),
         ),
         content,
@@ -288,8 +290,6 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
   }
 
   void _showMessage(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    AppToast.show(context, message);
   }
 }

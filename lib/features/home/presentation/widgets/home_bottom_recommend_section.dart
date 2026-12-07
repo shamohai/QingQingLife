@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 
@@ -14,6 +13,7 @@ import '../../../../core/presentation/paging/paging_controller_mixin.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../points/mall/data/models/get_credit_product_list_model.dart';
 import '../providers/home_paging_providers.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 首页底部推荐展示区（模块 1 元宝卡片 + 动态青稞粒商品错落列表 + 底部 bottom.png）
 class HomeBottomRecommendSection extends ConsumerWidget {
@@ -175,7 +175,7 @@ class _ProductCard extends StatelessWidget {
                       margin: const EdgeInsets.only(right: 4, bottom: 2),
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF213775), // 同 Home 藏青色背景 #213775
+                        color: AppColors.primary, // 同 Home 藏青色背景 #213775
                         borderRadius: BorderRadius.circular(100),
                       ),
                       child: Text(
@@ -210,12 +210,12 @@ class _ProductCard extends StatelessWidget {
                     children: [
                       Text(
                         '${product.creditPrice}',
-                        style: const TextStyle(color: Color(0xFFFF2105), fontSize: 15, fontWeight: FontWeight.bold),
+                        style: const TextStyle(color: AppColors.serviceButtonRed, fontSize: 15, fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(width: 2),
                       const Text(
                         '积分',
-                        style: TextStyle(color: Color(0xFFFF2105), fontSize: 10, fontWeight: FontWeight.w500),
+                        style: TextStyle(color: AppColors.serviceButtonRed, fontSize: 10, fontWeight: FontWeight.w500),
                       ),
                     ],
                   ),
@@ -225,7 +225,7 @@ class _ProductCard extends StatelessWidget {
                   width: 16,
                   height: 16,
                   fit: BoxFit.contain,
-                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.shopping_cart, size: 16, color: Color(0xFFFF2105)),
+                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.shopping_cart, size: 16, color: AppColors.serviceButtonRed),
                 ),
               ],
             ),

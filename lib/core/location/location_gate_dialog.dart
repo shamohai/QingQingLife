@@ -27,7 +27,7 @@ class _LocationGateDialog extends StatelessWidget {
 
   final LocationGateDialogContent content;
 
-  static const _gradient = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3152AF), Color(0xFF213775)]);
+  static const _gradient = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.serviceCtaGradStart, AppColors.primary]);
 
   @override
   Widget build(BuildContext context) {

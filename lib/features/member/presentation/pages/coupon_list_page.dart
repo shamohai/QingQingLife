@@ -12,6 +12,7 @@ import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../data/models/coupon_group_model.dart';
 import '../providers/coupon_list_provider.dart';
 import '../widgets/coupon_group_card.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 天佑德优惠券列表页（/coupons/list）
 class CouponListPage extends ConsumerStatefulWidget {
@@ -105,7 +106,7 @@ class _CouponListPageState extends ConsumerState<CouponListPage> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: status == state.status ? FontWeight.w600 : FontWeight.w400,
-                        color: status == state.status ? const Color(0xFF173A70) : const Color(0xFF1A1D1C),
+                        color: status == state.status ? const Color(0xFF173A70) : AppColors.onSurface,
                         height: 1.2,
                       ),
                     ),

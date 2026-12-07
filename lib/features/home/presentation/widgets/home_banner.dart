@@ -10,6 +10,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../data/models/carousel_model.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 首页轮播 Banner（支持自动定时滑动，兼容网络图/本地资源图，自定义指示条样式）
 ///
@@ -207,7 +208,7 @@ class _HomeBannerState extends State<HomeBanner> {
                           width: 30,
                           height: 3,
                           margin: EdgeInsets.zero,
-                          decoration: BoxDecoration(color: isActive ? const Color(0xFF0088FF) : Colors.white.withAlpha(200), borderRadius: BorderRadius.zero),
+                          decoration: BoxDecoration(color: isActive ? AppColors.serviceProjectBlue : Colors.white.withAlpha(200), borderRadius: BorderRadius.zero),
                         );
                       }),
                     ),

@@ -2,14 +2,6 @@
 ///
 /// 对应 JS 版 api.js 中的硬编码值，避免散落在各处。
 abstract final class ApiSecurityConstants {
-  /// AES-CBC 加密密钥（16字节）
-  /// 来源：JS api.js `static encrypt` 中的 key
-  static const String aesKey = '1234567812345678';
-
-  /// AES-CBC 初始化向量（16字节）
-  /// 来源：JS api.js `static encrypt` 中的 iv
-  static const String aesIv = '1234567812345678';
-
   /// MD5 签名密钥（与后端约定）
   /// 来源：JS api.js sign 计算中的末尾字符串
   static const String signSecret = 'LCSLCSCS';
@@ -20,11 +12,6 @@ abstract final class ApiSecurityConstants {
   /// 默认渠道：安卓独立安装包（apk）
   /// 10000000 = iOS；20000000 = 安卓
   static const String defaultChannel = '20000000';
-
-  /// 默认平台：小程序
-  /// 0 = app；1 = 小程序；2 = web
-  /// 当前 App 为独立 Flutter 应用，但接口文档示例传 1（小程序）
-  static const int defaultPlatform = 0;
 
   // 设备 ID 的存储 Key 统一由 AppConstants.deviceIdKey 维护，
   // 此处不再定义第二份，避免两套 Key 导致设备身份不一致。

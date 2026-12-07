@@ -7,6 +7,8 @@ import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_page_header.dart';
 import '../providers/service_coupon_receive_provider.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 好友转赠服务券领取页（/coupons/service/receive）。
 class ServiceCouponReceivePage extends ConsumerWidget {
@@ -234,7 +236,7 @@ class ServiceCouponReceivePage extends ConsumerWidget {
         children: const [
           Text(
             '使用说明',
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C), height: 1.2),
+            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.onSurface, height: 1.2),
           ),
           SizedBox(height: 12),
           Text(
@@ -259,10 +261,10 @@ class ServiceCouponReceivePage extends ConsumerWidget {
             const SizedBox(height: AppSpacing.md),
             const Text(
               '分享链接无效',
-              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C)),
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.onSurface),
             ),
             const SizedBox(height: AppSpacing.sm),
-            const Text('请让好友重新分享服务券', style: TextStyle(fontSize: 13, color: Color(0xFF666666))),
+            const Text('请让好友重新分享服务券', style: TextStyle(fontSize: 13, color: AppColors.serviceTabInactive)),
             const SizedBox(height: AppSpacing.xl),
             SizedBox(
               width: double.infinity,
@@ -288,9 +290,7 @@ class ServiceCouponReceivePage extends ConsumerWidget {
     if (!context.mounted) return;
 
     final message = success ? '领取成功，已放入我的服务券' : (ref.read(serviceCouponReceiveProvider(args)).errorMessage ?? '领取失败，请稍后重试');
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, message);
   }
 
   static String _displayCouponName(String name) {
@@ -321,7 +321,7 @@ class _ReceiveButton extends StatelessWidget {
       height: 48,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF213775), Color(0xFF3152AF)]),
+          gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [AppColors.primary, AppColors.serviceCtaGradStart]),
           borderRadius: BorderRadius.circular(24),
           boxShadow: [BoxShadow(color: const Color(0xFF162D74).withValues(alpha: 0.28), blurRadius: 12, offset: const Offset(0, 5))],
         ),

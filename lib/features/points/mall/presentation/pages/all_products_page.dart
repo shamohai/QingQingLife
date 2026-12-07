@@ -54,7 +54,7 @@ class _AllProductsPageState extends ConsumerState<AllProductsPage> {
     final pagingData = ref.watch(allCreditProductListProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F5F7),
+      backgroundColor: AppColors.servicePageBackground,
       body: RefreshIndicator(
         onRefresh: () async {
           await ref.read(allCreditProductListProvider.notifier).refresh();

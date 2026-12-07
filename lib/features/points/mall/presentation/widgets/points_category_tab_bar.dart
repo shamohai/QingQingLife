@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/models/credit_product_category_model.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 积分商城分类 Tab 栏（水平可滚动，sticky 钉住）
 ///
@@ -38,14 +39,14 @@ class PointsCategoryTabBar extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 4),
                 decoration: isActive
                     ? const BoxDecoration(
-                        border: Border(bottom: BorderSide(color: Color(0xFF213775), width: 3)),
+                        border: Border(bottom: BorderSide(color: AppColors.primary, width: 3)),
                       )
                     : null,
                 child: Text(
                   category.categoryName,
                   style: TextStyle(
                     fontSize: 14,
-                    color: isActive ? const Color(0xFF213775) : const Color(0xFF8E8E93),
+                    color: isActive ? AppColors.primary : const Color(0xFF8E8E93),
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
                     height: 1.0,
                   ),

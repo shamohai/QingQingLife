@@ -19,6 +19,8 @@ import '../widgets/integrated_coupon_detail_sheet.dart';
 import '../widgets/locked_red_packet_detail_sheet.dart';
 import '../widgets/service_coupon_action_sheet.dart';
 import '../widgets/service_coupon_transfer_dialog.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 class IntegratedCouponListPage extends ConsumerStatefulWidget {
   const IntegratedCouponListPage({super.key});
@@ -106,7 +108,7 @@ class _IntegratedCouponListPageState extends ConsumerState<IntegratedCouponListP
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: status == state.status ? FontWeight.w600 : FontWeight.w400,
-                        color: status == state.status ? const Color(0xFF173A70) : const Color(0xFF1A1D1C),
+                        color: status == state.status ? const Color(0xFF173A70) : AppColors.onSurface,
                         height: 1.2,
                       ),
                     ),
@@ -204,9 +206,7 @@ class _IntegratedCouponListPageState extends ConsumerState<IntegratedCouponListP
         await _showCouponInfo(context, coupon);
         break;
       case null:
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('暂不支持查看此类卡券'), behavior: SnackBarBehavior.floating));
+        AppToast.show(context, '暂不支持查看此类卡券');
         break;
     }
   }
@@ -253,9 +253,7 @@ class _IntegratedCouponListPageState extends ConsumerState<IntegratedCouponListP
 
     if (action == '快递到家') {
       if (serviceCoupon.serviceCouponId <= 0) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('服务券信息无效，请刷新后重试'), behavior: SnackBarBehavior.floating));
+        AppToast.show(context, '服务券信息无效，请刷新后重试');
         return;
       }
       await context.push(RouteNames.serviceCouponConfirmOrderPath(serviceCouponId: serviceCoupon.serviceCouponId, count: 1));

@@ -9,6 +9,7 @@ import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../data/models/cash_coupon_model.dart';
 import '../providers/locked_red_packet_provider.dart';
+import '../../../../core/utils/app_date_format.dart';
 
 /// 待解锁红包详情弹层。
 class LockedRedPacketDetailSheet extends ConsumerWidget {
@@ -131,16 +132,12 @@ class _DetailContent extends StatelessWidget {
   }
 
   static String _validityText(CashCouponInfo detail) {
-    final start = _formatDate(detail.startTime);
-    final end = _formatDate(detail.endTime);
+    final start = AppDateFormat.date(detail.startTime);
+    final end = AppDateFormat.date(detail.endTime);
     if (start.isEmpty && end.isEmpty) return '长期有效';
     if (start.isEmpty) return '至$end';
     if (end.isEmpty) return '$start起';
     return '$start至$end';
   }
 
-  static String _formatDate(DateTime? date) {
-    if (date == null) return '';
-    return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
-  }
 }

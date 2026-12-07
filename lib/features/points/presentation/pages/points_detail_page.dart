@@ -69,7 +69,7 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
     );
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F5F7),
+      backgroundColor: AppColors.servicePageBackground,
       body: RightBarInsetPadding(
         child: SafeArea(
           child: Stack(
@@ -78,7 +78,7 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
               // Container(
               //   height: 330,
               //   // decoration: const BoxDecoration(
-              //   //   gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFC65E), Color(0xFFF3F5F7)]),
+              //   //   gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFC65E), AppColors.servicePageBackground]),
               //   // ),
               // ),
               // 2. Banner 内容区（AppBar + 当前积分）
@@ -265,7 +265,7 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
                   ),
                   // 2. 展开后的明细区域
                   if (isExpanded) ...[
-                    const Divider(height: 1, thickness: 0.5, color: Color(0xFFEEEEEE)),
+                    const Divider(height: 1, thickness: 0.5, color: AppColors.serviceDivider),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                       child: Column(
@@ -292,7 +292,7 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
                             (record) => [
                               const Padding(
                                 padding: EdgeInsets.symmetric(vertical: 10),
-                                child: Divider(height: 1, thickness: 0.5, color: Color(0xFFEEEEEE)),
+                                child: Divider(height: 1, thickness: 0.5, color: AppColors.serviceDivider),
                               ),
                               PointsRecordItem(record: record),
                             ],

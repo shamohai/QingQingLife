@@ -20,6 +20,7 @@ import 'package:qingqinglife/features/points/mall/presentation/utils/butler_mini
 import '../../domain/models/share_cart_template_detail_model.dart';
 import '../providers/share_cart_template_detail_provider.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 /// 购酒享服务「付款提示 / 联系客服」页面
 ///
@@ -234,9 +235,7 @@ class _DefaultCustomerServiceContentState extends State<_DefaultCustomerServiceC
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, message);
   }
 
   @override
@@ -262,7 +261,7 @@ class _DefaultCustomerServiceContentState extends State<_DefaultCustomerServiceC
               Text(
                 description,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 14, color: Color(0xFF666666), height: 1.5),
+                style: const TextStyle(fontSize: 14, color: AppColors.serviceTabInactive, height: 1.5),
               ),
             ],
             const SizedBox(height: 24),
@@ -437,9 +436,7 @@ class _PhoneCardState extends State<_PhoneCard> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, message);
   }
 
   @override

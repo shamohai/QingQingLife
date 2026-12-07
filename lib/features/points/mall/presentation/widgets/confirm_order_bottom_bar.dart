@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../app/theme/app_breakpoints.dart';
 import '../../data/models/service_product_detail_model.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 class ConfirmOrderBottomBar extends ConsumerWidget {
   final ServiceProductDetail product;
@@ -98,7 +99,7 @@ class ConfirmOrderBottomBar extends ConsumerWidget {
                           const SizedBox(height: 4),
                           Text(
                             '剩余$pointsBalance积分',
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFFFF2105)),
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: AppColors.serviceButtonRed),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -118,7 +119,7 @@ class ConfirmOrderBottomBar extends ConsumerWidget {
                     height: 47,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(999),
-                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF3152AF), Color(0xFF213775)]),
+                      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.serviceCtaGradStart, AppColors.primary]),
                     ),
                     child: Center(
                       child: isSubmitting

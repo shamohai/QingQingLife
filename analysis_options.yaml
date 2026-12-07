@@ -5,8 +5,6 @@
 # IDEs (https://dart.dev/tools#ides-and-editors). The analyzer can also be
 # invoked from the command line by running `flutter analyze`.
 
-# The following line activates a set of recommended lints for Flutter apps,
-# packages, and plugins designed to encourage good coding practices.
 analyzer:
   exclude:
     - build/**
@@ -16,25 +14,30 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+
 include: package:flutter_lints/flutter.yaml
 
 linter:
-  # The lint rules applied to this project can be customized in the
-  # section below to disable rules from the `package:flutter_lints/flutter.yaml`
-  # included above or to enable additional rules. A list of all available lints
-  # and their documentation is published at https://dart.dev/lints.
-  #
-  # Instead of disabling a lint rule for the entire project in the
-  # section below, it can also be suppressed for a single line of code
-  # or a specific dart file by using the `// ignore: name_of_lint` and
-  # `// ignore_for_file: name_of_lint` syntax on the line or in the file
-  # producing the lint.
   rules:
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+    # ── 已满足，作为回归护栏 ────────────────────────────────────────────
+    avoid_print: true # 禁止 print，统一走 AppLogger
+    prefer_single_quotes: true # 全项目统一单引号
+
+    # ── 类型安全 / 减少运行时崩溃 ───────────────────────────────────────
+    avoid_dynamic_calls: true # 对 dynamic 调方法是崩溃高发点，必须显式转换
+    always_declare_return_types: true # 显式返回类型，避免隐式 dynamic
+
+    # ── 代码整洁（当前违规量小，可长期保持）──────────────────────────────
+    prefer_final_locals: true # 局部变量不被重赋值就用 final
+    prefer_const_declarations: true # 编译期常量用 const
+    use_super_parameters: true # 构造函数转发用 super.xxx
+    cascade_invocations: true # 同一对象的连续调用用级联
+    unnecessary_parenthesis: true # 去掉多余括号
+
+    # 说明：directives_ordering / avoid_redundant_argument_values /
+    # prefer_const_constructors / unnecessary_lambdas 目前存量违规数百条，
+    # 属于纯格式与微优化，接入前需要单独跑一次 `dart fix --apply` 并整体评审，
+    # 否则会把每次提交的 diff 冲垮。待专项整理后再打开。
 
 formatter:
   page_width: 160
-
-# Additional information about this file can be found at
-# https://dart.dev/guides/language/analysis-options

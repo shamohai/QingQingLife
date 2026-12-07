@@ -5,6 +5,7 @@ import '../../../../../core/widgets/app_image.dart';
 import '../../../../../core/widgets/app_loading.dart';
 import '../../data/models/service_product_detail_model.dart';
 import '../providers/service_product_detail_provider.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 积分商城服务商品详情 — 商品图片 + 详情区域卡片
 /// - 模块外框圆角：9dp
@@ -54,7 +55,7 @@ class ProductVisualCard extends ConsumerWidget {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.all(Radius.circular(999)),
-                          gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF0088FF), Color(0x000088FF)]),
+                          gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [AppColors.serviceProjectBlue, Color(0x000088FF)]),
                         ),
                       ),
                     ),

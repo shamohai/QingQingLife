@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../app/theme/app_radius.dart';
 import '../../data/models/service_product_detail_model.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 积分商城服务商品详情 — 积分价格卡片
 ///
@@ -97,14 +98,14 @@ class ProductInfoCard extends StatelessWidget {
                         child: Center(
                           child: Text.rich(
                             TextSpan(
-                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Color(0xFFFF2105)),
+                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: AppColors.serviceButtonRed),
                               children: [
                                 const TextSpan(text: '市场价:'),
                                 TextSpan(
                                   text: '¥${product.marketPrice.toStringAsFixed(2)}',
                                   style: TextStyle(
                                     decoration: isBenefit ? TextDecoration.lineThrough : TextDecoration.none,
-                                    decorationColor: const Color(0xFFFF2105),
+                                    decorationColor: AppColors.serviceButtonRed,
                                   ),
                                 ),
                               ],

@@ -22,7 +22,7 @@ class MallConfirmOrderAmountCard extends StatelessWidget {
         children: [
           _SummaryRow(label: '是否需要发票', value: state.needInvoice ? '已保存 >' : '去开票 >', onTap: onInvoiceTap),
           const SizedBox(height: 10),
-          _SummaryRow(label: '商品总价', value: formatConfirmOrderMoney(state.productTotalCents), valueColor: const Color(0xFFFF2105)),
+          _SummaryRow(label: '商品总价', value: formatConfirmOrderMoney(state.productTotalCents), valueColor: AppColors.serviceButtonRed),
           const SizedBox(height: 10),
           _SummaryRow(label: '运费', value: formatConfirmOrderMoney(state.shippingFeeCents), valueColor: Colors.black),
           const SizedBox(height: 10),
@@ -34,7 +34,7 @@ class MallConfirmOrderAmountCard extends StatelessWidget {
             label: '合计金额',
             value: formatConfirmOrderMoney(state.payableCents),
             labelWeight: FontWeight.w500,
-            valueColor: const Color(0xFFFF2105),
+            valueColor: AppColors.serviceButtonRed,
             valueSize: 18,
           ),
         ],

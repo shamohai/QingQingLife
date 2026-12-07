@@ -12,7 +12,7 @@ import '../../storage/device_storage.dart';
 
 import '../../utils/common_utils.dart';
 
-/// 请求加密与签名拦截器
+/// 请求签名拦截器
 ///
 /// 对齐 JS 版 `buildPayload` + `baseOptions` 的签名逻辑：
 ///
@@ -20,12 +20,9 @@ import '../../utils/common_utils.dart';
 /// 1. 收集 meta 信息（设备 ID、平台、版本、渠道等）
 /// 2. 从 options.extra['authtoken'] 读取登录 token（由 AuthInterceptor 注入）
 /// 3. 构建完整请求体（含 authtoken + meta）
-/// 5. 生成 MD5 签名：MD5(key + secret)
-/// 6. 将签名字段附加到 URL query params：?v=1&key=xxx&sign=xxx
-/// 7. 发送加密后的 base64 字符串作为请求体
-///
-/// 响应流程：
-/// - 否则按普通 JSON 解析
+/// 4. 生成 MD5 签名：MD5(body + key + secret)
+/// 5. 将签名字段附加到 URL query params：?v=1&key=xxx&sign=xxx
+/// 6. 请求体仍以明文 JSON 发送（后端当前只校验签名，不做 AES 加密）
 class EncryptInterceptor extends Interceptor {
   /// 请求体中 authtoken 为 0 时的占位值
   static const String _noAuthToken = '0';
@@ -53,7 +50,7 @@ class EncryptInterceptor extends Interceptor {
       final phoneModel = _cachedPhoneModel!;
       final version = _cachedAppVersion!;
       final deviceId = options.extra['devid'] as String? ?? _cachedDeviceId!;
-      final channel = ApiSecurityConstants.defaultChannel;
+      const channel = ApiSecurityConstants.defaultChannel;
 
       // 3. 构建明文请求体（JSON）
       final bodyMap = <String, dynamic>{
@@ -77,11 +74,12 @@ class EncryptInterceptor extends Interceptor {
         queryParameters: <String, String>{...options.uri.queryParameters, 'v': '${ApiSecurityConstants.apiVersion}', 'key': key, 'sign': sign},
       );
 
-      options.path = uri.path;
-      options.queryParameters = uri.queryParameters;
-      options.data = plainBody;
-      options.headers['Content-Type'] = 'application/json; charset=utf-8';
-      options.headers['Accept'] = 'application/json';
+      options
+        ..path = uri.path
+        ..queryParameters = uri.queryParameters
+        ..data = plainBody
+        ..headers['Content-Type'] = 'application/json; charset=utf-8'
+        ..headers['Accept'] = 'application/json';
 
       if (kDebugMode) {
         if (kIsWeb) {
@@ -89,11 +87,11 @@ class EncryptInterceptor extends Interceptor {
         }
       }
     } catch (e, st) {
-      AppLogger.error('签名或加密生成失败', module: 'encrypt_interceptor', error: e, stackTrace: st);
+      AppLogger.error('请求签名生成失败', module: 'encrypt_interceptor', error: e, stackTrace: st);
       return handler.reject(
         DioException(
           requestOptions: options,
-          error: Exception('请求加签失败: $e'),
+          error: Exception('请求签名失败: $e'),
           type: DioExceptionType.unknown,
         ),
       );
@@ -144,8 +142,8 @@ class EncryptInterceptor extends Interceptor {
 
   /// 获取 App 版本号
   static Future<String> _getAppVersion() async {
-    PackageInfo packageInfo = await PackageInfo.fromPlatform();
-    String buildNumber = packageInfo.buildNumber;
+    final PackageInfo packageInfo = await PackageInfo.fromPlatform();
+    final String buildNumber = packageInfo.buildNumber;
     return buildNumber;
   }
 }

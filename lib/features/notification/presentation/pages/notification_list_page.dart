@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../member/presentation/providers/user_profile_provider.dart';
@@ -159,8 +160,7 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
       ref.read(userProfileProvider.notifier).clearUnreadMessageCount();
     }
     if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
-    messenger.showSnackBar(SnackBar(content: Text(success ? '已全部标为已读' : '操作失败，请稍后重试'), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, success ? '已全部标为已读' : '操作失败，请稍后重试');
   }
 
   /// 列表区：加载 / 错误 / 空 / 内容四种状态（均支持下拉刷新）
@@ -200,8 +200,7 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
 
   /// 点击详情：先标记已读，再打开弹窗展示全部字段
   Future<void> _openDetail(NotificationMessage message, String typeName) async {
-    final notifier = ref.read(notificationListProvider.notifier);
-    notifier.markAsRead(message);
+    ref.read(notificationListProvider.notifier).markAsRead(message);
     await NotificationDetailDialog.show(context, message: message, typeName: typeName);
   }
 

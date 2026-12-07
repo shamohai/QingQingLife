@@ -14,6 +14,8 @@ import '../../../../core/widgets/app_page_header.dart';
 import '../providers/user_profile_provider.dart';
 import '../widgets/personal_info_form_card.dart';
 import '../widgets/user_avatar_image.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 个人信息编辑页（/member/personal-info/edit）
 ///
@@ -248,7 +250,7 @@ class _PersonalInfoEditPageState extends ConsumerState<PersonalInfoEditPage> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('头像已更新'), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, '头像已更新');
   }
 
   String _avatarPickerErrorMessage(String code) {
@@ -260,7 +262,7 @@ class _PersonalInfoEditPageState extends ConsumerState<PersonalInfoEditPage> {
   }
 
   void _showAvatarError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, message);
   }
 
   String _avatarExtension(String fileName, Uint8List bytes) {
@@ -343,7 +345,7 @@ class _AvatarSourceRow extends StatelessWidget {
                 Expanded(
                   child: Text(
                     label,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Color(0xFF1A1D1C)),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: AppColors.onSurface),
                   ),
                 ),
               ],

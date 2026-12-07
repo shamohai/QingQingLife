@@ -145,7 +145,7 @@ class MemberInfo {
       nickname = '',
       avatarUrl = null,
       memberLevel = 0,
-      levelName = '未登录',
+      levelName = '',
       growthValue = 0,
       nextLevelGrowthValue = 0,
       points = 0,

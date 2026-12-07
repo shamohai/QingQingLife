@@ -18,6 +18,9 @@ import '../../domain/models/share_cart_product_model.dart';
 import '../providers/service_cart_provider.dart';
 import '../widgets/service_cart_address_sheet.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/utils/money.dart';
+import '../../../../core/widgets/app_image.dart';
 
 /// 购酒享服务购物车页面
 ///
@@ -131,7 +134,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
         builder: (context, constraints) {
           final screenWidth = constraints.maxWidth;
           const maxHeight = 230.0;
-          final aspectRatio = 554 / 1080;
+          const aspectRatio = 554 / 1080;
           final calculatedHeight = screenWidth * aspectRatio;
           final bannerHeight = calculatedHeight > maxHeight ? maxHeight : calculatedHeight;
           Widget placeholder() => Container(
@@ -146,7 +149,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
             child: ClipRRect(
               borderRadius: BorderRadius.circular(AppRadius.md),
               child: headImg.isNotEmpty
-                  ? Image.network(headImg, width: double.infinity, height: bannerHeight, fit: BoxFit.cover, errorBuilder: (_, _, _) => placeholder())
+                  ? AppNetworkImage(url: headImg, width: double.infinity, height: bannerHeight, fit: BoxFit.cover, errorWidget: placeholder())
                   : placeholder(),
             ),
           );
@@ -415,7 +418,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
     if (_isSubmittingOrder) return;
     final addressId = int.tryParse(address?.id ?? '');
     if (addressId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(address == null ? '请选择收货地址' : '收货地址信息无效，请重新选择')));
+      AppToast.show(context, address == null ? '请选择收货地址' : '收货地址信息无效，请重新选择');
       return;
     }
 
@@ -429,7 +432,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
             : result.guidetext.isNotEmpty
             ? result.guidetext
             : '订单提交失败，请稍后重试';
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+        AppToast.show(context, message);
         return;
       }
 
@@ -482,7 +485,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
       _showErrorDialog(error.toDisplayMessage(), params);
     } catch (_) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('网络异常，请稍后重试')));
+      AppToast.show(context, '网络异常，请稍后重试');
     } finally {
       if (mounted) setState(() => _isSubmittingOrder = false);
     }
@@ -493,7 +496,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
       await action();
     } catch (error) {
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('购物车更新失败：$error')));
+      AppToast.show(context, '购物车更新失败：$error');
     }
   }
 
@@ -582,13 +585,7 @@ class _ServiceCartItemRow extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.sm),
             child: product.image.isNotEmpty
-                ? Image.network(
-                    product.image,
-                    width: 80,
-                    height: 80,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(width: 80, height: 80, color: AppColors.surfaceVariant),
-                  )
+                ? AppNetworkImage(url: product.image, width: 80, height: 80, fit: BoxFit.cover)
                 : Container(width: 80, height: 80, color: AppColors.surfaceVariant),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -630,10 +627,7 @@ class _ServiceCartItemRow extends StatelessWidget {
     );
   }
 
-  String _formatPrice(double priceYuan) {
-    final cents = (priceYuan * 100).round();
-    return '¥${(cents / 100).toStringAsFixed(2)}';
-  }
+  String _formatPrice(double priceYuan) => Money.formatYuan(priceYuan);
 }
 
 // ─── 数量控制控件 ─────────────────────────────────────────────────
@@ -716,13 +710,7 @@ class _ContinueAddItem extends StatelessWidget {
           ClipRRect(
             borderRadius: BorderRadius.circular(AppRadius.sm),
             child: product.imgUrl.isNotEmpty
-                ? Image.network(
-                    product.imgUrl,
-                    width: 80,
-                    height: 80,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) => Container(width: 80, height: 80, color: AppColors.surfaceVariant),
-                  )
+                ? AppNetworkImage(url: product.imgUrl, width: 80, height: 80, fit: BoxFit.cover)
                 : Container(width: 80, height: 80, color: AppColors.surfaceVariant),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -744,7 +732,7 @@ class _ContinueAddItem extends StatelessWidget {
                   )
                 else
                   Text(
-                    '¥${product.price.toStringAsFixed(2)}',
+                    Money.formatYuan(product.price),
                     style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.error),
                   ),
                 if (product.cartNum > 0)

@@ -8,6 +8,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/providers/session_provider.dart';
 import '../providers/user_profile_provider.dart';
 import 'user_avatar_image.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 用户信息头部区域（透明背景，由页面顶部渐变背景承载）
 ///
@@ -62,7 +63,7 @@ class ProfileHeaderSection extends ConsumerWidget {
                         children: [
                           Text(
                             isAuthenticated ? state.nickname : '点击登录',
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Color(0xFF1A1D1C), height: 1.2),
+                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.onSurface, height: 1.2),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -111,7 +112,7 @@ class _HeaderIconButton extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            Center(child: Icon(icon, size: 26, color: const Color(0xFF1A1D1C))),
+            Center(child: Icon(icon, size: 26, color: AppColors.onSurface)),
             if (badgeCount > 0)
               Positioned(
                 right: -2,

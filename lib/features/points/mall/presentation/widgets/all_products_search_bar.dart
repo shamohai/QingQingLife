@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import '../../../../../app/theme/app_colors.dart';
+import 'package:flutter/material.dart';
 
 /// 全部商品页面搜索栏（白色胶囊 pill，蓝色描边）
 ///
@@ -17,13 +18,13 @@ class AllProductsSearchBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0xFF213775), width: 1),
+        border: Border.all(color: AppColors.primary, width: 1),
       ),
       child: Row(
         children: [
           // 搜索图标
           const SizedBox(width: 14),
-          const Icon(Icons.search, size: 20, color: Color(0xFF213775)),
+          const Icon(Icons.search, size: 20, color: AppColors.primary),
           // placeholder 文字区域
           Expanded(
             child: TextField(
@@ -54,7 +55,7 @@ class AllProductsSearchBar extends StatelessWidget {
               padding: EdgeInsets.only(right: 16),
               child: Text(
                 '搜索',
-                style: TextStyle(fontSize: 14, color: Color(0xFF213775), fontWeight: FontWeight.w500),
+                style: TextStyle(fontSize: 14, color: AppColors.primary, fontWeight: FontWeight.w500),
               ),
             ),
           ),

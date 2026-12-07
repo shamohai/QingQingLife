@@ -12,6 +12,8 @@ import '../../data/models/get_recommend_product_list_model.dart';
 import '../../data/models/service_product_detail_model.dart';
 import 'exchange_confirm_dialog.dart';
 import 'tips_dialog.dart';
+import '../../../../../core/widgets/app_toast.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 积分商城服务商品详情 — 固定底部操作栏
 ///
@@ -49,7 +51,7 @@ class BottomActionBar extends ConsumerWidget {
                     height: 42,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(999),
-                      gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF3152AF), Color(0xFF213775)]),
+                      gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [AppColors.serviceCtaGradStart, AppColors.primary]),
                     ),
                     child: const Center(
                       child: Text(
@@ -87,7 +89,7 @@ class BottomActionBar extends ConsumerWidget {
     if (product.productType == CreditProductType.serviceCouponSale) {
       final serviceCouponId = product.serviceCoupon?.couponConfigId ?? int.tryParse(effectiveId) ?? 0;
       if (serviceCouponId <= 0) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('服务券信息无效，请稍后重试')));
+        AppToast.show(context, '服务券信息无效，请稍后重试');
         return;
       }
       GoRouter.of(context).push(RouteNames.serviceCouponConfirmOrderPath(serviceCouponId: serviceCouponId, count: 1));

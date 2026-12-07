@@ -10,18 +10,18 @@ import '../logging/interceptors/app_logging_interceptor.dart';
 
 /// 统一网络请求入口类
 ///
-/// 基于 Dio 封装，集成加密签名、日志和错误处理拦截器。
+/// 基于 Dio 封装，集成签名、日志和错误处理拦截器。
 ///
 /// 拦截器执行顺序：
 /// 1. AppLoggingInterceptor  — 记录请求/响应日志
 /// 2. AuthInterceptor        — 注入 authtoken 到 options.extra
-/// 3. EncryptInterceptor     — 加密请求体、签名 URL、附加到请求
-/// 4. ErrorInterceptor       — 统一处理 HTTP 和业务错误
+/// 3. EncryptInterceptor     — 签名 URL、附加 meta 到请求体
+/// 4. ErrorInterceptor       — 统一处理 HTTP 和业务错误，401 上报会话层
 class ApiClient {
   final Dio dio;
   final SecureStorage storage;
 
-  ApiClient({required this.storage})
+  ApiClient({required this.storage, UnauthorizedCallback? onUnauthorized})
     : dio = Dio(
         BaseOptions(
           baseUrl: AppConfig.baseUrl,
@@ -34,8 +34,8 @@ class ApiClient {
     dio.interceptors.addAll([
       AppLoggingInterceptor(), // 请求/响应日志记录
       AuthInterceptor(storage), // 自动注入 Token 到 extra
-      EncryptInterceptor(), // 请求加密 + MD5 签名
-      ErrorInterceptor(), // 业务异常统一解析与转换
+      EncryptInterceptor(), // 请求签名 + meta 注入
+      ErrorInterceptor(onUnauthorized: onUnauthorized), // 业务异常统一解析 + 401 上报
     ]);
   }
 

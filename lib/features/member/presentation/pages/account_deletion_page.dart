@@ -7,6 +7,8 @@ import '../../../../features/auth/presentation/providers/auth_provider.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 注销协议页（/member/account-deletion）
 ///
@@ -64,7 +66,7 @@ class _AccountDeletionPageState extends ConsumerState<AccountDeletionPage> {
     setState(() => _loading = false);
 
     if (!response.success) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(response.message.isNotEmpty ? response.message : '注销失败，请稍后重试')));
+      AppToast.show(context, response.message.isNotEmpty ? response.message : '注销失败，请稍后重试');
     }
     // 成功时 authProvider 内部已调用 session.logout()，
     // GoRouter 的 redirect 会自动将用户导回登录页，无需手动跳转。
@@ -93,7 +95,7 @@ class _AccountDeletionPageState extends ConsumerState<AccountDeletionPage> {
                       padding: EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                       child: Text(
                         _agreementTitle,
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C), height: 1.4),
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.onSurface, height: 1.4),
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -106,7 +108,7 @@ class _AccountDeletionPageState extends ConsumerState<AccountDeletionPage> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: _isSectionTitle(paragraph) ? FontWeight.w600 : FontWeight.w400,
-                            color: const Color(0xFF1A1D1C),
+                            color: AppColors.onSurface,
                             height: 1.6,
                           ),
                         ),
@@ -121,7 +123,7 @@ class _AccountDeletionPageState extends ConsumerState<AccountDeletionPage> {
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: _isSectionTitle(paragraph) ? FontWeight.w600 : FontWeight.w400,
-                            color: const Color(0xFF1A1D1C),
+                            color: AppColors.onSurface,
                             height: 1.6,
                           ),
                         ),
@@ -150,7 +152,7 @@ class _AccountDeletionPageState extends ConsumerState<AccountDeletionPage> {
                             const Expanded(
                               child: Text(
                                 _confirmText,
-                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: Color(0xFF1A1D1C), height: 1.6),
+                                style: TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: AppColors.onSurface, height: 1.6),
                               ),
                             ),
                           ],

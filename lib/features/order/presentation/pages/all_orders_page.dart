@@ -85,7 +85,7 @@ class _AllOrdersPageState extends ConsumerState<AllOrdersPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark, statusBarBrightness: Brightness.light),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3F5F7),
+        backgroundColor: AppColors.servicePageBackground,
         body: Column(
           children: [
             Container(height: MediaQuery.paddingOf(context).top, color: Colors.white),
@@ -207,13 +207,13 @@ class _TopNavBar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: const Color(0xFF213775), width: 1),
+                border: Border.all(color: AppColors.primary, width: 1),
               ),
               child: ValueListenableBuilder<TextEditingValue>(
                 valueListenable: controller,
                 builder: (context, value, child) => Row(
                   children: [
-                    const Icon(Icons.search, size: 16, color: Color(0xFF213775)),
+                    const Icon(Icons.search, size: 16, color: AppColors.primary),
                     const SizedBox(width: 6),
                     Expanded(
                       child: TextField(
@@ -255,7 +255,7 @@ class _TopNavBar extends StatelessWidget {
                         child: Center(
                           child: Text(
                             '搜索',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF213775)),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.primary),
                           ),
                         ),
                       ),
@@ -359,7 +359,7 @@ class _TabLabel extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                color: isActive ? const Color(0xFF213775) : AppColors.onSurface,
+                color: isActive ? AppColors.primary : AppColors.onSurface,
               ),
             ),
           ),
@@ -369,7 +369,7 @@ class _TabLabel extends StatelessWidget {
             curve: Curves.easeOutCubic,
             height: 4,
             width: isActive ? 30 : 0,
-            decoration: BoxDecoration(color: isActive ? const Color(0xFF213775) : Colors.transparent, borderRadius: BorderRadius.circular(2)),
+            decoration: BoxDecoration(color: isActive ? AppColors.primary : Colors.transparent, borderRadius: BorderRadius.circular(2)),
           ),
         ],
       ),

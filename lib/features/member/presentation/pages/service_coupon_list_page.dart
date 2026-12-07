@@ -17,6 +17,8 @@ import '../providers/service_coupon_list_provider.dart';
 import '../widgets/coupon_group_card.dart';
 import '../widgets/service_coupon_action_sheet.dart';
 import '../widgets/service_coupon_transfer_dialog.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 天佑德服务券列表页（/coupons/service）
 class ServiceCouponListPage extends ConsumerStatefulWidget {
@@ -104,7 +106,7 @@ class _ServiceCouponListPageState extends ConsumerState<ServiceCouponListPage> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: status == state.status ? FontWeight.w600 : FontWeight.w400,
-                        color: status == state.status ? const Color(0xFF173A70) : const Color(0xFF1A1D1C),
+                        color: status == state.status ? const Color(0xFF173A70) : AppColors.onSurface,
                         height: 1.2,
                       ),
                     ),
@@ -228,17 +230,13 @@ class _ServiceCouponListPageState extends ConsumerState<ServiceCouponListPage> {
 
     if (action == '快递到家') {
       if (coupon.serviceCouponId <= 0) {
-        ScaffoldMessenger.of(context)
-          ..hideCurrentSnackBar()
-          ..showSnackBar(const SnackBar(content: Text('服务券信息无效，请刷新后重试'), behavior: SnackBarBehavior.floating));
+        AppToast.show(context, '服务券信息无效，请刷新后重试');
         return;
       }
       await context.push(RouteNames.serviceCouponConfirmOrderPath(serviceCouponId: coupon.serviceCouponId, count: 1));
       return;
     }
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('$action功能待接入'), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, '$action功能待接入');
   }
 }
