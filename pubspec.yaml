@@ -44,7 +44,9 @@ dependencies:
   cached_network_image: ^4.1.1
 
   # 友盟
-  umeng_common_sdk: ^1.3.3
+  # 锁死 1.3.1：1.3.3 的 android/build.gradle 新增了 jcenter()（Gradle 9 已移除该方法），
+  # 且 compileSdkVersion 从 34 退回 33，会导致 Android 构建失败。升级前需确认上游修复。
+  umeng_common_sdk: 1.3.1
 
   # Utility
   intl: ^0.20.3
