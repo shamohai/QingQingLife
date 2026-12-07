@@ -18,8 +18,8 @@ class PointsHotProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
     final isExpanded = TwoPane.fits(context);
-    final cardWidth = isExpanded ? 120.0 : 100.0;
-    final imageHeight = isExpanded ? 120.0 : 100.0;
+    final cardWidth = isExpanded ? 130.0 : 100.0;
+    final imageHeight = isExpanded ? 130.0 : 100.0;
 
     return GestureDetector(
       onTap: onTap,

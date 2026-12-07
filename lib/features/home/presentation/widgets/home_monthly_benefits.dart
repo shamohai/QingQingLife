@@ -31,7 +31,7 @@ class HomeMonthlyBenefits extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isExpanded = TwoPane.fits(context);
-    final listHeight = isExpanded ? 135.0 : 100.0;
+    final listHeight = isExpanded ? 145.0 : 100.0;
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -144,9 +144,9 @@ class _BenefitSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final imageUrl = benefit.imageUrl;
-    final slotWidth = isExpanded ? 95.0 : 70.0;
-    final imageSize = isExpanded ? 95.0 : 70.0;
-    final buttonWidth = isExpanded ? 93.0 : 68.0;
+    final slotWidth = isExpanded ? 105.0 : 70.0;
+    final imageSize = isExpanded ? 105.0 : 70.0;
+    final buttonWidth = isExpanded ? 103.0 : 68.0;
 
     // 状态 1: !isClaimed (当月未领取) -> 按钮"领取"
     // 状态 2: isClaimed 且 !isSettlemented (当月已领取未兑换/未核销) -> 按钮"去兑换"

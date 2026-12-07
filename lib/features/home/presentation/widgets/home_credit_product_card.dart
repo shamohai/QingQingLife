@@ -20,8 +20,8 @@ class HomeCreditProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isExpanded = TwoPane.fits(context);
-    final cardWidth = isExpanded ? 120.0 : 95.0;
-    final imageHeight = isExpanded ? 120.0 : 95.0;
+    final cardWidth = isExpanded ? 130.0 : 95.0;
+    final imageHeight = isExpanded ? 130.0 : 95.0;
     // memCache 单位 is 物理像素，需按设备像素比换算，否则高分屏上图片会被放大发糊
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
