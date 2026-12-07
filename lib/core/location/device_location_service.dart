@@ -117,7 +117,7 @@ class DeviceLocationService {
 
   LocationSettings _locationSettings() {
     return defaultTargetPlatform == TargetPlatform.android
-        ? AndroidSettings(accuracy: LocationAccuracy.low, timeLimit: const Duration(seconds: 20))
+        ? AndroidSettings(accuracy: LocationAccuracy.low, forceLocationManager: true, timeLimit: const Duration(seconds: 20))
         : const LocationSettings(accuracy: LocationAccuracy.low, timeLimit: Duration(seconds: 20));
   }
 
