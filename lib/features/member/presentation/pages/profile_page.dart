@@ -16,6 +16,7 @@ import '../widgets/profile_header_section.dart';
 import '../widgets/member_summary_card.dart';
 import '../widgets/profile_order_shortcuts.dart';
 import '../widgets/profile_stats_card.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 「我的」页面
 ///
@@ -72,14 +73,14 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     final bottomSafeInset = hasBottomNavigation ? 0.0 : MediaQuery.viewPaddingOf(context).bottom;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF213775),
+      backgroundColor: AppColors.primary,
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             stops: [0, 0.2, 0.48, 1],
-            colors: [Color(0xFF91D1FC), Color(0xFF91D1FC), Color(0xFF213775), Color(0xFF213775)],
+            colors: [Color(0xFF91D1FC), Color(0xFF91D1FC), AppColors.primary, AppColors.primary],
           ),
         ),
         child: isLoading

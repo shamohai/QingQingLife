@@ -10,6 +10,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_error.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../providers/offline_activity_record_provider.dart';
 import '../../domain/models/offline_activity_record_item.dart';
 import '../../../../core/presentation/paging/paging_list_view.dart';
@@ -34,26 +35,41 @@ class ServiceRecordsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedTab = ref.watch(serviceRecordsTabProvider);
+    // 背景图与导航栏白底都不延伸进 iPhone Duo 右侧竖栏
+    final rightInset = RightBarInsetPadding.insetOf(context);
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
-          onPressed: () => context.pop(),
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      // Scaffold 会给 appBar 下发整屏宽的紧约束，白色底必须靠让位壳收窄，
+      // 否则会一路铺进右侧竖栏
+      appBar: PreferredSize(
+        preferredSize: const Size.fromHeight(kToolbarHeight),
+        child: RightBarInsetPadding(
+          child: AppBar(
+            backgroundColor: Colors.white,
+            elevation: 0,
+            scrolledUnderElevation: 0,
+            leading: IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+              onPressed: () => context.pop(),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            ),
+            title: Text('预约/报名记录', style: AppTextStyles.headlineSmall.copyWith(fontSize: 18, color: Colors.black)),
+            centerTitle: false,
+          ),
         ),
-        title: Text('预约/报名记录', style: AppTextStyles.headlineSmall.copyWith(fontSize: 18, color: Colors.black)),
-        centerTitle: false,
       ),
       body: Stack(
         children: [
-          // 全屏背景图
-          Positioned.fill(child: Image.asset('assets/images/service/service_record_bg.png', fit: BoxFit.cover)),
+          // 全屏背景图（让开右侧竖栏）
+          Positioned(
+            left: 0,
+            top: 0,
+            right: rightInset,
+            bottom: 0,
+            child: Image.asset('assets/images/service/service_record_bg.png', fit: BoxFit.cover),
+          ),
           // 内容区
           SafeArea(
             bottom: false,
@@ -151,7 +167,7 @@ class ServiceRecordsPage extends ConsumerWidget {
         return RefreshIndicator(
           onRefresh: () async => ref.invalidate(myReservationListProvider),
           child: ListView.separated(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: AppSpacing.md),
             itemCount: items.length,
             separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.sm),
             itemBuilder: (context, index) => ReservationRecordCard(
@@ -184,7 +200,7 @@ class ServiceRecordsPage extends ConsumerWidget {
           children: const [SizedBox(height: 200, child: AppEmpty(message: '暂无记录'))],
         ),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: AppSpacing.md),
       separatorBuilder: const SizedBox(height: AppSpacing.sm),
       itemBuilder: (context, item, index) => OfflineActivityRecordCard(
         item: item,

@@ -5,7 +5,6 @@ import 'package:qingqinglife/app/theme/app_spacing.dart';
 import 'package:qingqinglife/core/widgets/foldable_hinge_avoidance.dart';
 import 'package:qingqinglife/features/points/mall/presentation/widgets/points_floating_buttons.dart';
 
-import '../../../product/domain/repositories/product_repository.dart' as repo;
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_error.dart';
 
@@ -21,6 +20,9 @@ import '../widgets/home_topic_activity_section.dart';
 import '../widgets/home_bottom_recommend_section.dart';
 import '../../data/providers/home_carousel_provider.dart';
 import '../providers/home_paging_providers.dart';
+import '../providers/home_static_data_provider.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 class _HomeStringSetNotifier extends Notifier<Set<String>> {
   @override
@@ -50,50 +52,6 @@ final homeClaimingIdsProvider = NotifierProvider.autoDispose<_HomeStringSetNotif
 /// 首页当月激活的 userServiceId（>0 表示当月已成功领取）
 final homeActiveUserServiceIdProvider = NotifierProvider.autoDispose<_HomeActiveUserServiceIdNotifier, int>(_HomeActiveUserServiceIdNotifier.new);
 
-/// 首页静态数据 Provider（金刚区、新人礼、专题、每月权益、可用商品、活动模块）
-/// 轮播图由独立的 homeCarouselProvider 提供
-final homeStaticDataProvider = FutureProvider<HomeStaticData>((ref) async {
-  final repository = ref.read(productRepositoryProvider);
-  final response = await repository.getHomeProductData();
-  if (!response.success || response.data == null) {
-    throw Exception(response.message);
-  }
-  final data = response.data!;
-  return HomeStaticData(
-    kingKongItems: data.kingKongItems,
-    newUserGifts: data.newUserGifts,
-    monthlyBenefits: data.monthlyBenefits,
-    hotProducts: data.hotProducts,
-    hotSearchKeywords: data.hotSearchKeywords,
-    topicActivities: data.topicActivities,
-    activityBlocks: data.activityBlocks,
-    topicActivityBlocks: data.topicActivityBlocks,
-  );
-});
-
-/// 首页静态聚合数据
-class HomeStaticData {
-  final List<repo.HomeKingKongItem> kingKongItems;
-  final List<repo.HomeNewUserGift> newUserGifts;
-  final List<repo.HomeMonthlyBenefit> monthlyBenefits;
-  final List<repo.ProductCard> hotProducts;
-  final List<String> hotSearchKeywords;
-  final Map<String, String> topicActivities;
-  final List<repo.HomeActivityBlock> activityBlocks;
-  final List<repo.HomeTopicActivityBlock> topicActivityBlocks;
-
-  const HomeStaticData({
-    required this.kingKongItems,
-    required this.newUserGifts,
-    required this.monthlyBenefits,
-    required this.hotProducts,
-    required this.hotSearchKeywords,
-    required this.topicActivities,
-    required this.activityBlocks,
-    required this.topicActivityBlocks,
-  });
-}
-
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
@@ -103,7 +61,7 @@ class HomePage extends ConsumerWidget {
     final carouselAsync = ref.watch(homeCarouselProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF213775),
+      backgroundColor: AppColors.primary,
       body: Stack(
         children: [
           staticDataAsync.when(
@@ -198,7 +156,7 @@ class HomePage extends ConsumerWidget {
                                   final serviceIdInt = benefit.serviceId > 0 ? benefit.serviceId : (int.tryParse(benefit.id) ?? 0);
                                   if (serviceIdInt <= 0) {
                                     if (!context.mounted) return;
-                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('无效的权益ID')));
+                                    AppToast.show(context, '无效的权益ID');
                                     return;
                                   }
 
@@ -211,13 +169,12 @@ class HomePage extends ConsumerWidget {
                                     final response = await ref.read(memberRepositoryProvider).receiveUserService(serviceId: serviceIdInt);
                                     if (!context.mounted) return;
                                     if (response.code == 107 || response.message.contains('请登录')) {
-                                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('请先登录')));
+                                      AppToast.show(context, '请先登录');
                                       GoRouter.of(context).push(RouteNames.login);
                                       return;
                                     }
                                     if (!response.success || response.data == null) {
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(SnackBar(content: Text(response.message.isNotEmpty ? response.message : '领取失败，请稍后重试')));
+                                      AppToast.show(context, response.message.isNotEmpty ? response.message : '领取失败，请稍后重试');
                                       return;
                                     }
 
@@ -226,16 +183,16 @@ class HomePage extends ConsumerWidget {
 
                                     if (newUserServiceId > 0) {
                                       ref.read(homeActiveUserServiceIdProvider.notifier).set(newUserServiceId);
-                                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('领取成功')));
+                                      AppToast.show(context, '领取成功');
 
                                       final confirmPath = '${RouteNames.confirmOrder.replaceFirst(':id', benefit.id)}?userServiceId=$newUserServiceId';
                                       GoRouter.of(context).push(confirmPath);
                                     } else {
-                                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result.isDuplicate ? '该权益当月已领取' : '领取失败，未获取到有效权益')));
+                                      AppToast.show(context, result.isDuplicate ? '该权益当月已领取' : '领取失败，未获取到有效权益');
                                     }
                                   } catch (e) {
                                     if (!context.mounted) return;
-                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('领取异常: $e')));
+                                    AppToast.show(context, '领取异常: $e');
                                   } finally {
                                     claimingNotifier.remove(benefit.id);
                                   }

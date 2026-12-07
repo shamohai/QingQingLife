@@ -1,7 +1,8 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../../../../core/widgets/app_image.dart';
 import '../../data/models/get_credit_product_list_model.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 全部商品网格中的商品卡片
 ///
@@ -59,14 +60,14 @@ class AllProductCard extends StatelessWidget {
                         Flexible(
                           child: Text(
                             '${item.creditPrice}',
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Color(0xFFFF2105)),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.serviceButtonRed),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
                         const Text(
                           ' 积分',
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFFFF2105)),
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.serviceButtonRed),
                         ),
                       ],
                     ),
@@ -77,7 +78,7 @@ class AllProductCard extends StatelessWidget {
                     child: OutlinedButton(
                       onPressed: onTap,
                       style: OutlinedButton.styleFrom(
-                        side: const BorderSide(color: Color(0xFFFF2105), width: 1),
+                        side: const BorderSide(color: AppColors.serviceButtonRed, width: 1),
                         shape: const StadiumBorder(),
                         minimumSize: Size.zero,
                         padding: EdgeInsets.zero,
@@ -85,7 +86,7 @@ class AllProductCard extends StatelessWidget {
                       ),
                       child: Text(
                         isService ? '查看' : '兑换',
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFFFF2105)),
+                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: AppColors.serviceButtonRed),
                       ),
                     ),
                   ),

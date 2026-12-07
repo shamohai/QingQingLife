@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../domain/models/service_booking_success_data.dart';
 import '../providers/service_provider.dart';
@@ -45,7 +46,7 @@ class ServiceBookingSuccessPage extends ConsumerWidget {
                   child: ConstrainedBox(
                     constraints: BoxConstraints(minHeight: constraints.maxHeight),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 71, 16, 48),
+                      padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 71, AppSpacing.compactPageMargin, 48),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.start,
                         children: [

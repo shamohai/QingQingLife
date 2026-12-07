@@ -12,6 +12,8 @@ import '../widgets/cart_item_card.dart';
 import '../widgets/cart_page_header.dart';
 import '../widgets/cart_recommendation_card.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/utils/money.dart';
 
 class CartPage extends ConsumerWidget {
   const CartPage({super.key});
@@ -78,9 +80,7 @@ class CartPage extends ConsumerWidget {
                             product: product,
                             onAdd: () {
                               controller.addRecommendation(product);
-                              ScaffoldMessenger.of(context)
-                                ..hideCurrentSnackBar()
-                                ..showSnackBar(const SnackBar(content: Text('已加入购物车'), duration: Duration(milliseconds: 900)));
+                              AppToast.show(context, '已加入购物车', duration: Duration(milliseconds: 900));
                             },
                           );
                         }, childCount: state.recommendations.length),
@@ -360,7 +360,7 @@ class _CheckoutSummarySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String money(int cents) => '¥${(cents / 100).toStringAsFixed(2)}';
+    String money(int cents) => Money.formatCents(cents);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),

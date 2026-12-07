@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:iphone_duo/iphone_duo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../../app/router/route_names.dart';
+import '../../../../../core/presentation/paging/paging_controller_mixin.dart';
 import '../../../../../core/presentation/paging/paging_list_view.dart';
+import '../../../../../core/providers/session_provider.dart';
 import '../../../../../core/widgets/app_empty.dart';
 import '../../data/models/get_credit_product_list_model.dart';
 import '../providers/credit_product_list_provider.dart';
 import 'points_category_sidebar.dart';
+import '../../../../../core/widgets/app_image.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 积分商城商品列表面板
 ///
@@ -27,6 +31,26 @@ class CreditProductListPanel extends ConsumerStatefulWidget {
 
 class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel> {
   int _activeIndex = 0;
+  ProviderSubscription<PagingData<CreditProductItem>>? _listKeepAlive;
+
+  @override
+  void initState() {
+    super.initState();
+    // 未登录且停留在「我能兑换」时，右侧展示登录引导而不构建 PagingListView，
+    // 此时没有任何 Widget 监听 creditProductListProvider。autoDispose 的 Provider
+    // 在没有监听者时会被立即回收：首次点击积分段时 setFilter() 发出的请求结果被丢弃，
+    // 重建出来的 Notifier 又丢失了 _activeRangeLabel 而退化为「我能兑换」，
+    // 未登录下返回空列表，于是误显示“暂无商品”（再次点击才正常）。
+    // 这里用 listenManual 建立常驻订阅（不触发 rebuild），保证页面存活期间 Notifier 不被回收。
+    _listKeepAlive = ref.listenManual<PagingData<CreditProductItem>>(creditProductListProvider, (_, _) {});
+    ref.read(creditProductListProvider.notifier).ensureRangeLabel(kPointsRangeLabels[_activeIndex]);
+  }
+
+  @override
+  void dispose() {
+    _listKeepAlive?.close();
+    super.dispose();
+  }
 
   void _onRangeTap(int index) {
     setState(() => _activeIndex = index);
@@ -44,12 +68,14 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
     // - 上层叠放真实的 Row（侧边栏 + 商品列表）
     // - 右侧白色 Container 覆盖掉右侧部分的灰色背景，左侧灰色背景自然延伸到底部
     // 仅 iPhone Duo 展开态（竖栏模式 context.barEdge != null）显示右侧 2 列；其余设备与折叠态保持单列横向卡片
+    final isLoggedIn = ref.watch(sessionProvider) == SessionState.authenticated;
     final isDuoExpanded = TwoPane.fits(context);
+    final showLoginPrompt = !isLoggedIn && _activeIndex == 0;
 
     return Stack(
       children: [
         // 底层：侧边栏背景色延伸层，覆盖整个高度（由右侧商品列表撑开）
-        Positioned(left: 0, top: 0, bottom: 0, width: 120, child: ColoredBox(color: const Color(0xFFF3F5F7))),
+        Positioned(left: 0, top: 0, bottom: 0, width: 120, child: ColoredBox(color: AppColors.servicePageBackground)),
         // 上层：真实内容 Row
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -59,29 +85,74 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
             // 右侧分页商品列表
             Expanded(
               child: Container(
+                constraints: const BoxConstraints(minHeight: 270),
                 color: Colors.white,
                 child: Padding(
                   padding: const EdgeInsets.all(10),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      // 双列时每格与单列卡片同样式（左图右文，高 100）：按单元格宽度换算高宽比，避免格子过高
-                      const cardHeight = 100.0;
-                      const rowGap = 10.0;
-                      final cellWidth = (constraints.maxWidth - _kDuoColumnGap) / 2;
-                      return PagingListView<CreditProductItem>(
-                        provider: creditProductListProvider,
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        enablePullToRefresh: false,
-                        emptyWidget: const AppEmpty(message: '暂无商品'),
-                        // 仅 iPhone Duo 展开时右侧 2 列；其余设备保持单列
-                        columns: isDuoExpanded ? 2 : 1,
-                        gridAspectRatio: cellWidth / (cardHeight + rowGap),
-                        itemBuilder: (context, item, index) => _buildProductCard(context, item),
-                        separatorBuilder: const SizedBox(height: rowGap),
-                      );
-                    },
-                  ),
+                  child: showLoginPrompt
+                      ? Center(
+                          heightFactor: 1.0,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 16),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Image.asset(
+                                  'assets/images/service/icon_empty.png',
+                                  width: 100,
+                                  height: 100,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, _, _) => const Icon(Icons.inbox_outlined, size: 48, color: Colors.grey),
+                                ),
+                                const SizedBox(height: 10),
+                                const Text(
+                                  '没有可兑换商品',
+                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF1D1D1F)),
+                                ),
+                                const SizedBox(height: 3),
+                                const Text('当前积分 0', style: TextStyle(fontSize: 11, color: Color(0xFF8E8E93))),
+                                const SizedBox(height: 14),
+                                ElevatedButton(
+                                  onPressed: () => context.push(RouteNames.login),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: AppColors.primary,
+                                    foregroundColor: Colors.white,
+                                    elevation: 0,
+                                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 6),
+                                    shape: const StadiumBorder(),
+                                    minimumSize: const Size(90, 32),
+                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                  ),
+                                  child: const Text(
+                                    '登录',
+                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : LayoutBuilder(
+                          builder: (context, constraints) {
+                            // 双列时每格与单列卡片同样式（左图右文，高 100）：按单元格宽度换算高宽比，避免格子过高
+                            const cardHeight = 100.0;
+                            const rowGap = 10.0;
+                            final cellWidth = (constraints.maxWidth - _kDuoColumnGap) / 2;
+                            return PagingListView<CreditProductItem>(
+                              provider: creditProductListProvider,
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              enablePullToRefresh: false,
+                              emptyWidget: const AppEmpty(message: '暂无商品'),
+                              // 仅 iPhone Duo 展开时右侧 2 列；其余设备保持单列
+                              columns: isDuoExpanded ? 2 : 1,
+                              gridAspectRatio: cellWidth / (cardHeight + rowGap),
+                              itemBuilder: (context, item, index) => _buildProductCard(context, item),
+                              separatorBuilder: const SizedBox(height: rowGap),
+                            );
+                          },
+                        ),
                 ),
               ),
             ),
@@ -108,13 +179,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
             // 商品图片
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: Image.network(
-                item.imgUrl,
-                width: 100,
-                height: 100,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => Container(width: 100, height: 100, color: const Color(0xFFEEEEEE)),
-              ),
+              child: AppNetworkImage(url: item.imgUrl, width: 100, height: 100, fit: BoxFit.cover),
             ),
             const SizedBox(width: 12),
             // 商品信息
@@ -144,33 +209,55 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                         //     decoration: BoxDecoration(color: const Color(0x1AFF2105), borderRadius: BorderRadius.circular(4)),
                         //     child: const Text(
                         //       '服务',
-                        //       style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: Color(0xFFFF2105)),
+                        //       style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: AppColors.serviceButtonRed),
                         //     ),
                         //   ),
                       ],
                     ),
-                    // 积分 + 按钮
+                    // 积分 + 市场价 + 按钮
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Flexible(
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              // 第一行：积分价（宽度不足时等比缩小，避免横向溢出）
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      '${item.creditPrice}',
+                                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.serviceButtonRed),
+                                    ),
+                                    const Text(
+                                      ' 积分',
+                                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: AppColors.serviceButtonRed),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              // 第二行：市场价（划线原价），与首页热门兑换卡片保持一致
+                              if (item.marketPrice > 0)
                                 Text(
-                                  '${item.creditPrice}',
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFFFF2105)),
+                                  '¥${item.marketPrice.toStringAsFixed(2)}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontSize: 9,
+                                    color: Color(0xFF8E8E93),
+                                    decoration: TextDecoration.lineThrough,
+                                    // 删除线单独加深、加粗，保证在暗色主题下清晰可见
+                                    decorationColor: Color(0xFF3A3A3C),
+                                    decorationThickness: 2,
+                                  ),
                                 ),
-                                const Text(
-                                  ' 积分',
-                                  style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: Color(0xFFFF2105)),
-                                ),
-                              ],
-                            ),
+                            ],
                           ),
                         ),
                         const SizedBox(width: 4),
@@ -178,7 +265,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                           OutlinedButton(
                             onPressed: () => GoRouter.of(context).push(RouteNames.serviceProductDetail.replaceFirst(':id', item.productId.toString())),
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFFFF2105), width: 1),
+                              side: const BorderSide(color: AppColors.serviceButtonRed, width: 1),
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                               shape: const StadiumBorder(),
                               minimumSize: Size.zero,
@@ -186,14 +273,14 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                             ),
                             child: const Text(
                               '查看',
-                              style: TextStyle(fontSize: 10, color: Color(0xFFFF2105), fontWeight: FontWeight.w500),
+                              style: TextStyle(fontSize: 10, color: AppColors.serviceButtonRed, fontWeight: FontWeight.w500),
                             ),
                           )
                         else
                           OutlinedButton(
                             onPressed: () => GoRouter.of(context).push(RouteNames.productDetail.replaceFirst(':id', item.productId.toString())),
                             style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: Color(0xFFFF2105), width: 1),
+                              side: const BorderSide(color: AppColors.serviceButtonRed, width: 1),
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                               shape: const StadiumBorder(),
                               minimumSize: Size.zero,
@@ -201,7 +288,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                             ),
                             child: const Text(
                               '兑换',
-                              style: TextStyle(fontSize: 10, color: Color(0xFFFF2105), fontWeight: FontWeight.w500),
+                              style: TextStyle(fontSize: 10, color: AppColors.serviceButtonRed, fontWeight: FontWeight.w500),
                             ),
                           ),
                       ],

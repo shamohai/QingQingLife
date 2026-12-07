@@ -12,6 +12,7 @@ import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../data/models/coupon_group_model.dart';
 import '../providers/coupon_list_provider.dart';
 import '../widgets/coupon_group_card.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 天佑德优惠券列表页（/coupons/list）
 class CouponListPage extends ConsumerStatefulWidget {
@@ -35,6 +36,8 @@ class _CouponListPageState extends ConsumerState<CouponListPage> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(couponListProvider);
+    // 底部湖景插画不延伸进 iPhone Duo 右侧竖栏；前景内容已由 RightBarInsetPadding 让开
+    final rightInset = RightBarInsetPadding.insetOf(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -46,7 +49,7 @@ class _CouponListPageState extends ConsumerState<CouponListPage> {
             Positioned.fill(child: _buildBackground()),
             Positioned(
               left: 0,
-              right: 0,
+              right: rightInset,
               bottom: 0,
               child: IgnorePointer(
                 child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),
@@ -103,7 +106,7 @@ class _CouponListPageState extends ConsumerState<CouponListPage> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: status == state.status ? FontWeight.w600 : FontWeight.w400,
-                        color: status == state.status ? const Color(0xFF173A70) : const Color(0xFF1A1D1C),
+                        color: status == state.status ? const Color(0xFF173A70) : AppColors.onSurface,
                         height: 1.2,
                       ),
                     ),
@@ -152,7 +155,7 @@ class _CouponListPageState extends ConsumerState<CouponListPage> {
 
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xxxl),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, AppSpacing.xxxl),
       itemCount: state.coupons.length,
       separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
       itemBuilder: (context, index) {

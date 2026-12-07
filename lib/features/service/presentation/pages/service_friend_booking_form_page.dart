@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../core/network/exceptions/exceptions.dart';
@@ -13,7 +14,7 @@ import '../../domain/models/offline_activity_detail_model.dart';
 import '../../domain/models/service_booking_success_data.dart';
 import '../providers/offline_activity_signup_provider.dart';
 import '../providers/service_provider.dart';
-import 'service_booking_success_page.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 /// 挚友会独立报名页，不复用服务预约表单。
 ///
@@ -118,7 +119,7 @@ class _ServiceFriendBookingFormPageState extends ConsumerState<ServiceFriendBook
   }
 
   void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, msg);
   }
 
   Future<void> _handleSubmit() async {
@@ -191,21 +192,18 @@ class _ServiceFriendBookingFormPageState extends ConsumerState<ServiceFriendBook
         _submitting = false;
         _isAlreadyReserved = true;
       });
-      await Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => ServiceBookingSuccessPage(
-            data: ServiceBookingSuccessData(source: ServiceBookingSuccessSource.friendActivity, sourceId: widget.detail.activityId),
-          ),
-        ),
+      await context.push(
+        RouteNames.serviceBookingSuccess,
+        extra: ServiceBookingSuccessData(source: ServiceBookingSuccessSource.friendActivity, sourceId: widget.detail.activityId),
       );
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _submitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message), behavior: SnackBarBehavior.floating));
+      AppToast.show(context, e.message);
     } catch (_) {
       if (!mounted) return;
       setState(() => _submitting = false);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('网络异常，请重试'), behavior: SnackBarBehavior.floating));
+      AppToast.show(context, '网络异常，请重试');
     }
   }
 
@@ -294,7 +292,7 @@ class _ServiceFriendBookingFormPageState extends ConsumerState<ServiceFriendBook
           padding: EdgeInsets.zero,
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 child: AspectRatio(aspectRatio: 412 / 180, child: _buildHeroImage()),
@@ -303,7 +301,7 @@ class _ServiceFriendBookingFormPageState extends ConsumerState<ServiceFriendBook
             Transform.translate(
               offset: const Offset(0, -50),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                 child: Container(
                   decoration: BoxDecoration(
                     color: Colors.white,
@@ -470,7 +468,7 @@ class _Choice extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          Icon(selected ? Icons.check_circle : Icons.radio_button_unchecked, size: 24, color: selected ? const Color(0xFF0088FF) : const Color(0xFF8E8E93)),
+          Icon(selected ? Icons.check_circle : Icons.radio_button_unchecked, size: 24, color: selected ? AppColors.serviceProjectBlue : const Color(0xFF8E8E93)),
           const SizedBox(width: 8),
           Text(label, style: TextStyle(fontSize: 16, color: selected ? Colors.black : const Color(0xFF8E8E93))),
         ],

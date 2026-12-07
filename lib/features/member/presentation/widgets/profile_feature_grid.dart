@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../service/presentation/providers/service_provider.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 常用功能宫格（4 列 × 2 行）
 ///
@@ -14,7 +14,8 @@ class ProfileFeatureGrid extends StatelessWidget {
   const ProfileFeatureGrid({super.key});
 
   static const List<_FeatureItem> _items = [
-    // _FeatureItem(icon: Icons.photo_camera_outlined, label: '预约报名', route: RouteNames.service, serviceTab: 'fuwu'),
+    // 若后续恢复「预约报名」入口，需要按 Tab 跳转时，可给 _FeatureItem 重新加一个
+    // serviceTab 字段，在 onTap 里先 update(selectedTabProvider) 再 context.go。
     _FeatureItem(icon: Icons.diamond_outlined, label: '我的权益', route: RouteNames.memberLevel),
     _FeatureItem(icon: Icons.person_outline, label: '个人信息', route: RouteNames.personalInfo),
     _FeatureItem(icon: Icons.location_on_outlined, label: '收货地址', route: RouteNames.address),
@@ -36,7 +37,7 @@ class ProfileFeatureGrid extends StatelessWidget {
         children: [
           const Text(
             '常用功能',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xFF1A1D1C)),
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.onSurface),
           ),
           const SizedBox(height: AppSpacing.lg),
           GridView.count(
@@ -58,9 +59,8 @@ class _FeatureItem {
   final IconData icon;
   final String label;
   final String? route;
-  final String? serviceTab;
 
-  const _FeatureItem({required this.icon, required this.label, required this.route, this.serviceTab});
+  const _FeatureItem({required this.icon, required this.label, required this.route});
 }
 
 class _FeatureGridItem extends ConsumerWidget {
@@ -72,18 +72,15 @@ class _FeatureGridItem extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return GestureDetector(
       onTap: () {
-        if (item.serviceTab != null) {
-          ref.read(selectedTabProvider.notifier).update(item.serviceTab!);
-          context.go(item.route!);
-        } else if (item.route != null) {
-          context.push(item.route!);
-        }
+        final route = item.route;
+        if (route == null) return;
+        context.push(route);
       },
       behavior: HitTestBehavior.opaque,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(item.icon, size: 30, color: const Color(0xFF1A1D1C)),
+          Icon(item.icon, size: 30, color: AppColors.onSurface),
           const SizedBox(height: 8),
           Text(
             item.label,

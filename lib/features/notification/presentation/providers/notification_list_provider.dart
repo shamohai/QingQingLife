@@ -158,9 +158,13 @@ class NotificationListNotifier extends Notifier<NotificationListState> {
     await load();
   }
 
-  /// 加载下一页（滚动到底部触发）
-  Future<void> loadMore() async {
+  /// 加载下一页（滚动到底部触发）。
+  ///
+  /// [auto] 为 true 表示由滚动触发：请求失败后不再自动重试，
+  /// 避免接口异常时滚动反复发起同一请求。用户点击重试时传 false。
+  Future<void> loadMore({bool auto = false}) async {
     if (state.loading || state.loadingMore || !state.hasMore) return;
+    if (auto && state.errorMessage != null) return;
 
     final typeValue = state.selectedTypeValue;
     final nextPage = state.pageIndex + 1;

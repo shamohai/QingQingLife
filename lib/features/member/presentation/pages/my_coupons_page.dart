@@ -8,6 +8,8 @@ import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../models/coupon_entry.dart';
 import '../widgets/coupon_entry_card.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 我的卡券页（/coupons）
 ///
@@ -21,16 +23,19 @@ class MyCouponsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 底部湖景插画不延伸进 iPhone Duo 右侧竖栏；前景内容已由 RightBarInsetPadding 让开
+    final rightInset = RightBarInsetPadding.insetOf(context);
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3F5F7),
+        backgroundColor: AppColors.servicePageBackground,
         body: Stack(
           fit: StackFit.expand,
           children: [
             Positioned(
               left: 0,
-              right: 0,
+              right: rightInset,
               bottom: 0,
               child: IgnorePointer(
                 child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),
@@ -46,7 +51,7 @@ class MyCouponsPage extends StatelessWidget {
                       _buildNavBar(context),
                       const SizedBox(height: AppSpacing.md),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                         child: Column(
                           children: [
                             for (var i = 0; i < CouponEntry.all.length; i++) ...[
@@ -95,8 +100,6 @@ class MyCouponsPage extends StatelessWidget {
       context.push(RouteNames.lockedRedPacketList);
       return;
     }
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text('${entry.title}列表页待接入'), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, '${entry.title}列表页待接入');
   }
 }

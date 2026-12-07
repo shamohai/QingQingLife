@@ -9,8 +9,10 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/providers/repository_providers.dart';
 import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../domain/repositories/member_repository.dart';
 import '../providers/member_addresses_provider.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 /// 新增 / 编辑收货地址页（/address/add、/address/edit）
 ///
@@ -33,6 +35,12 @@ class AddressFormPage extends ConsumerStatefulWidget {
 class _AddressFormPageState extends ConsumerState<AddressFormPage> {
   /// 导航栏与卡片间距（设计稿：卡片顶 91.5 - 导航栏底 74）
   static const double _navToCardGap = 17.5;
+
+  /// 页面底部湖泊插画
+  static const String _lakeBackgroundAsset = 'assets/images/member/about_lake_bg.png';
+
+  /// 插画底边到页面底部的白色留白（设计稿：815 - 760.7）
+  static const double _lakeBottomGap = 54;
   static const TextStyle _fieldTextStyle = TextStyle(fontSize: 13.5, color: _Palette.inputText, height: 1.2);
   static const TextStyle _fieldHintStyle = TextStyle(fontSize: 13.5, color: _Palette.hint, height: 1.2);
 
@@ -75,21 +83,35 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
 
   @override
   Widget build(BuildContext context) {
+    // 底部湖景插画与白色底衬不延伸进 iPhone Duo 右侧竖栏
+    final rightInset = RightBarInsetPadding.insetOf(context);
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3F5F7),
+        backgroundColor: AppColors.servicePageBackground,
         body: Stack(
           fit: StackFit.expand,
           children: [
-            // 湖泊图片底衬白色（图片底边以下为白条，对齐设计稿页面底部）
-            const Positioned(top: 504, left: 0, right: 0, bottom: 0, child: ColoredBox(color: Colors.white)),
+            // 底部湖泊插画：按「贴住页面底部」定位，而不是固定 504 的绝对像素。
+            // 设计稿画板高 815、图片顶边 504、图片底边到页面底部留白 54，
+            // 换成底部锚定后：815 高的设备上位置与设计稿完全一致，
+            // 更高/更矮的设备上插画始终贴着底部，不会出现悬空或被裁掉一半。
             Positioned(
-              top: 504,
               left: 0,
-              right: 0,
+              right: rightInset,
+              bottom: 0,
               child: IgnorePointer(
-                child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),
+                child: ColoredBox(
+                  color: Colors.white,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset(_lakeBackgroundAsset, width: double.infinity, fit: BoxFit.fitWidth),
+                      const SizedBox(height: _lakeBottomGap),
+                    ],
+                  ),
+                ),
               ),
             ),
 
@@ -365,19 +387,19 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     final phone = _phoneController.text.trim();
     final detail = _detailController.text.trim();
     if (name.isEmpty) {
-      _showSnackBar('请输入姓名');
+      AppToast.show(context, '请输入姓名');
       return;
     }
     if (!RegExp(r'^1\d{10}$').hasMatch(phone)) {
-      _showSnackBar('请输入正确的手机号码');
+      AppToast.show(context, '请输入正确的手机号码');
       return;
     }
     if (_province == null || _city == null || _district == null) {
-      _showSnackBar('请选择所在地区');
+      AppToast.show(context, '请选择所在地区');
       return;
     }
     if (detail.isEmpty) {
-      _showSnackBar('请输入详细地址');
+      AppToast.show(context, '请输入详细地址');
       return;
     }
 
@@ -401,7 +423,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     setState(() => _submitting = false);
     if (response.success) {
       ref.invalidate(memberAddressesProvider);
-      _showSnackBar(_isEdit ? '地址修改成功' : '地址添加成功');
+      AppToast.show(context, _isEdit ? '地址修改成功' : '地址添加成功');
       // 常规入口从列表页 push 进入可直接返回；deep link 直达时回退到地址列表
       if (context.canPop()) {
         context.pop();
@@ -409,13 +431,10 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
         context.go(RouteNames.address);
       }
     } else {
-      _showSnackBar(response.message);
+      AppToast.show(context, response.message);
     }
   }
 
-  void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
-  }
 }
 
 /// 表单字段标签（设计稿：15 / w500 / #213775）
@@ -486,8 +505,8 @@ class _RegionPickerSheet extends ConsumerStatefulWidget {
 }
 
 class _RegionPickerSheetState extends ConsumerState<_RegionPickerSheet> {
-  static const Color _titleColor = Color(0xFF1A1D1C);
-  static const Color _optionColor = Color(0xFF666666);
+  static const Color _titleColor = AppColors.onSurface;
+  static const Color _optionColor = AppColors.serviceTabInactive;
   static const Color _dividerColor = Color(0xFFEFF1F4);
 
   List<MemberArea> _provinces = const [];
@@ -798,13 +817,13 @@ class _RegionLoadError implements Exception {
 
 /// 新增 / 编辑收货地址页局部色板（来源：设计稿采样；项目 AppColors 暂无对应 Token）
 abstract final class _Palette {
-  static const Color label = Color(0xFF213775);
+  static const Color label = AppColors.primary;
   static const Color hint = Color(0xFF919195);
   static const Color inputText = Color(0xFF1B273C);
-  static const Color fieldBg = Color(0xFFF3F5F7);
+  static const Color fieldBg = AppColors.servicePageBackground;
   static const Color chevron = Color(0xFF939498);
   static const Color toggleOff = Color(0xFFD9D9D9);
-  static const Color toggleOn = Color(0xFF0088FF);
+  static const Color toggleOn = AppColors.serviceProjectBlue;
   static const Color buttonStart = Color(0xFF1F3573);
   static const Color buttonEnd = Color(0xFF3050AE);
 }

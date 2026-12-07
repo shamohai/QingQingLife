@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -10,6 +11,7 @@ import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/duo_bar_inset.dart';
 import '../providers/all_orders_provider.dart';
 import '../widgets/order_card.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
@@ -57,7 +59,8 @@ class _AllOrdersPageState extends ConsumerState<AllOrdersPage> {
 
   void _loadNearBottom() {
     if (_scrollController.position.extentAfter < 240) {
-      ref.read(allOrdersProvider.notifier).loadMore();
+      // 滚动触底自动加载：失败后由 provider 拦截重试，避免接口异常时反复请求
+      ref.read(allOrdersProvider.notifier).loadMore(auto: true);
     }
   }
 
@@ -82,7 +85,7 @@ class _AllOrdersPageState extends ConsumerState<AllOrdersPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: const SystemUiOverlayStyle(statusBarColor: Colors.white, statusBarIconBrightness: Brightness.dark, statusBarBrightness: Brightness.light),
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3F5F7),
+        backgroundColor: AppColors.servicePageBackground,
         body: Column(
           children: [
             Container(height: MediaQuery.paddingOf(context).top, color: Colors.white),
@@ -126,7 +129,7 @@ class _AllOrdersPageState extends ConsumerState<AllOrdersPage> {
                                   ? const Center(child: AppLoading())
                                   : Center(
                                       child: state.hasMore
-                                          ? TextButton(onPressed: notifier.loadMore, child: const Text('加载更多'))
+                                          ? TextButton(onPressed: () => notifier.loadMore(), child: const Text('加载更多'))
                                           : const Text('没有更多订单了', style: TextStyle(color: AppColors.onSurfaceVariant)),
                                     ),
                             ),
@@ -152,21 +155,23 @@ class _HeaderSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.only(top: 8, bottom: 8),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.lg)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _TopNavBar(controller: controller, onSearch: onSearch),
-          const SizedBox(height: 12),
-          const _TabRow(),
-        ],
+    return DuoBarInset(
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.only(top: 8, bottom: 8),
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(AppRadius.lg)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _TopNavBar(controller: controller, onSearch: onSearch),
+            const SizedBox(height: 12),
+            const _TabRow(),
+          ],
+        ),
       ),
     );
   }
@@ -202,13 +207,13 @@ class _TopNavBar extends StatelessWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: const Color(0xFF213775), width: 1),
+                border: Border.all(color: AppColors.primary, width: 1),
               ),
               child: ValueListenableBuilder<TextEditingValue>(
                 valueListenable: controller,
                 builder: (context, value, child) => Row(
                   children: [
-                    const Icon(Icons.search, size: 16, color: Color(0xFF213775)),
+                    const Icon(Icons.search, size: 16, color: AppColors.primary),
                     const SizedBox(width: 6),
                     Expanded(
                       child: TextField(
@@ -250,7 +255,7 @@ class _TopNavBar extends StatelessWidget {
                         child: Center(
                           child: Text(
                             '搜索',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Color(0xFF213775)),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.primary),
                           ),
                         ),
                       ),
@@ -306,10 +311,15 @@ class _TabRowState extends ConsumerState<_TabRow> {
     final notifier = ref.read(allOrdersProvider.notifier);
     _ensureActiveTabVisible(active);
 
+    // Duo 竖栏模式下白底卡片已由外层 DuoBarInset 内缩 Body 边距（10dp），
+    // 这里不能再用 0，否则首个 Tab 会贴到卡片边缘；按 16dp 补足，整体留白与普通手机的 24dp 视觉一致。
+    // 普通手机保持设计稿的 24dp 留白。
+    final double horizontalPadding = AppBreakpoints.hasRightSidebar(context) ? AppSpacing.lg : 24;
+
     return SingleChildScrollView(
       controller: _scrollController,
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: 24),
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       physics: const BouncingScrollPhysics(),
       child: Row(
         children: List.generate(_TabRow._tabs.length, (index) {
@@ -349,7 +359,7 @@ class _TabLabel extends StatelessWidget {
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-                color: isActive ? const Color(0xFF213775) : AppColors.onSurface,
+                color: isActive ? AppColors.primary : AppColors.onSurface,
               ),
             ),
           ),
@@ -359,7 +369,7 @@ class _TabLabel extends StatelessWidget {
             curve: Curves.easeOutCubic,
             height: 4,
             width: isActive ? 30 : 0,
-            decoration: BoxDecoration(color: isActive ? const Color(0xFF213775) : Colors.transparent, borderRadius: BorderRadius.circular(2)),
+            decoration: BoxDecoration(color: isActive ? AppColors.primary : Colors.transparent, borderRadius: BorderRadius.circular(2)),
           ),
         ],
       ),

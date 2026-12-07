@@ -16,6 +16,7 @@ import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../domain/repositories/member_repository.dart';
 import '../providers/member_addresses_provider.dart';
 import '../widgets/address_card.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 /// 收货地址列表页（/address）
 ///
@@ -38,6 +39,9 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
   /// 卡片间距（设计稿）
   static const double _cardGap = 17.25;
 
+  /// 湖泊插画底边到页面底部的留白（设计稿：815 - 760.7）
+  static const double _lakeBottomGap = 54;
+
   @override
   Widget build(BuildContext context) {
     final addressesAsync = ref.watch(memberAddressesProvider);
@@ -46,15 +50,17 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3F5F7),
+        backgroundColor: AppColors.servicePageBackground,
         body: Stack(
           fit: StackFit.expand,
           children: [
             // 底部湖泊背景图（不随内容滚动）
+            // 贴住页面底部定位：设计稿画板 815 高、图片顶边 504、底边留白 54，
+            // 底部锚定后设计尺寸下位置不变，其他屏幕尺寸下不会悬空或被裁切。
             Positioned(
-              top: 504,
               left: 0,
               right: rightInset,
+              bottom: _lakeBottomGap,
               child: IgnorePointer(
                 child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),
               ),
@@ -77,7 +83,9 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
             ),
 
             // 底部固定操作栏
-            Positioned(left: 0, right: rightInset, bottom: 0, child: _buildBottomBar()),
+            // 让位交给 RightBarInsetPadding：它会把右侧 padding 从子树移除，
+            // 内层 SafeArea 因此不会对同一竖栏再让一次（否则按钮会被挤窄并左偏）。
+            Positioned(left: 0, right: 0, bottom: 0, child: RightBarInsetPadding(child: _buildBottomBar())),
           ],
         ),
       ),
@@ -139,9 +147,9 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
     if (!mounted) return;
     if (response.success) {
       ref.invalidate(memberAddressesProvider);
-      _showSnackBar('默认地址已更新');
+      AppToast.show(context, '默认地址已更新');
     } else {
-      _showSnackBar(response.message);
+      AppToast.show(context, response.message);
     }
   }
 
@@ -160,9 +168,9 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
     if (!mounted) return;
     if (response.success) {
       ref.invalidate(memberAddressesProvider);
-      _showSnackBar('地址已删除');
+      AppToast.show(context, '地址已删除');
     } else {
-      _showSnackBar(response.message);
+      AppToast.show(context, response.message);
     }
   }
 
@@ -171,9 +179,6 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
     context.push(RouteNames.addressAdd);
   }
 
-  void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
-  }
 
   /// 底部固定操作栏（白色，无分割线/阴影）
   Widget _buildBottomBar() {

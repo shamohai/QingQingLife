@@ -13,6 +13,8 @@ import '../../data/models/cash_coupon_model.dart';
 import '../providers/locked_red_packet_provider.dart';
 import '../widgets/coupon_group_card.dart';
 import '../widgets/locked_red_packet_detail_sheet.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 待解锁红包列表页（/coupons/red-packet）。
 class LockedRedPacketListPage extends ConsumerStatefulWidget {
@@ -34,6 +36,8 @@ class _LockedRedPacketListPageState extends ConsumerState<LockedRedPacketListPag
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(lockedRedPacketListProvider);
+    // 底部湖景插画不延伸进 iPhone Duo 右侧竖栏；前景内容已由 RightBarInsetPadding 让开
+    final rightInset = RightBarInsetPadding.insetOf(context);
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.dark,
@@ -45,7 +49,7 @@ class _LockedRedPacketListPageState extends ConsumerState<LockedRedPacketListPag
             const ColoredBox(color: Colors.white),
             Positioned(
               left: 0,
-              right: 0,
+              right: rightInset,
               bottom: 0,
               child: IgnorePointer(
                 child: Image.asset('assets/images/member/about_lake_bg.png', width: double.infinity, fit: BoxFit.fitWidth),
@@ -98,7 +102,7 @@ class _LockedRedPacketListPageState extends ConsumerState<LockedRedPacketListPag
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: status == state.status ? FontWeight.w600 : FontWeight.w400,
-                        color: status == state.status ? const Color(0xFF173A70) : const Color(0xFF1A1D1C),
+                        color: status == state.status ? const Color(0xFF173A70) : AppColors.onSurface,
                         height: 1.2,
                       ),
                     ),
@@ -148,13 +152,14 @@ class _LockedRedPacketListPageState extends ConsumerState<LockedRedPacketListPag
     return NotificationListener<ScrollNotification>(
       onNotification: (notification) {
         if (notification.metrics.extentAfter < 240) {
-          ref.read(lockedRedPacketListProvider.notifier).loadMore();
+          // 滚动触底自动加载：失败后由 provider 拦截重试，避免接口异常时反复请求
+          ref.read(lockedRedPacketListProvider.notifier).loadMore(auto: true);
         }
         return false;
       },
       child: ListView.separated(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xxxl),
+        padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, AppSpacing.xxxl),
         itemCount: state.coupons.length + (state.hasMore || state.loadingMore ? 1 : 0),
         separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
         itemBuilder: (context, index) {
@@ -190,9 +195,7 @@ class _LockedRedPacketListPageState extends ConsumerState<LockedRedPacketListPag
 
   void _showDetail(BuildContext context, CashCouponInfo coupon) {
     if (coupon.couponSn.isEmpty) {
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('红包信息无效，请刷新后重试'), behavior: SnackBarBehavior.floating));
+      AppToast.show(context, '红包信息无效，请刷新后重试');
       return;
     }
 

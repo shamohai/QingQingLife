@@ -68,7 +68,7 @@ class ReservationServiceDetailPage extends ConsumerWidget {
                   ProjectDetailHeroImage(
                     heroAsset: detail.headImgUrl,
                     imageUrls: detail.bannerImages,
-                    horizontalPadding: AppSpacing.lg,
+                    horizontalPadding: AppSpacing.compactPageMargin,
                     aspectRatio: 412 / 180,
                   ),
                   Transform.translate(

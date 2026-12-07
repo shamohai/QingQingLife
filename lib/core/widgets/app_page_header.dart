@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
+import 'duo_bar_inset.dart';
 
 /// Shared page header with independently configurable left, center, and right
 /// content. Set [safeAreaTop] when using it directly as a [Scaffold.appBar].
@@ -56,21 +57,23 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
 
     final row = SizedBox(
       height: height,
-      // 让开 iPhone Duo 的侧边竖栏；外层已有 SafeArea 时不会重复让位
+      // 右侧竖栏由 SafeArea 让开；内容再按页面 Body 边距内缩，与正文左右对齐
       child: SafeArea(
         top: false,
         bottom: false,
-        child: Row(
-          children: [
-            ?leading,
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(left: titleSpacing),
-                child: Align(alignment: centerTitle ? Alignment.center : centerAlignment, child: centerContent ?? const SizedBox.shrink()),
+        child: DuoBarInset(
+          child: Row(
+            children: [
+              ?leading,
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(left: titleSpacing),
+                  child: Align(alignment: centerTitle ? Alignment.center : centerAlignment, child: centerContent ?? const SizedBox.shrink()),
+                ),
               ),
-            ),
-            ?trailing,
-          ],
+              ?trailing,
+            ],
+          ),
         ),
       ),
     );

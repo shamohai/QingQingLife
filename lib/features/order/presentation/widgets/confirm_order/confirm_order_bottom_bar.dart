@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../providers/confirm_order_provider.dart';
 import 'confirm_order_money.dart';
+import '../../../../../core/utils/money.dart';
 
 /// 确认订单页底部栏：应付金额、减免提示、提交按钮。
 class MallConfirmOrderBottomBar extends StatelessWidget {
@@ -56,7 +57,7 @@ class MallConfirmOrderBottomBar extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                Text('共减免${(state.couponDiscountCents / 100).toStringAsFixed(0)}元', style: const TextStyle(fontSize: 12, color: Color(0xFFFF2105))),
+                Text('共减免${Money.formatCentsWhole(state.couponDiscountCents, currency: '')}元', style: const TextStyle(fontSize: 12, color: AppColors.serviceButtonRed)),
               ],
             ),
           ),

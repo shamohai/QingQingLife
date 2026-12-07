@@ -69,7 +69,7 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
     );
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F5F7),
+      backgroundColor: AppColors.servicePageBackground,
       body: RightBarInsetPadding(
         child: SafeArea(
           child: Stack(
@@ -78,7 +78,7 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
               // Container(
               //   height: 330,
               //   // decoration: const BoxDecoration(
-              //   //   gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFC65E), Color(0xFFF3F5F7)]),
+              //   //   gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFC65E), AppColors.servicePageBackground]),
               //   // ),
               // ),
               // 2. Banner 内容区（AppBar + 当前积分）
@@ -188,7 +188,7 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
       child: NotificationListener<ScrollNotification>(
         onNotification: (notification) {
           if (notification is ScrollUpdateNotification && notification.metrics.pixels >= notification.metrics.maxScrollExtent - 160) {
-            ref.read(pointsDetailProvider.notifier).loadMore();
+            ref.read(pointsDetailProvider.notifier).loadMore(auto: true);
           }
           return false;
         },
@@ -207,10 +207,11 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
     return LayoutBuilder(
       builder: (context, constraints) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted && constraints.hasBoundedHeight && state.hasMore && !state.isLoading && !state.isLoadingMore) {
+          if (mounted && constraints.hasBoundedHeight && state.hasMore && !state.isLoading && !state.isLoadingMore && state.errorMessage == null) {
             final contentHeight = _estimateMonthListHeight(state, months);
             if (contentHeight <= constraints.maxHeight) {
-              ref.read(pointsDetailProvider.notifier).loadMore();
+              // 自动补页属于自动触发：失败后不再重试，避免接口异常时每帧重新发起请求
+              ref.read(pointsDetailProvider.notifier).loadMore(auto: true);
             }
           }
         });
@@ -264,7 +265,7 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
                   ),
                   // 2. 展开后的明细区域
                   if (isExpanded) ...[
-                    const Divider(height: 1, thickness: 0.5, color: Color(0xFFEEEEEE)),
+                    const Divider(height: 1, thickness: 0.5, color: AppColors.serviceDivider),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                       child: Column(
@@ -291,7 +292,7 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
                             (record) => [
                               const Padding(
                                 padding: EdgeInsets.symmetric(vertical: 10),
-                                child: Divider(height: 1, thickness: 0.5, color: Color(0xFFEEEEEE)),
+                                child: Divider(height: 1, thickness: 0.5, color: AppColors.serviceDivider),
                               ),
                               PointsRecordItem(record: record),
                             ],

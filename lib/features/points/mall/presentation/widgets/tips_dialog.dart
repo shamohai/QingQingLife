@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 通用提示弹窗（单按钮 Alert 风格）
 /// 用于无权限、提示信息等阻断场景
@@ -36,7 +37,7 @@ class TipsDialog extends StatelessWidget {
                   Text(
                     content,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400, color: Color(0xFF666666), height: 1.5),
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w400, color: AppColors.serviceTabInactive, height: 1.5),
                   ),
                 ],
               ),
@@ -62,7 +63,7 @@ class TipsDialog extends StatelessWidget {
                 ),
                 child: Text(
                   confirmText,
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: Color(0xFF213775)),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: AppColors.primary),
                 ),
               ),
             ),

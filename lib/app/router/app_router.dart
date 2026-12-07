@@ -15,8 +15,6 @@ import 'tab_page_view.dart';
 
 import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/points/mall/presentation/pages/points_mall_page.dart';
-import '../../features/points/mall/presentation/widgets/points_floating_buttons.dart';
-import '../../features/service/presentation/widgets/service_floating_buttons.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/member/presentation/pages/profile_page.dart';
 import '../../features/member/presentation/pages/member_level_page.dart';
@@ -27,8 +25,8 @@ import '../../features/member/presentation/pages/about_us_page.dart';
 import '../../features/member/presentation/pages/account_deletion_page.dart';
 import '../../features/member/presentation/pages/address_list_page.dart';
 import '../../features/member/presentation/pages/address_form_page.dart';
-import '../../features/member/presentation/pages/my_coupons_page.dart';
 import '../../features/member/presentation/pages/coupon_list_page.dart';
+import '../../features/member/presentation/pages/integrated_coupon_list_page.dart';
 import '../../features/member/presentation/pages/cash_coupon_share_receive_page.dart';
 import '../../features/member/presentation/pages/locked_red_packet_list_page.dart';
 import '../../features/member/presentation/pages/service_coupon_list_page.dart';
@@ -44,12 +42,15 @@ import '../../features/service/presentation/pages/service_records_page.dart';
 import '../../features/service/presentation/pages/reservation_service_detail_page.dart';
 import '../../features/service/presentation/pages/friend_detail_page.dart';
 import '../../features/service/presentation/pages/activity_detail_page.dart';
+import '../../features/service/presentation/pages/service_activity_booking_form_page.dart';
+import '../../features/service/presentation/pages/service_friend_booking_form_page.dart';
 import '../../features/service/presentation/pages/service_booking_form_page.dart';
 import '../../features/service/presentation/pages/service_booking_success_page.dart';
 import '../../features/service/presentation/pages/service_booking_record_detail_page.dart';
 import '../../features/service/presentation/pages/service_template_detail_page.dart';
 import '../../features/service/presentation/pages/service_customer_contact_page.dart';
 import '../../features/service/domain/models/reservation_service_detail_model.dart';
+import '../../features/service/domain/models/offline_activity_detail_model.dart';
 import '../../features/product/presentation/pages/product_detail_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/phone_bind_page.dart';
@@ -63,12 +64,13 @@ import '../../features/order/presentation/pages/service_coupon_confirm_order_pag
 import '../../features/points/presentation/pages/points_detail_page.dart';
 import '../../features/order/presentation/pages/all_orders_page.dart';
 import '../../features/order/presentation/pages/confirm_order_page.dart' as mall_order;
+import '../../features/order/presentation/widgets/confirm_order/confirm_order_invoice_info_page.dart';
+import '../../features/order/presentation/models/confirm_order_invoice_draft.dart';
 import '../../features/order/presentation/pages/invoice_center_page.dart';
 import '../../features/order/presentation/pages/invoice_detail_page.dart';
 import '../../features/order/presentation/pages/mall_payment_success_page.dart';
 import '../../features/order/presentation/pages/order_detail_page.dart';
 import 'route_names.dart';
-import '../theme/app_breakpoints.dart';
 import '../../core/widgets/right_bar_inset_padding.dart';
 
 /// 根 Navigator Key：供 MaterialApp 之外（如 builder 中的全局弹窗）获取可用的 context
@@ -83,6 +85,19 @@ final appRouter = Provider<GoRouter>((ref) {
     initialLocation: devRoute.isNotEmpty ? devRoute : RouteNames.home,
     debugLogDiagnostics: false,
     refreshListenable: refreshListenable,
+    errorBuilder: (context, state) => Scaffold(
+      appBar: AppBar(title: const Text('页面未找到')),
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text('抱歉，您访问的页面不存在或已删除'),
+            const SizedBox(height: 16),
+            ElevatedButton(onPressed: () => context.go(RouteNames.home), child: const Text('返回首页')),
+          ],
+        ),
+      ),
+    ),
     redirect: (context, state) async {
       // 链接分发页在路由层直接解析目标，成功则落地目标页面，失败时保留
       // 分发页展示错误态。必须在登录拦截之前执行：外部链接自身的登录要求
@@ -146,51 +161,6 @@ final appRouter = Provider<GoRouter>((ref) {
               GoRoute(
                 path: RouteNames.service,
                 pageBuilder: (c, s) => const NoTransitionPage(child: ServicePage()),
-                routes: [
-                  GoRoute(
-                    path: 'records',
-                    pageBuilder: (c, s) => SwipeBackPage(child: ServiceRecordsPage(activeTab: s.uri.queryParameters['activeTab'] ?? 'reservation')),
-                  ),
-                  GoRoute(
-                    path: 'booking-success',
-                    pageBuilder: (c, s) => SwipeBackPage(child: ServiceBookingSuccessPage.fromExtra(s.extra)),
-                  ),
-                  GoRoute(
-                    path: 'booking-record-detail',
-                    pageBuilder: (c, s) => SwipeBackPage(
-                      child: ServiceBookingRecordDetailPage(id: s.uri.queryParameters['id'] ?? '', type: s.uri.queryParameters['type'] ?? ''),
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'reservation/:id',
-                    pageBuilder: (c, s) => SwipeBackPage(child: ReservationServiceDetailPage(serviceId: s.pathParameters['id']!)),
-                  ),
-                  GoRoute(
-                    path: 'friend/:id',
-                    pageBuilder: (c, s) => SwipeBackPage(child: FriendDetailPage(activityId: s.pathParameters['id']!)),
-                  ),
-                  GoRoute(
-                    path: 'activity/:id',
-                    pageBuilder: (c, s) => SwipeBackPage(child: ActivityDetailPage(activityId: s.pathParameters['id']!)),
-                  ),
-                  GoRoute(
-                    name: 'serviceBookingForm',
-                    path: 'project/:id/book',
-                    pageBuilder: (c, s) {
-                      final detail = s.extra as ReservationServiceDetail?;
-                      return SwipeBackPage(child: ServiceBookingFormPage(detail: detail!));
-                    },
-                  ),
-                  GoRoute(
-                    path: 'template/:id/:userServiceId',
-                    pageBuilder: (c, s) => SwipeBackPage(
-                      child: ServiceTemplateDetailPage(
-                        templateId: int.tryParse(s.pathParameters['id']!) ?? 0,
-                        userServiceId: int.tryParse(s.pathParameters['userServiceId']!) ?? 0,
-                      ),
-                    ),
-                  ),
-                ],
               ),
             ],
           ),
@@ -207,6 +177,60 @@ final appRouter = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteNames.memberLevel,
         pageBuilder: (c, s) => SwipeBackPage(child: const MemberLevelPage()),
+      ),
+      // ── 服务中心的二级、三级页：注册在 Tab 壳层之外，进入后不再显示底部/竖栏 Tab 栏 ──
+      GoRoute(
+        path: RouteNames.serviceRecords,
+        pageBuilder: (c, s) => SwipeBackPage(child: ServiceRecordsPage(activeTab: s.uri.queryParameters['activeTab'] ?? 'reservation')),
+      ),
+      GoRoute(
+        path: RouteNames.serviceBookingSuccess,
+        pageBuilder: (c, s) => SwipeBackPage(child: ServiceBookingSuccessPage.fromExtra(s.extra)),
+      ),
+      GoRoute(
+        path: RouteNames.serviceBookingRecordDetail,
+        pageBuilder: (c, s) => SwipeBackPage(
+          child: ServiceBookingRecordDetailPage(id: s.uri.queryParameters['id'] ?? '', type: s.uri.queryParameters['type'] ?? ''),
+        ),
+      ),
+      GoRoute(
+        path: RouteNames.reservationServiceDetail,
+        pageBuilder: (c, s) => SwipeBackPage(child: ReservationServiceDetailPage(serviceId: s.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: RouteNames.friendDetail,
+        pageBuilder: (c, s) => SwipeBackPage(child: FriendDetailPage(activityId: s.pathParameters['id']!)),
+      ),
+      GoRoute(
+        path: RouteNames.activityDetail,
+        pageBuilder: (c, s) => SwipeBackPage(child: ActivityDetailPage(activityId: s.pathParameters['id']!)),
+      ),
+      // 活动 / 挚友会报名表单：与预约报名一致走 GoRouter，
+      // 详情数据通过 extra 传递（详情页已持有完整对象，不再重复请求）。
+      GoRoute(
+        path: RouteNames.serviceActivityBookingForm,
+        pageBuilder: (c, s) => SwipeBackPage(child: ServiceActivityBookingFormPage(detail: s.extra as OfflineActivityDetail)),
+      ),
+      GoRoute(
+        path: RouteNames.serviceFriendBookingForm,
+        pageBuilder: (c, s) => SwipeBackPage(child: ServiceFriendBookingFormPage(detail: s.extra as OfflineActivityDetail)),
+      ),
+      GoRoute(
+        name: 'serviceBookingForm',
+        path: RouteNames.serviceBookingForm,
+        pageBuilder: (c, s) {
+          final detail = s.extra as ReservationServiceDetail?;
+          return SwipeBackPage(child: ServiceBookingFormPage(detail: detail!));
+        },
+      ),
+      GoRoute(
+        path: RouteNames.serviceTemplateDetail,
+        pageBuilder: (c, s) => SwipeBackPage(
+          child: ServiceTemplateDetailPage(
+            templateId: int.tryParse(s.pathParameters['id']!) ?? 0,
+            userServiceId: int.tryParse(s.pathParameters['userServiceId']!) ?? 0,
+          ),
+        ),
       ),
       GoRoute(
         path: RouteNames.memberServiceTemplateDetail,
@@ -236,7 +260,7 @@ final appRouter = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: RouteNames.coupons,
-        pageBuilder: (c, s) => const SwipeBackPage(child: MyCouponsPage()),
+        pageBuilder: (c, s) => const SwipeBackPage(child: IntegratedCouponListPage()),
       ),
       GoRoute(
         path: RouteNames.couponList,
@@ -400,6 +424,13 @@ final appRouter = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteNames.mallConfirmOrder,
         pageBuilder: (c, s) => const SwipeBackPage(child: mall_order.ConfirmOrderPage()),
+        routes: [
+          // 发票信息填写页：保存后把草稿通过 pop 结果返回确认订单页
+          GoRoute(
+            path: 'invoice-info',
+            pageBuilder: (c, s) => SwipeBackPage(child: MallConfirmOrderInvoiceInfoPage(initialValue: s.extra as MallConfirmOrderInvoiceDraft?)),
+          ),
+        ],
       ),
       GoRoute(
         path: RouteNames.mallPaymentSuccess,
@@ -548,37 +579,3 @@ class MainShell extends StatelessWidget {
   }
 }
 
-class _TabItem extends StatelessWidget {
-  final int index;
-  final String selectedAsset;
-  final String unselectedAsset;
-  final String label;
-  final bool isSelected;
-  final VoidCallback onTap;
-  const _TabItem({
-    required this.index,
-    required this.selectedAsset,
-    required this.unselectedAsset,
-    required this.label,
-    required this.isSelected,
-    required this.onTap,
-  });
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Image.asset(isSelected ? selectedAsset : unselectedAsset, width: 26, height: 26),
-          const SizedBox(height: 3),
-          Text(
-            label,
-            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w400, color: isSelected ? const Color(0xFF213775) : const Color(0xFF656565)),
-          ),
-        ],
-      ),
-    );
-  }
-}

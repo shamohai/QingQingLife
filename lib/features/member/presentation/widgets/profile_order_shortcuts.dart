@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/router/route_names.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 订单状态筛选 key（与后端 order status 字段对应）
 enum OrderFilterStatus {
@@ -47,7 +48,7 @@ class ProfileOrderShortcuts extends StatelessWidget {
             children: [
               const Text(
                 '我的订单',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: Color(0xFF1A1D1C)),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.onSurface),
               ),
               const Spacer(),
               GestureDetector(
@@ -108,7 +109,7 @@ class _OrderShortcutItem extends StatelessWidget {
                 SizedBox(
                   width: 32,
                   height: 32,
-                  child: cfg.label == '退款/售后' ? const _YuanCircleIcon() : Icon(cfg.icon, size: 30, color: const Color(0xFF1A1D1C)),
+                  child: cfg.label == '退款/售后' ? const _YuanCircleIcon() : Icon(cfg.icon, size: 30, color: AppColors.onSurface),
                 ),
                 if (cfg.badgeCount > 0)
                   Positioned(
@@ -149,12 +150,12 @@ class _YuanCircleIcon extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFF1A1D1C), width: 1.6),
+        border: Border.all(color: AppColors.onSurface, width: 1.6),
       ),
       alignment: Alignment.center,
       child: const Text(
         '¥',
-        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFF1A1D1C), height: 1.0),
+        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.onSurface, height: 1.0),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../domain/models/cart_page_models.dart';
 import 'cart_design_tokens.dart';
 import 'cart_product_image.dart';
+import '../../../../core/utils/money.dart';
 
 class CartRecommendationCard extends StatelessWidget {
   const CartRecommendationCard({super.key, required this.product, required this.onAdd});
@@ -47,7 +48,7 @@ class CartRecommendationCard extends StatelessWidget {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 2),
                           child: Text(
-                            '¥${(product.originalPriceCents / 100).toStringAsFixed(0)}',
+                            Money.formatCentsWhole(product.originalPriceCents),
                             style: const TextStyle(color: Color(0xFFACAFB4), fontSize: 12, height: 1),
                           ),
                         ),
@@ -93,7 +94,7 @@ class _RecommendationTitle extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: CartDesignTokens.primary, borderRadius: BorderRadius.circular(12)),
                 child: Text(
-                  '会员价:¥${(product.memberPriceCents / 100).toStringAsFixed(0)}',
+                  '会员价:${Money.formatCentsWhole(product.memberPriceCents)}',
                   style: const TextStyle(color: CartDesignTokens.memberGold, fontSize: 12, height: 1, fontWeight: FontWeight.w500),
                 ),
               ),
@@ -146,7 +147,7 @@ class _RecommendationPrice extends StatelessWidget {
             text: '¥',
             style: TextStyle(fontSize: 14, fontWeight: FontWeight.w400),
           ),
-          TextSpan(text: (cents / 100).toStringAsFixed(0)),
+          TextSpan(text: Money.formatCentsWhole(cents, currency: '')),
         ],
       ),
       maxLines: 1,

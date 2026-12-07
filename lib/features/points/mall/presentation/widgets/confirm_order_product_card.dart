@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../../../../app/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../data/models/service_product_detail_model.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 确认订单商品卡片
 class ConfirmOrderProductCard extends StatefulWidget {
@@ -153,9 +154,9 @@ class _ConfirmOrderProductCardState extends State<ConfirmOrderProductCard> {
                               style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFFFF2105),
+                                color: AppColors.serviceButtonRed,
                                 decoration: widget.isBenefit ? TextDecoration.lineThrough : TextDecoration.none,
-                                decorationColor: const Color(0xFFFF2105),
+                                decorationColor: AppColors.serviceButtonRed,
                               ),
                             ),
                             Text(
@@ -163,9 +164,9 @@ class _ConfirmOrderProductCardState extends State<ConfirmOrderProductCard> {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
-                                color: const Color(0xFFFF2105),
+                                color: AppColors.serviceButtonRed,
                                 decoration: widget.isBenefit ? TextDecoration.lineThrough : TextDecoration.none,
-                                decorationColor: const Color(0xFFFF2105),
+                                decorationColor: AppColors.serviceButtonRed,
                               ),
                             ),
                           ],
@@ -206,7 +207,7 @@ class _ConfirmOrderProductCardState extends State<ConfirmOrderProductCard> {
                           width: 44,
                           height: 34,
                           decoration: BoxDecoration(
-                            color: widget.isQuantityEditable ? Colors.white : const Color(0xFFF3F5F7),
+                            color: widget.isQuantityEditable ? Colors.white : AppColors.servicePageBackground,
                             border: const Border.symmetric(horizontal: BorderSide(color: Color(0xFFD9D9D9), width: 1.0)),
                           ),
                           alignment: Alignment.center,
@@ -231,7 +232,7 @@ class _ConfirmOrderProductCardState extends State<ConfirmOrderProductCard> {
                               border: InputBorder.none,
                               enabledBorder: InputBorder.none,
                               focusedBorder: InputBorder.none,
-                              fillColor: widget.isQuantityEditable ? Colors.white : const Color(0xFFF3F5F7),
+                              fillColor: widget.isQuantityEditable ? Colors.white : AppColors.servicePageBackground,
                               filled: true,
                             ),
                             onSubmitted: _onQuantitySubmitted,
@@ -282,7 +283,7 @@ class _QtyButton extends StatelessWidget {
         height: 34,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: enabled ? const Color(0xFFF3F5F7) : const Color(0xFFEBEBEB),
+          color: enabled ? AppColors.servicePageBackground : const Color(0xFFEBEBEB),
           border: Border.all(color: const Color(0xFFD9D9D9)),
           borderRadius: borderRadius,
         ),
@@ -307,13 +308,13 @@ class _TagPill extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 6),
       height: 17,
       decoration: BoxDecoration(
-        border: Border.all(color: const Color(0xFFFF2105)),
+        border: Border.all(color: AppColors.serviceButtonRed),
         borderRadius: BorderRadius.circular(4),
       ),
       child: Center(
         child: Text(
           label,
-          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w400, color: Color(0xFFFF2105)),
+          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w400, color: AppColors.serviceButtonRed),
         ),
       ),
     );

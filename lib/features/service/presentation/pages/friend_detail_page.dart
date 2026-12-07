@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../app/router/route_names.dart';
 
 import '../../../../app/router/auth_redirect.dart';
 import '../../../../app/theme/app_breakpoints.dart';
@@ -10,12 +11,13 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../core/providers/session_provider.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_error.dart';
+import '../../../../core/widgets/duo_bar_inset.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../domain/models/offline_activity_detail_model.dart';
 import '../providers/offline_activity_detail_provider.dart';
 import '../widgets/project_detail_hero_image.dart';
 import '../widgets/friend_detail_info_card.dart';
-import '../pages/service_friend_booking_form_page.dart';
 
 /// 挚友报名会详情页面（挚友会 tab - 真实 API 数据）
 ///
@@ -72,45 +74,54 @@ class FriendDetailPage extends ConsumerWidget {
 
     // 已登录：跳转报名表单页
     if (!context.mounted) return;
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ServiceFriendBookingFormPage(detail: detail)));
+    context.push(RouteNames.serviceFriendBookingForm.replaceFirst(':id', detail.activityId), extra: detail);
   }
 
   Widget _buildBottomBar(BuildContext context, WidgetRef ref, OfflineActivityDetail detail) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    // iPhone Duo 合上时右侧竖状态栏占用的宽度，按钮需要让开它
-    final rightInset = AppBreakpoints.sideBarInset(context, right: true);
-    final btnWidth = screenWidth - 60 - rightInset;
-
-    return Container(
-      height: 80,
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
-      ),
-      child: SafeArea(
-        top: false,
-        bottom: true,
-        child: Center(
-          child: GestureDetector(
-            onTap: detail.isSignup ? () => _onBookTap(context, ref, detail) : null,
-            child: Container(
-              width: btnWidth,
-              height: 51,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(AppRadius.round),
-                gradient: detail.isSignup
-                    ? const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
-                      )
-                    : null,
-                color: detail.isSignup ? null : const Color(0xFFCCCCCC),
-              ),
-              child: Center(
-                child: Text(
-                  detail.isSignup ? '立即报名' : detail.message,
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white, height: 1.5),
+    // 让位壳必须包在带背景的 Container 外层：Scaffold 会给 bottomNavigationBar
+    // 下发整屏宽的紧约束，Container 在内层时白色背景会铺进右侧竖栏。
+    // Duo 竖栏模式下再按 Body 边距内缩，按钮与正文卡片左右对齐；
+    // 普通手机保持通栏与 30 的设计留白。
+    final bool duoBarMode = AppBreakpoints.hasRightSidebar(context);
+    final double sidePadding = duoBarMode ? 0 : 30;
+    return RightBarInsetPadding(
+      child: DuoBarInset(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
+          ),
+          child: SafeArea(
+            top: false,
+            bottom: true,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(sidePadding, 14, sidePadding, 14),
+              child: SizedBox(
+                height: 51,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: detail.isSignup ? () => _onBookTap(context, ref, detail) : null,
+                  child: Container(
+                    width: double.infinity,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppRadius.round),
+                      gradient: detail.isSignup
+                          ? const LinearGradient(
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                              colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive],
+                            )
+                          : null,
+                      color: detail.isSignup ? null : const Color(0xFFCCCCCC),
+                    ),
+                    child: Center(
+                      child: Text(
+                        detail.isSignup ? '立即报名' : detail.message,
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white, height: 1.5),
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -121,24 +132,32 @@ class FriendDetailPage extends ConsumerWidget {
   }
 
   Widget _buildBody(OfflineActivityDetail detail) {
-    return CustomScrollView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      slivers: [
-        SliverToBoxAdapter(
-          child: SizedBox(
-            width: double.infinity,
-            child: Column(
-              children: [
-                ProjectDetailHeroImage(heroAsset: detail.postUrl, imageUrls: detail.bannerImages, horizontalPadding: AppSpacing.lg, aspectRatio: 412 / 180),
-                Transform.translate(
-                  offset: const Offset(0, -20),
-                  child: FriendDetailInfoCard(detail: detail),
-                ),
-              ],
+    // 内容区与底栏使用同一套让位：右侧竖栏由 RightBarInsetPadding 统一处理
+    return RightBarInsetPadding(
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverToBoxAdapter(
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                children: [
+                  ProjectDetailHeroImage(
+                    heroAsset: detail.postUrl,
+                    imageUrls: detail.bannerImages,
+                    horizontalPadding: AppSpacing.compactPageMargin,
+                    aspectRatio: 412 / 180,
+                  ),
+                  Transform.translate(
+                    offset: const Offset(0, -20),
+                    child: FriendDetailInfoCard(detail: detail),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

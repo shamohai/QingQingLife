@@ -76,8 +76,13 @@ class PointsDetailNotifier extends Notifier<PointsDetailState> {
     await _fetch(reset: true);
   }
 
-  Future<void> loadMore() async {
+  /// 加载下一页。
+  ///
+  /// [auto] 为 true 表示由滚动触底或自动补页触发：请求失败后不再自动重试，
+  /// 避免接口异常时被反复触发形成无限请求。用户主动点击重试时传 false。
+  Future<void> loadMore({bool auto = false}) async {
     if (state.isLoading || state.isLoadingMore || !state.hasMore) return;
+    if (auto && state.errorMessage != null) return;
     state = state.copyWith(isLoadingMore: true, clearError: true);
     await _fetch(reset: false);
   }
@@ -100,7 +105,9 @@ class PointsDetailNotifier extends Notifier<PointsDetailState> {
         selectedMonth: state.selectedMonth.isEmpty ? latestMonth : state.selectedMonth,
         isLoading: false,
         isLoadingMore: false,
-        hasMore: records.length < data.totalRecords,
+        // 本页返回空数组即视为已到底：接口 totalRecords 与实际数据不一致时
+        // 若只比较条数，hasMore 会恒为 true，导致反复请求同一页
+        hasMore: data.credits.isNotEmpty && records.length < data.totalRecords,
         clearError: true,
       );
       if (data.credits.isNotEmpty) _page++;

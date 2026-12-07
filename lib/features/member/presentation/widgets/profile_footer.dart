@@ -33,10 +33,10 @@ class ProfileFooter extends ConsumerWidget {
             children: [
               Text(
                 '退出登录',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C)),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.onSurface),
               ),
               SizedBox(width: 8),
-              Icon(Icons.logout, size: 18, color: Color(0xFF1A1D1C)),
+              Icon(Icons.logout, size: 18, color: AppColors.onSurface),
             ],
           ),
         ),

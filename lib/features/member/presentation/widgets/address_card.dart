@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/repositories/member_repository.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 收货地址卡片（「收货地址」列表页）
 ///
@@ -23,7 +24,7 @@ class AddressCard extends StatelessWidget {
   /// 卡片高度（设计稿 139）
   static const double height = 139;
 
-  static const Color _defaultColor = Color(0xFF0088FF);
+  static const Color _defaultColor = AppColors.serviceProjectBlue;
   static const Color _nameColor = Color(0xFF223875);
   static const Color _grayColor = Color(0xFF8E8E93);
   static const Color _labelColor = Color(0xFF171717);

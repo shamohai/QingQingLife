@@ -8,7 +8,7 @@ import 'secure_storage_stub.dart' if (dart.library.html) 'secure_storage_web.dar
 
 /// 安全存储封装类
 ///
-/// 专门用于持久化敏感信息（如登录 Token 和 RefreshToken）。
+/// 专门用于持久化敏感信息（登录令牌 authtoken）。
 ///
 /// [实现原理]：
 /// - 在 iOS 上使用 Keychain 存储。
@@ -62,15 +62,6 @@ class SecureStorage {
   /// 保存认证请求使用的设备身份。
   Future<void> writeDeviceId(String deviceId) => put(AppConstants.deviceIdKey, deviceId);
 
-  /// 写入刷新令牌
-  Future<void> writeRefreshToken(String token) async {
-    if (kIsWeb) {
-      storage.setLocalStorageItem(AppConstants.refreshTokenKey, token);
-      return;
-    }
-    await _storage.write(key: AppConstants.refreshTokenKey, value: token);
-  }
-
   /// 通用字符串读写（用于非敏感临时数据，如 pendingWechatCode）
   Future<String?> get(String key) async {
     if (kIsWeb) return storage.getLocalStorageItem(key);
@@ -99,9 +90,10 @@ class SecureStorage {
   /// 否则再次登录会重新生成设备 ID，与后端记录的设备身份不一致。
   Future<void> clearTokens() async {
     await remove(AppConstants.authTokenKey);
-    await remove(AppConstants.refreshTokenKey);
     // 一并清理历史遗留 Key，避免旧值残留后又被迁移逻辑读回。
     await remove(_legacyAccessTokenKey);
+    // 历史版本写入过 refresh_token，当前已无刷新接口，顺手清掉残留。
+    await remove(AppConstants.refreshTokenKey);
     _legacyKeyChecked = true;
   }
 }

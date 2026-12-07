@@ -4,11 +4,16 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../../app/router/auth_redirect.dart';
 import '../../../../../app/router/route_names.dart';
+import '../../../../../app/theme/app_breakpoints.dart';
 import '../../../../../core/providers/session_provider.dart';
+import '../../../../../core/widgets/duo_bar_inset.dart';
+import '../../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../data/models/get_recommend_product_list_model.dart';
 import '../../data/models/service_product_detail_model.dart';
 import 'exchange_confirm_dialog.dart';
 import 'tips_dialog.dart';
+import '../../../../../core/widgets/app_toast.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 积分商城服务商品详情 — 固定底部操作栏
 ///
@@ -23,27 +28,37 @@ class BottomActionBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return Container(
-      decoration: const BoxDecoration(color: Colors.white),
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Center(
-            child: GestureDetector(
-              onTap: () => _handleExchange(context, ref),
-              child: Container(
-                width: double.infinity,
-                margin: const EdgeInsets.symmetric(horizontal: 20),
-                height: 42,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(999),
-                  gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [Color(0xFF3152AF), Color(0xFF213775)]),
-                ),
-                child: const Center(
-                  child: Text(
-                    '立即兑换',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white),
+    // 先让开右侧竖栏（容器止于竖栏左侧），再按页面 Body 边距内缩，左右因此对称。
+    // SafeArea 不处理右侧，避免同一竖栏让两次。
+    // Duo 竖栏模式下按钮直接与正文卡片左右对齐；普通手机保留 20 的设计留白。
+    final double sideMargin = AppBreakpoints.hasRightSidebar(context) ? 0 : 20;
+    return RightBarInsetPadding(
+      child: DuoBarInset(
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          decoration: const BoxDecoration(color: Colors.white),
+          child: SafeArea(
+            top: false,
+            right: false,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: Center(
+                child: GestureDetector(
+                  onTap: () => _handleExchange(context, ref),
+                  child: Container(
+                    width: double.infinity,
+                    margin: EdgeInsets.symmetric(horizontal: sideMargin),
+                    height: 42,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(999),
+                      gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [AppColors.serviceCtaGradStart, AppColors.primary]),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        '立即兑换',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -74,7 +89,7 @@ class BottomActionBar extends ConsumerWidget {
     if (product.productType == CreditProductType.serviceCouponSale) {
       final serviceCouponId = product.serviceCoupon?.couponConfigId ?? int.tryParse(effectiveId) ?? 0;
       if (serviceCouponId <= 0) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('服务券信息无效，请稍后重试')));
+        AppToast.show(context, '服务券信息无效，请稍后重试');
         return;
       }
       GoRouter.of(context).push(RouteNames.serviceCouponConfirmOrderPath(serviceCouponId: serviceCouponId, count: 1));

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../member/domain/repositories/member_repository.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 确认订单页顶部：返回按钮 + 收货地址信息。
 class MallConfirmOrderHeader extends StatelessWidget {
@@ -77,7 +78,7 @@ class MallConfirmOrderHeader extends StatelessWidget {
                   ),
                   GestureDetector(
                     onTap: onEditAddress,
-                    child: const Text('修改地址>', style: TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF213775))),
+                    child: const Text('修改地址>', style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.primary)),
                   ),
                 ],
               ),

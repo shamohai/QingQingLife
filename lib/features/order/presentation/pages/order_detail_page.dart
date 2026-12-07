@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_breakpoints.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/network/exceptions/exceptions.dart';
 import '../../../../core/providers/repository_providers.dart';
 import '../../../../core/widgets/app_image.dart';
@@ -15,7 +17,11 @@ import '../providers/all_orders_provider.dart';
 import '../providers/order_detail_provider.dart';
 import '../widgets/order_amount_text.dart';
 import '../widgets/order_card.dart' show showCancelOrderConfirmDialog;
+import '../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/utils/money.dart';
 
 /// 商城订单详情页。
 ///
@@ -82,11 +88,11 @@ class _OrderDetailScaffoldState extends ConsumerState<_OrderDetailScaffold> {
       if (ref.exists(allOrdersProvider)) {
         ref.read(allOrdersProvider.notifier).loadOrders();
       }
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('订单已取消')));
+      AppToast.show(context, '订单已取消');
     } catch (error) {
       if (!mounted) return;
       final message = error is NetworkException ? error.message : '请稍后重试';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('取消订单失败：$message')));
+      AppToast.show(context, '取消订单失败：$message');
     } finally {
       if (mounted) setState(() => _cancelling = false);
     }
@@ -110,34 +116,39 @@ class _BottomActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [BoxShadow(color: Color(0x18000000), blurRadius: 5, offset: Offset(0, -1))],
-      ),
-      child: SafeArea(
-        top: false,
-        child: SizedBox(
-          height: 80,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              GestureDetector(
-                onTap: onCancel,
-                child: Container(
-                  constraints: const BoxConstraints(minWidth: 96),
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(color: Color(0xFFF3F5F7), borderRadius: BorderRadius.all(Radius.circular(999))),
-                  child: const Text(
-                    '取消订单',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.black),
+    // Duo 竖栏模式下内容与正文卡片左右对齐；普通手机保持 14 的设计留白。
+    final double sidePadding = AppBreakpoints.hasRightSidebar(context) ? 0 : 14;
+    return DuoBarInset(
+      borderRadius: BorderRadius.circular(16),
+      child: Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          boxShadow: [BoxShadow(color: Color(0x18000000), blurRadius: 5, offset: Offset(0, -1))],
+        ),
+        child: SafeArea(
+          top: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                GestureDetector(
+                  onTap: onCancel,
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 96),
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(color: AppColors.servicePageBackground, borderRadius: BorderRadius.all(Radius.circular(999))),
+                    child: const Text(
+                      '取消订单',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.black),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 14),
-            ],
+                SizedBox(width: sidePadding),
+              ],
+            ),
           ),
         ),
       ),
@@ -146,7 +157,7 @@ class _BottomActionBar extends StatelessWidget {
 }
 
 PreferredSizeWidget _buildAppBar(BuildContext context) {
-  return AppPageHeader(
+  final header = AppPageHeader(
     title: '订单详情',
     onBack: () => context.pop(),
     backgroundColor: _OrderDetailTokens.headerStart,
@@ -155,16 +166,21 @@ PreferredSizeWidget _buildAppBar(BuildContext context) {
     height: kToolbarHeight,
     safeAreaTop: true,
   );
+  // 标题栏的浅蓝底不延伸进右侧竖栏，与 body 渐变背景同一条右边界
+  return PreferredSize(
+    preferredSize: header.preferredSize,
+    child: RightBarInsetPadding(child: header),
+  );
 }
 
 class _OrderDetailTokens {
-  static const pageBackground = Color(0xFFF3F5F7);
+  static const pageBackground = AppColors.servicePageBackground;
   static const headerStart = Color(0xFFE0E8FF);
-  static const headerEnd = Color(0xFFF3F5F7);
-  static const navy = Color(0xFF213775);
+  static const headerEnd = AppColors.servicePageBackground;
+  static const navy = AppColors.primary;
   static const muted = Color(0xFF8E8E97);
   static const divider = Color(0xFFE1E4DC);
-  static const accent = Color(0xFFFF2105);
+  static const accent = AppColors.serviceButtonRed;
 }
 
 class _OrderDetailBody extends StatelessWidget {
@@ -173,24 +189,27 @@ class _OrderDetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.center, colors: [_OrderDetailTokens.headerStart, _OrderDetailTokens.headerEnd]),
-      ),
-      // 背景铺满到底，内容让开 iPhone Duo 的右侧竖栏
-      child: SafeArea(
-        top: false,
-        child: CustomScrollView(
-          physics: const ClampingScrollPhysics(),
-          slivers: [
-            SliverToBoxAdapter(child: _StatusHeader(detail: detail)),
-            if (detail.timeline.isNotEmpty)
-              SliverToBoxAdapter(child: _LogisticsCard(detail: detail))
-            else if (_hasAddress(detail.address))
-              SliverToBoxAdapter(child: _AddressCard(address: detail.address)),
-            SliverToBoxAdapter(child: _OrderContentCard(detail: detail)),
-            SliverToBoxAdapter(child: SizedBox(height: 28)),
-          ],
+    // 顶部渐变背景与标题栏一样止于右侧竖栏左侧；让位后子树右侧 padding 已被移除，
+    // 内层 SafeArea 不会再对同一竖栏让一次
+    return RightBarInsetPadding(
+      child: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.center, colors: [_OrderDetailTokens.headerStart, _OrderDetailTokens.headerEnd]),
+        ),
+        child: SafeArea(
+          top: false,
+          child: CustomScrollView(
+            physics: const ClampingScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(child: _StatusHeader(detail: detail)),
+              if (detail.timeline.isNotEmpty)
+                SliverToBoxAdapter(child: _LogisticsCard(detail: detail))
+              else if (_hasAddress(detail.address))
+                SliverToBoxAdapter(child: _AddressCard(address: detail.address)),
+              SliverToBoxAdapter(child: _OrderContentCard(detail: detail)),
+              SliverToBoxAdapter(child: SizedBox(height: 28)),
+            ],
+          ),
         ),
       ),
     );
@@ -210,7 +229,7 @@ class _StatusHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final showPaymentHint = detail.backendStateCode == 30 && detail.waitPay;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 11, 16, 21),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 11, AppSpacing.compactPageMargin, 21),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -256,7 +275,7 @@ class _AddressCard extends StatelessWidget {
     final region = [address.province, address.city, address.district].where((value) => value.isNotEmpty).join(' ');
     final detailText = address.detail.isNotEmpty ? address.detail : address.fullAddress;
     return _CardShell(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      margin: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 0, AppSpacing.compactPageMargin, 8),
       padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -313,7 +332,7 @@ class _OrderContentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _CardShell(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+      margin: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 0, AppSpacing.compactPageMargin, 8),
       padding: const EdgeInsets.fromLTRB(10, 13, 10, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -336,10 +355,10 @@ class _OrderContentCard extends StatelessWidget {
           if (detail.paySerialNumber != null) _MetaRow(label: '交易单号', value: detail.paySerialNumber!),
           if (detail.payTypeName != null) _MetaRow(label: '支付方式', value: detail.payTypeName!),
           if ((detail.orderTypeLabel ?? '').isNotEmpty) _MetaRow(label: '订单类型', value: detail.orderTypeLabel!),
-          if (_hasDate(detail.createTime)) _MetaRow(label: '下单时间', value: _formatDate(detail.createTime)),
-          if (detail.payTime != null) _MetaRow(label: '付款时间', value: _formatDate(detail.payTime!)),
-          if (detail.shipTime != null) _MetaRow(label: '发货时间', value: _formatDate(detail.shipTime!)),
-          if (detail.receiveTime != null) _MetaRow(label: '收货时间', value: _formatDate(detail.receiveTime!)),
+          if (_hasDate(detail.createTime)) _MetaRow(label: '下单时间', value: AppDateFormat.dateTime(detail.createTime)),
+          if (detail.payTime != null) _MetaRow(label: '付款时间', value: AppDateFormat.dateTime(detail.payTime)),
+          if (detail.shipTime != null) _MetaRow(label: '发货时间', value: AppDateFormat.dateTime(detail.shipTime)),
+          if (detail.receiveTime != null) _MetaRow(label: '收货时间', value: AppDateFormat.dateTime(detail.receiveTime)),
         ],
       ),
     );
@@ -347,7 +366,7 @@ class _OrderContentCard extends StatelessWidget {
 
   bool _hasDate(DateTime date) => date.millisecondsSinceEpoch != 0;
 
-  String _money(int cents) => '¥${(cents / 100).toStringAsFixed(2)}';
+  String _money(int cents) => Money.formatCents(cents);
 
   String _moneyOrPoints(int cents, String? description, bool isCredit) {
     if (description != null && description.isNotEmpty && !description.startsWith('0')) return description;
@@ -475,7 +494,7 @@ class _LogisticsCard extends StatelessWidget {
     final latest = detail.timeline.isNotEmpty ? detail.timeline.last : null;
     final address = detail.address;
     return _CardShell(
-      margin: const EdgeInsets.fromLTRB(12, 11, 12, 18),
+      margin: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 11, AppSpacing.compactPageMargin, 18),
       padding: const EdgeInsets.fromLTRB(14, 13, 14, 15),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -671,7 +690,3 @@ class _MetaRow extends StatelessWidget {
   }
 }
 
-String _formatDate(DateTime date) {
-  return '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')} '
-      '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-}

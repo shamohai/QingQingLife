@@ -10,6 +10,7 @@ import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
 import '../providers/invoice_center_provider.dart';
 import '../widgets/invoice_card.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 发票中心页面
 ///
@@ -40,7 +41,7 @@ class _InvoiceCenterPageState extends ConsumerState<InvoiceCenterPage> {
     final state = ref.watch(invoiceCenterProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F5F7),
+      backgroundColor: AppColors.servicePageBackground,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,7 +98,7 @@ class _InvoiceCenterPageState extends ConsumerState<InvoiceCenterPage> {
     }
     return ListView.separated(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, 24),
       itemCount: filtered.length,
       separatorBuilder: (_, _) => const SizedBox(height: 12),
       itemBuilder: (context, index) => GestureDetector(
@@ -129,7 +130,7 @@ class _AppBarRow extends StatelessWidget {
         ),
         center: const Text(
           '发票中心',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C)),
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
         ),
       ),
     );
@@ -184,7 +185,7 @@ class _TabLabel extends StatelessWidget {
             style: TextStyle(
               fontSize: 16,
               fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-              color: isActive ? const Color(0xFF213775) : const Color(0xFF1A1D1C),
+              color: isActive ? AppColors.primary : AppColors.onSurface,
             ),
           ),
           const SizedBox(height: 4),
@@ -192,7 +193,7 @@ class _TabLabel extends StatelessWidget {
           Container(
             width: 24,
             height: 3,
-            decoration: BoxDecoration(color: isActive ? const Color(0xFF213775) : Colors.transparent, borderRadius: BorderRadius.circular(99)),
+            decoration: BoxDecoration(color: isActive ? AppColors.primary : Colors.transparent, borderRadius: BorderRadius.circular(99)),
           ),
         ],
       ),

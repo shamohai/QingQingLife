@@ -9,6 +9,8 @@ import 'package:qingqinglife/core/logging/app_logger.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 关于我们页（/member/about-us）
 ///
@@ -117,7 +119,7 @@ class _AboutUsPageState extends State<AboutUsPage> {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           stops: [0, 0.4, 0.65, 0.94],
-          colors: [Color(0xFFF3F5F7), Color(0xFFF3F5F7), Color(0xFFF2F4F6), Color(0xFFFFFFFF)],
+          colors: [AppColors.servicePageBackground, AppColors.servicePageBackground, Color(0xFFF2F4F6), Color(0xFFFFFFFF)],
         ),
       ),
     );
@@ -141,7 +143,7 @@ class _AboutUsPageState extends State<AboutUsPage> {
   /// 链接卡片：白色卡片（直角）+ 检查更新 / 用户服务协议 / 用户隐私政策
   Widget _buildLinkCard(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
       child: Container(
         color: Colors.white,
         child: Column(
@@ -160,9 +162,7 @@ class _AboutUsPageState extends State<AboutUsPage> {
   /// 阶段说明：版本发布流程尚未上线，点击后统一提示「当前已是最新版本」。
   /// 后续接入版本检查接口时，在此发起检查并复用 UpdateDialog 展示新版本。
   void _onCheckUpdate() {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('当前已是最新版本'), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, '当前已是最新版本');
   }
 
   Future<void> _openAgreement(BuildContext context, String url, String title) async {

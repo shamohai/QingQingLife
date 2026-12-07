@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
@@ -13,6 +14,7 @@ import '../providers/member_sign_in_provider.dart';
 import '../widgets/member_sign_in_calendar_grid.dart';
 import '../widgets/member_sign_in_milestone_track.dart';
 import '../widgets/member_sign_in_records.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 /// 会员签到页（/member/sign-in）
 ///
@@ -42,7 +44,7 @@ class _MemberSignInPageState extends ConsumerState<MemberSignInPage> {
   Future<void> _handleSignIn() async {
     final result = await ref.read(memberSignInProvider.notifier).signIn();
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(result?.message ?? '签到失败，请稍后重试'), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, result?.message ?? '签到失败，请稍后重试');
   }
 
   @override
@@ -117,17 +119,17 @@ class _MemberSignInPageState extends ConsumerState<MemberSignInPage> {
             _buildHeader(overview),
             const SizedBox(height: 21),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
               child: MemberSignInCalendarGrid(consecutiveDays: overview.consecutiveDays, days: overview.days),
             ),
             const SizedBox(height: 11),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
               child: MemberSignInMilestoneTrack(milestones: overview.milestones),
             ),
             const SizedBox(height: 11),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
               child: MemberSignInRecords(records: overview.records),
             ),
           ],

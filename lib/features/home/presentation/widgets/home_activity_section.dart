@@ -214,7 +214,7 @@ class _ActivityCardState extends ConsumerState<_ActivityCard> {
                         height: 4,
                         margin: const EdgeInsets.only(left: 2),
                         decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFF0088FF) : Colors.white,
+                          color: isSelected ? AppColors.serviceProjectBlue : Colors.white,
                           borderRadius: BorderRadius.zero, // 直角 (0dp 圆角)
                         ),
                       );
@@ -246,7 +246,7 @@ class _ActivityCardState extends ConsumerState<_ActivityCard> {
                           //   child: const Center(
                           //     child: Text(
                           //       '立即参与',
-                          //       style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: Color(0xFF213775)),
+                          //       style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.primary),
                           //     ),
                           //   ),
                           // ),
@@ -277,9 +277,9 @@ class _ActivityCardState extends ConsumerState<_ActivityCard> {
                           //     child: isFullWidth
                           //         ? const Text(
                           //             '立即参与',
-                          //             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: Color(0xFF213775)),
+                          //             style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AppColors.primary),
                           //           )
-                          //         : const Icon(Icons.chevron_right, size: 18, color: Color(0xFF213775)),
+                          //         : const Icon(Icons.chevron_right, size: 18, color: AppColors.primary),
                           //   ),
                           // ),
                         ],
@@ -295,7 +295,7 @@ class _ActivityCardState extends ConsumerState<_ActivityCard> {
   void _resolveImageAspectRatio(String url) {
     if (_resolvedAspectRatios.containsKey(url)) return;
 
-    final ImageProvider imageProvider = url.startsWith('assets/') ? AssetImage(url) : NetworkImage(url);
+    final ImageProvider imageProvider = appImageProvider(url);
     final stream = imageProvider.resolve(const ImageConfiguration());
     late final ImageStreamListener listener;
     listener = ImageStreamListener(

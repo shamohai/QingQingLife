@@ -16,7 +16,7 @@ class PointsRecordItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final isIncome = record.change > 0;
     final amountText = record.change > 0 ? '+${NumberFormat('#,###').format(record.change)}积分' : '${NumberFormat('#,###').format(record.change)}积分';
-    final amountColor = const Color(0xFFFF2105);
+    const amountColor = AppColors.serviceButtonRed;
     final timeText = record.actionTimeText;
 
     return Row(
@@ -77,7 +77,7 @@ class _TypeIcon extends StatelessWidget {
       width: 24,
       height: 24,
       decoration: BoxDecoration(color: isIncome ? const Color(0xFFE8F5E9) : const Color(0xFFFFEBEE), borderRadius: BorderRadius.circular(4)),
-      child: Icon(isIncome ? Icons.arrow_downward : Icons.arrow_upward, size: 16, color: isIncome ? const Color(0xFF4CAF50) : const Color(0xFFFF2105)),
+      child: Icon(isIncome ? Icons.arrow_downward : Icons.arrow_upward, size: 16, color: isIncome ? const Color(0xFF4CAF50) : AppColors.serviceButtonRed),
     );
   }
 }

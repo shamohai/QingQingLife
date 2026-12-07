@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/models/member_rank_models.dart';
 
 import '../../../../core/network/api_response.dart';
@@ -90,9 +89,9 @@ class UserProfileState {
   final bool hasLoaded;
 
   const UserProfileState({
-    this.nickname = '青轻用户_9527',
+    this.nickname = '',
     this.avatarUrl,
-    this.phoneMasked = '150****9999',
+    this.phoneMasked = '',
     required this.points,
     required this.couponCount,
     this.expiringPoints,
@@ -103,7 +102,7 @@ class UserProfileState {
     this.address,
     this.ranks = const [],
     this.memberLevel = 0,
-    this.levelName = '未登录',
+    this.levelName = '',
     this.levelIconUrl = '',
     this.unreadMessageCount = 0,
     this.avatarPreviewBytes,
@@ -180,7 +179,7 @@ final userProfileProvider = NotifierProvider<UserProfileNotifier, UserProfileSta
 
 /// 用户 UID（真实接口 /api/sys/user/info 的 userrid），加载失败或未登录时为空串
 final memberUidProvider = FutureProvider<String>((ref) async {
-  final resp = await ref.read(authProvider.notifier).getCurrentUser();
+  final resp = await ref.read(authRepositoryProvider).getCurrentUser();
   return resp.success ? (resp.data?.id ?? '') : '';
 });
 
@@ -228,7 +227,7 @@ class UserProfileNotifier extends Notifier<UserProfileState> {
       String? address = state.address;
       int tianyoudeValue = state.tianyoudeValue;
 
-      final authResp = await ref.read(authProvider.notifier).getCurrentUser();
+      final authResp = await ref.read(authRepositoryProvider).getCurrentUser();
       if (authResp.success && authResp.data != null) {
         final UserInfo u = authResp.data!;
         nickname = u.nickname.isNotEmpty ? u.nickname : nickname;
@@ -332,7 +331,7 @@ class UserProfileNotifier extends Notifier<UserProfileState> {
 
     state = state.withAvatarPreview(bytes);
     try {
-      final authResponse = await ref.read(authProvider.notifier).getCurrentUser();
+      final authResponse = await ref.read(authRepositoryProvider).getCurrentUser();
       final avatarUrl = authResponse.data?.avatarUrl;
       if (authResponse.success && avatarUrl != null) {
         state = state.withAvatarUrl(avatarUrl);

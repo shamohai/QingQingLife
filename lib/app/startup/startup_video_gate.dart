@@ -64,6 +64,10 @@ class _StartupVideoGateState extends State<StartupVideoGate> {
 
       if (localFile != null) {
         try {
+          // 热更视频服务是条件导入：io 平台返回 File，Web 走 stub 返回 dynamic。
+          // 这里不能用 dart:io 的 File 做类型标注，否则 Web 无法编译，
+          // 所以对 localFile 的访问保留动态调用。
+          // ignore: avoid_dynamic_calls
           AppLogger.debug('使用热更新视频文件: ${localFile.path}', module: 'startup_video_gate');
           controller = VideoPlayerController.file(localFile);
           await controller.initialize();

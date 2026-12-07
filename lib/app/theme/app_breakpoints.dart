@@ -25,6 +25,13 @@ abstract final class AppBreakpoints {
     return inset >= verticalBarMinInset ? inset : 0.0;
   }
 
+  /// 是否处于 iPhone Duo 右侧竖栏模式（小屏或大屏右侧有竖栏，即 Case 1 与 Case 2）。
+  ///
+  /// 判定源自 iphone_duo 的 [BarEdgeScope]（`DuoScope` 已在 navigator 之上读取窗口 inset），
+  /// 不经过 `MediaQuery.padding`：即使 Header / BottomBar 已被 `SafeArea` 让开，仍能识别竖栏。
+  /// 状态栏回到顶部（Case 3）或普通安卓 / 苹果手机返回 false。
+  static bool hasRightSidebar(BuildContext context) => context.barEdge == BarEdge.right;
+
   /// 根据可用宽度返回网格列数。宽度应取父容器实际约束（LayoutBuilder 的 maxWidth）。
   static int getGridCrossAxisCountByWidth(double width, {int compactCount = 2, int mediumCount = 3, int expandedCount = 4}) {
     if (width < compact) return compactCount;

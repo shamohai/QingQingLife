@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../../../core/widgets/app_image.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 积分商城 Banner（全宽插画，可轮播，浮在页面顶部）
 class PointsBanner extends StatefulWidget {
@@ -120,7 +121,7 @@ class _PointsBannerState extends State<PointsBanner> {
             child: IgnorePointer(
               child: Container(
                 decoration: const BoxDecoration(
-                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x0D9D9D9D), Color(0xFFF3F5F7)]),
+                  gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x0D9D9D9D), AppColors.servicePageBackground]),
                 ),
               ),
             ),
@@ -151,7 +152,7 @@ class _PointsBannerState extends State<PointsBanner> {
                         duration: const Duration(milliseconds: 200),
                         width: isActive ? 30 : 30,
                         height: 3,
-                        decoration: BoxDecoration(color: isActive ? const Color(0xFF0088FF) : Colors.white, borderRadius: BorderRadius.zero),
+                        decoration: BoxDecoration(color: isActive ? AppColors.serviceProjectBlue : Colors.white, borderRadius: BorderRadius.zero),
                       ),
                     ),
                   );

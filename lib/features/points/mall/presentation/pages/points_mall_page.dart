@@ -13,6 +13,7 @@ import '../widgets/points_balance_card.dart';
 import '../widgets/points_category_tab_bar.dart';
 import '../widgets/points_floating_buttons.dart';
 import '../widgets/credit_product_list_panel.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 class PointsMallPage extends ConsumerStatefulWidget {
   const PointsMallPage({super.key});
@@ -52,7 +53,7 @@ class _PointsMallPageState extends ConsumerState<PointsMallPage> {
     final productsAsync = ref.watch(creditProductCategoryProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF213775),
+      backgroundColor: AppColors.primary,
       body: Stack(
         children: [
           NotificationListener<ScrollNotification>(
@@ -123,7 +124,7 @@ class _PointsMallPageState extends ConsumerState<PointsMallPage> {
                     child: ClipRRect(
                       borderRadius: const BorderRadius.only(topLeft: Radius.circular(8), topRight: Radius.circular(8)),
                       child: Container(
-                        color: const Color(0xFF213775),
+                        color: AppColors.primary,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [

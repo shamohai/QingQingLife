@@ -91,8 +91,13 @@ class AllOrdersNotifier extends Notifier<AllOrdersState> {
     return _fetch();
   }
 
-  Future<void> loadMore() {
+  /// 加载下一页。
+  ///
+  /// [auto] 为 true 表示由滚动触底触发：上一次请求失败后不再自动重试，
+  /// 避免接口异常时滚动反复发起同一请求。用户点击「加载更多」时传 false。
+  Future<void> loadMore({bool auto = false}) {
     if (state.isLoading || state.isLoadingMore || !state.hasMore) return Future.value();
+    if (auto && (state.error != null || state.failedToLoadMore)) return Future.value();
     return _fetch(append: true);
   }
 
@@ -136,17 +141,21 @@ class AllOrdersNotifier extends Notifier<AllOrdersState> {
       }
       final result = response.data!;
       final orders = append ? [...state.orders] : <OrderListOrder>[];
+      final beforeCount = orders.length;
       final ids = orders.map((order) => order.id).whereType<String>().toSet();
       for (final order in result.orders) {
         if (order.id == null || ids.add(order.id!)) orders.add(order);
       }
+      // 本页没有带来任何新订单（空页或全部重复）即视为已到底，
+      // 避免后端 total 虚高或重复返回时不停请求下一页
+      final addedCount = orders.length - beforeCount;
       state = state.copyWith(
         orders: List.unmodifiable(orders),
         isLoading: false,
         isLoadingMore: false,
         page: page,
         total: result.total,
-        hasMore: result.hasMore,
+        hasMore: addedCount > 0 && result.hasMore,
       );
     } catch (error) {
       if (!ref.mounted || request != _requestVersion) return;

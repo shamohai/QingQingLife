@@ -3,12 +3,16 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/widgets/duo_bar_inset.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../member/presentation/providers/user_profile_provider.dart';
 import '../../domain/models/notification_models.dart';
 import '../providers/notification_list_provider.dart';
@@ -55,7 +59,8 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
     if (!_scrollController.hasClients) return;
     final position = _scrollController.position;
     if (position.pixels >= position.maxScrollExtent - 200) {
-      ref.read(notificationListProvider.notifier).loadMore();
+      // 滚动触底自动加载：失败后由 provider 拦截重试，避免接口异常时反复请求
+      ref.read(notificationListProvider.notifier).loadMore(auto: true);
     }
   }
 
@@ -68,35 +73,43 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
       value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         backgroundColor: AppColors.notificationPageBackground,
-        body: Column(
-          children: [
-            // ── 顶部区块：返回栏 + 类型入口 ─────────────────────────
-            _buildHeader(state, notifier),
+        // 整页让开 iPhone Duo 右侧竖栏：顶部区块、列表卡片与滚动条右边界统一对齐。
+        // 让位后右侧 padding 从子树移除，内层 SafeArea 不会对同一竖栏再让一次。
+        body: RightBarInsetPadding(
+          child: Column(
+            children: [
+              // ── 顶部区块：返回栏 + 类型入口 ─────────────────────────
+              _buildHeader(state, notifier),
 
-            // ── 通知列表区 ─────────────────────────────────────────
-            Expanded(
-              child: RefreshIndicator(onRefresh: () => notifier.load(), child: _buildBody(state, notifier)),
-            ),
-          ],
+              // ── 通知列表区 ─────────────────────────────────────────
+              Expanded(
+                child: RefreshIndicator(onRefresh: () => notifier.load(), child: _buildBody(state, notifier)),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildHeader(NotificationListState state, NotificationListNotifier notifier) {
-    return Container(
-      width: double.infinity,
-      color: AppColors.notificationPanelBackground,
-      child: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            _buildAppBar(state, notifier),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 0, AppSpacing.compactPageMargin, 10),
-              child: NotificationTypeTabs(selected: state.selectedTypeValue, stats: state.typeStats, onSelect: notifier.selectType),
-            ),
-          ],
+    // Duo 竖栏模式下顶部区块与正文卡片同宽内缩，普通手机保持通栏
+    final bool duoBarMode = AppBreakpoints.hasRightSidebar(context);
+    return DuoBarInset(
+      child: Container(
+        width: double.infinity,
+        color: AppColors.notificationPanelBackground,
+        child: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              _buildAppBar(state, notifier),
+              Padding(
+                padding: EdgeInsets.fromLTRB(duoBarMode ? 0 : AppSpacing.compactPageMargin, 0, duoBarMode ? 0 : AppSpacing.compactPageMargin, 10),
+                child: NotificationTypeTabs(selected: state.selectedTypeValue, stats: state.typeStats, onSelect: notifier.selectType),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -147,8 +160,7 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
       ref.read(userProfileProvider.notifier).clearUnreadMessageCount();
     }
     if (!mounted) return;
-    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
-    messenger.showSnackBar(SnackBar(content: Text(success ? '已全部标为已读' : '操作失败，请稍后重试'), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, success ? '已全部标为已读' : '操作失败，请稍后重试');
   }
 
   /// 列表区：加载 / 错误 / 空 / 内容四种状态（均支持下拉刷新）
@@ -166,7 +178,7 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
     return ListView.separated(
       controller: _scrollController,
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, 24 + MediaQuery.paddingOf(context).bottom),
+      padding: EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, 24 + MediaQuery.paddingOf(context).bottom),
       // 底部追加一个加载更多的占位项
       itemCount: state.messages.length + (state.loadingMore ? 1 : 0),
       separatorBuilder: (_, _) => const SizedBox(height: 10),
@@ -188,8 +200,7 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
 
   /// 点击详情：先标记已读，再打开弹窗展示全部字段
   Future<void> _openDetail(NotificationMessage message, String typeName) async {
-    final notifier = ref.read(notificationListProvider.notifier);
-    notifier.markAsRead(message);
+    ref.read(notificationListProvider.notifier).markAsRead(message);
     await NotificationDetailDialog.show(context, message: message, typeName: typeName);
   }
 

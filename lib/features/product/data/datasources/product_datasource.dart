@@ -11,14 +11,14 @@ import '../../domain/repositories/product_repository.dart';
 
 /// 统一商品数据源（实现 ProductRepository 与 ProductDetailContentRepository 接口）
 class ProductDataSource implements ProductRepository, ProductDetailContentRepository {
-  final ApiClient? _apiClient;
+  final ApiClient _apiClient;
 
-  ProductDataSource({this._apiClient});
+  ProductDataSource({required this._apiClient});
 
   // ── 首页轮播图 ──────────────────────────────────────────────────────────────
   @override
   Future<ApiResponse<List<CarouselBanner>>> getCarouselList({required CarouselType type}) async {
-    final response = await _apiClient!.post<CarouselListData>(
+    final response = await _apiClient.post<CarouselListData>(
       '/api/common/v3/getcarousellist',
       data: <String, dynamic>{'type': type.value},
       fromJson: (dynamic json) => CarouselListData.fromJson(json as Map<String, dynamic>),
@@ -30,7 +30,7 @@ class ProductDataSource implements ProductRepository, ProductDetailContentReposi
   // ── 首页 4 个模块接口 (POST /api/common/app/gethomeinfo) ───────────────────────
   @override
   Future<ApiResponse<HomeProductData>> getHomeProductData() async {
-    final response = await _apiClient!.post<HomeInfoModel>(
+    final response = await _apiClient.post<HomeInfoModel>(
       '/api/common/app/gethomeinfo',
       fromJson: (dynamic json) => HomeInfoModel.fromJson(json as Map<String, dynamic>),
     );

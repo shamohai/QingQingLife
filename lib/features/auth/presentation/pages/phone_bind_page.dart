@@ -12,6 +12,8 @@ import '../../../../app/router/auth_redirect.dart';
 import '../../../../app/router/route_names.dart';
 import '../providers/auth_provider.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 绑定手机号页（微信授权后补手机号）
 ///
@@ -36,8 +38,8 @@ class _PhoneBindPageState extends ConsumerState<PhoneBindPage> {
   bool _submitting = false;
   Timer? _countdownTimer;
 
-  static const Color _buttonBlue = Color(0xFF213775);
-  static const Color _linkBlue = Color(0xFF0088FF);
+  static const Color _buttonBlue = AppColors.primary;
+  static const Color _linkBlue = AppColors.serviceProjectBlue;
   static const Color _textGray = Color(0xFF8E8E93);
   static const Color _inputBorder = Color(0x1A213775); // #213775 @ 10%
 
@@ -68,9 +70,7 @@ class _PhoneBindPageState extends ConsumerState<PhoneBindPage> {
   }
 
   void _showToast(String msg) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating));
+    AppToast.show(context, msg);
   }
 
   void _startCountdown() {

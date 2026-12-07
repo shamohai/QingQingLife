@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/analytics/umeng_analytics.dart';
 import 'providers/theme_provider.dart';
+import 'providers/user_session_cleanup.dart';
 import 'router/app_router.dart';
 import 'router/window_rail_buttons.dart';
 import 'theme/app_theme.dart';
@@ -54,6 +55,9 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final themeMode = ref.watch(themeProvider);
     final router = ref.watch(appRouter);
+
+    // 退出登录 / 401 失效时清理账号维度的 Provider 缓存，避免换账号后看到上个账号的数据
+    ref.watch(userSessionCleanupProvider);
 
     // 仅 apk 升级会返回结果；纯热更新在 appUpdateProvider 中已被过滤，不弹窗
     ref.listen(appUpdateProvider, (previous, next) {

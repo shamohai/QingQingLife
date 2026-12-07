@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../providers/user_profile_provider.dart';
 import '../widgets/account_security_card.dart';
@@ -77,7 +79,14 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
             ),
 
             // ── 底部操作栏（固定，不随内容滚动）────────────────────────
-            Positioned(left: 0, right: rightInset, bottom: 0, child: _buildBottomBar(context)),
+            // 让位交给 RightBarInsetPadding：它会把右侧 padding 从子树移除，
+            // 内层 SafeArea 因此不会对同一竖栏再让一次（否则按钮会被挤窄并左偏）。
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: RightBarInsetPadding(child: DuoBarInset(child: _buildBottomBar(context))),
+            ),
           ],
         ),
       ),
@@ -124,7 +133,7 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
       children: [
         const Padding(
           // 卡片上沿与头像上沿的距离（设计稿：头像顶 162.7 → 卡片顶 212.5）
-          padding: EdgeInsets.fromLTRB(14, 49.8, 14, 0),
+          padding: EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 49.8, AppSpacing.compactPageMargin, 0),
           child: AccountSecurityCard(),
         ),
         _buildAvatar(state),
@@ -145,6 +154,10 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
 
   /// 底部操作栏：修改个人信息（渐变）
   Widget _buildBottomBar(BuildContext context) {
+    // Duo 竖栏模式下按钮与正文卡片左右对齐：整条底栏内缩 Body 边距，
+    // 并放开 240 的固定宽度；普通手机保持居中定宽的原有设计。
+    final bool duoBarMode = AppBreakpoints.hasRightSidebar(context);
+    final double sidePadding = duoBarMode ? 0 : 13;
     return Container(
       decoration: const BoxDecoration(
         color: Color(0xFFDFEBFF),
@@ -153,10 +166,10 @@ class _PersonalInfoPageState extends ConsumerState<PersonalInfoPage> {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
+          padding: EdgeInsets.fromLTRB(sidePadding, 11, sidePadding, 11),
           child: Center(
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 240),
+              constraints: BoxConstraints(maxWidth: duoBarMode ? double.infinity : 240),
               child: SizedBox(width: double.infinity, child: _buildEditInfoButton(context)),
             ),
           ),

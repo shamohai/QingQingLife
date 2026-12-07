@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/auth_redirect.dart';
 import '../../../../app/config/app_config.dart';
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -13,8 +14,10 @@ import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
+import '../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../providers/share_cart_template_detail_provider.dart';
+import '../../domain/models/share_cart_template_detail_model.dart';
 
 /// 购酒享服务模板详情页面
 ///
@@ -93,13 +96,13 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
   }
 
   /// 主体内容：Banner + 白色信息卡片 + 详情富文本 + 客服信息区
-  Widget _buildBody(dynamic detail, double bottomInset) {
-    final headImg = detail.headImg as String;
-    final requirements = detail.requirements as String;
-    final descriptionHtml = detail.descriptionHtml as String;
-    final serviceQrImg = detail.serviceQrImg as String;
-    final contactRemark = detail.contactRemark as String;
-    final contacttPhone = detail.contacttPhone as String;
+  Widget _buildBody(ShareCartTemplateDetail detail, double bottomInset) {
+    final headImg = detail.headImg;
+    final requirements = detail.requirements;
+    final descriptionHtml = detail.descriptionHtml;
+    final serviceQrImg = detail.serviceQrImg;
+    final contactRemark = detail.contactRemark;
+    final contacttPhone = detail.contacttPhone;
 
     return CustomScrollView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -110,7 +113,7 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
             builder: (context, constraints) {
               final bannerHeight = (constraints.maxWidth - 28) * (230 / 414);
               return Container(
-                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                margin: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.md)),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(AppRadius.sm),
@@ -126,7 +129,7 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
         ),
         // ── Section B: 白色信息卡片 ──
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, 0),
           sliver: SliverToBoxAdapter(
             child: Container(
               decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.sm)),
@@ -177,7 +180,7 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
         // ── Section C: 客服信息区 ──
         if (serviceQrImg.isNotEmpty || contacttPhone.isNotEmpty)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, 0),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, 0),
             sliver: SliverToBoxAdapter(
               child: Container(
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.sm)),
@@ -273,40 +276,45 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
   }
 
   /// 底部固定操作栏：白色背景 + 向上阴影 + 渐变胶囊按钮
-  Widget _buildBottomBar(BuildContext context, dynamic detail) {
-    final headImg = detail.headImg as String;
+  Widget _buildBottomBar(BuildContext context, ShareCartTemplateDetail detail) {
+    final headImg = detail.headImg;
     final cartId = detail.cartInfo?.cartId ?? 0;
+    // Duo 竖栏模式下按钮与正文卡片左右对齐；普通手机保持 30 的设计留白。
+    final double sidePadding = AppBreakpoints.hasRightSidebar(context) ? 0 : 30;
 
-    return SafeArea(
-      top: false,
-      bottom: true,
-      child: Container(
-        height: 80,
-        decoration: const BoxDecoration(
-          color: Colors.white,
-          boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
-        ),
-        child: Center(
-          // 横向 30 的留白取代原先按整屏宽计算的 btnWidth，竖栏让开后按钮仍随可用宽度自适应
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 30),
-            child: GestureDetector(
-              onTap: () => _onAddToCartTap(context, ref, headImg, cartId),
-              child: Container(
-                width: double.infinity,
-                height: 51,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.round),
-                  gradient: const LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [AppColors.serviceTabActive, AppColors.serviceCtaGradStart],
+    return DuoBarInset(
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: SafeArea(
+        top: false,
+        bottom: true,
+        child: Container(
+          height: 80,
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
+          ),
+          child: Center(
+            // 横向 30 的留白取代原先按整屏宽计算的 btnWidth，竖栏让开后按钮仍随可用宽度自适应
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: sidePadding),
+              child: GestureDetector(
+                onTap: () => _onAddToCartTap(context, ref, headImg, cartId),
+                child: Container(
+                  width: double.infinity,
+                  height: 51,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(AppRadius.round),
+                    gradient: const LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [AppColors.serviceTabActive, AppColors.serviceCtaGradStart],
+                    ),
                   ),
-                ),
-                child: const Center(
-                  child: Text(
-                    '立即加购',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white),
+                  child: const Center(
+                    child: Text(
+                      '立即加购',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white),
+                    ),
                   ),
                 ),
               ),

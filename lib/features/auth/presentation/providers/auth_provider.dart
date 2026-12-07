@@ -31,6 +31,17 @@ class AuthNotifier extends Notifier<AuthStatus> {
       _authSubscriber?.cancel();
       _authSubscriber = null;
     });
+
+    // 会话被动失效（HTTP 401 触发的 handleUnauthorized）时同步登录态，
+    // 否则页面仍按“已登录”渲染，用户会看到到处报错却退不出去。
+    // 主动 logout 走 loading 分支，这里跳过以免打断它自己的收尾流程。
+    ref.listen<SessionState>(sessionProvider, (previous, next) {
+      final sessionEnded = previous == SessionState.authenticated && next == SessionState.unauthenticated;
+      if (sessionEnded && state != AuthStatus.loading && state != AuthStatus.unauthenticated) {
+        state = AuthStatus.unauthenticated;
+      }
+    });
+
     return AuthStatus.initial;
   }
 
@@ -107,7 +118,7 @@ class AuthNotifier extends Notifier<AuthStatus> {
       final response = await _repository.loginWithWeChatCode(code: code);
       if (response.success) {
         final result = response.data!;
-        await _session.login(result.accessToken, refreshToken: result.refreshToken);
+        await _session.login(result.accessToken);
         await _onLoginSuccess();
       } else if (response.code == 295) {
         await _session.savePendingWechatCode(code);
@@ -131,7 +142,7 @@ class AuthNotifier extends Notifier<AuthStatus> {
     final response = await _repository.loginWithPhone(phone: phone, code: code);
     if (response.success) {
       final result = response.data!;
-      await _session.login(result.accessToken, refreshToken: result.refreshToken);
+      await _session.login(result.accessToken);
       await _onLoginSuccess();
     } else {
       state = AuthStatus.unauthenticated;
@@ -144,7 +155,7 @@ class AuthNotifier extends Notifier<AuthStatus> {
     final response = await _repository.phoneBind(phone: phone, code: code, wechatCode: wechatCode ?? '');
     if (response.success) {
       final result = response.data!;
-      await _session.login(result.accessToken, refreshToken: result.refreshToken);
+      await _session.login(result.accessToken);
       await _session.clearPendingWechatCode();
       await _onLoginSuccess();
     } else {
@@ -226,6 +237,5 @@ class AuthNotifier extends Notifier<AuthStatus> {
   }
 
   Future<ApiResponse<UserInfo>> getCurrentUser() async => _repository.getCurrentUser();
-  Future<ApiResponse<String>> refreshToken() async => _repository.refreshToken();
   Future<bool> isLoggedIn() async => _repository.isLoggedIn();
 }

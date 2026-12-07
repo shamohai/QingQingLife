@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/utils/money.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 商城订单提交成功页所需的展示数据。
 ///
@@ -42,7 +45,7 @@ class MallPaymentSuccessPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final payment = data;
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F5F7),
+      backgroundColor: AppColors.servicePageBackground,
       body: SafeArea(
         bottom: false,
         child: payment == null
@@ -51,7 +54,7 @@ class MallPaymentSuccessPage extends StatelessWidget {
                 children: [
                   const _TopGradient(),
                   SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(12, 52, 12, 32),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 52, AppSpacing.compactPageMargin, 32),
                     child: Column(
                       children: [
                         _SuccessHeader(data: payment),
@@ -140,12 +143,12 @@ class _SuccessHeader extends StatelessWidget {
           TextSpan(
             children: [
               const TextSpan(text: '¥', style: TextStyle(fontSize: 24, height: 1)),
-              TextSpan(text: (data.amountCents / 100).toStringAsFixed(2), style: const TextStyle(fontSize: 40, height: 1)),
+              TextSpan(text: Money.formatCents(data.amountCents, currency: ''), style: const TextStyle(fontSize: 40, height: 1)),
             ],
           ),
         ),
         const SizedBox(height: 8),
-        Text('已减免${(data.discountCents / 100).toStringAsFixed(0)}元', style: const TextStyle(fontSize: 16, height: 1.4, color: Color(0xFFFF2105))),
+        Text('已减免${Money.formatCentsWhole(data.discountCents, currency: '')}元', style: const TextStyle(fontSize: 16, height: 1.4, color: AppColors.serviceButtonRed)),
       ],
     );
   }
@@ -241,12 +244,12 @@ class _OutlineButton extends StatelessWidget {
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
           padding: EdgeInsets.zero,
-          side: const BorderSide(color: Color(0xFF213775)),
+          side: const BorderSide(color: AppColors.primary),
           shape: const StadiumBorder(),
         ),
         child: Text(
           label,
-          style: const TextStyle(fontSize: 18, height: 1, fontWeight: FontWeight.w500, color: Color(0xFF213775)),
+          style: const TextStyle(fontSize: 18, height: 1, fontWeight: FontWeight.w500, color: AppColors.primary),
         ),
       ),
     );

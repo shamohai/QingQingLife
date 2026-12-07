@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_radius.dart';
 import '../../domain/repositories/invoice_repository.dart';
+import '../../../../core/utils/app_date_format.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 发票卡片
 ///
@@ -36,7 +38,7 @@ class InvoiceCard extends StatelessWidget {
                   invoice.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1A1D1C)),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.onSurface),
                 ),
               ),
               const SizedBox(width: 8),
@@ -56,13 +58,13 @@ class InvoiceCard extends StatelessWidget {
             child: Row(
               children: [
                 Text(
-                  _formatTime(invoice.createTime),
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: Color(0xFF213775)),
+                  AppDateFormat.dateTimeSeconds(invoice.createTime),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: AppColors.primary),
                 ),
                 const Spacer(),
                 const Text(
                   '开票金额:',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF1A1D1C)),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: AppColors.onSurface),
                 ),
                 const SizedBox(width: 4),
                 _AmountText(amountCents: invoice.amountCents),
@@ -74,14 +76,6 @@ class InvoiceCard extends StatelessWidget {
     );
   }
 
-  static String _formatTime(DateTime time) {
-    final mm = time.month.toString().padLeft(2, '0');
-    final dd = time.day.toString().padLeft(2, '0');
-    final hh = time.hour.toString().padLeft(2, '0');
-    final mi = time.minute.toString().padLeft(2, '0');
-    final ss = time.second.toString().padLeft(2, '0');
-    return '${time.year}-$mm-$dd $hh:$mi:$ss';
-  }
 }
 
 // ── 状态徽章（待开票=浅蓝底深蓝字 / 已开票=深蓝底白字） ──────────────────
@@ -96,7 +90,7 @@ class _StatusBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: isInvoiced ? const Color(0xFF213775) : const Color(0xFFE9EEF8),
+        color: isInvoiced ? AppColors.primary : const Color(0xFFE9EEF8),
         borderRadius: const BorderRadius.only(topLeft: Radius.circular(AppRadius.sm), bottomLeft: Radius.circular(AppRadius.sm)),
       ),
       child: Row(
@@ -104,10 +98,10 @@ class _StatusBadge extends StatelessWidget {
         children: [
           Text(
             status.label,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: isInvoiced ? Colors.white : const Color(0xFF213775)),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: isInvoiced ? Colors.white : AppColors.primary),
           ),
           const SizedBox(width: 2),
-          Icon(Icons.chevron_right, size: 14, color: isInvoiced ? Colors.white : const Color(0xFF213775)),
+          Icon(Icons.chevron_right, size: 14, color: isInvoiced ? Colors.white : AppColors.primary),
         ],
       ),
     );

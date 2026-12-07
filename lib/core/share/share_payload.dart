@@ -35,8 +35,7 @@ class SharePayload {
   static Uri _cleanShareUri(Uri uri) {
     const keysToRemove = {'lnglat', 'province', 'accesstoken', 't', 'area'};
 
-    final cleanedQuery = Map<String, String>.from(uri.queryParameters);
-    cleanedQuery.removeWhere((key, _) => keysToRemove.contains(key.toLowerCase()));
+    final cleanedQuery = Map<String, String>.from(uri.queryParameters)..removeWhere((key, _) => keysToRemove.contains(key.toLowerCase()));
 
     String? cleanedFragment = uri.fragment;
     if (uri.fragment.isNotEmpty) {
@@ -44,8 +43,7 @@ class SharePayload {
       final fragmentPath = fragmentParts.first;
       if (fragmentParts.length > 1) {
         final fragmentQueryStr = fragmentParts.sublist(1).join('?');
-        final fragmentParams = Uri.splitQueryString(fragmentQueryStr);
-        fragmentParams.removeWhere((key, _) => keysToRemove.contains(key.toLowerCase()));
+        final fragmentParams = Uri.splitQueryString(fragmentQueryStr)..removeWhere((key, _) => keysToRemove.contains(key.toLowerCase()));
         if (fragmentParams.isNotEmpty) {
           final encodedFragmentQuery = fragmentParams.entries
               .map((e) => '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}')

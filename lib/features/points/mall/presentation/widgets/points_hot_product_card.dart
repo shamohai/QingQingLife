@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/widgets/app_image.dart';
 import '../../data/models/points_product_model.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 class PointsHotProductCard extends StatelessWidget {
   final PointsProduct product;
@@ -58,7 +59,7 @@ class PointsHotProductCard extends StatelessWidget {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         '${product.points}积分',
-                        style: const TextStyle(fontSize: 13, color: Color(0xFFFF2105), fontWeight: FontWeight.bold),
+                        style: const TextStyle(fontSize: 13, color: AppColors.serviceButtonRed, fontWeight: FontWeight.bold),
                         maxLines: 1,
                       ),
                     ),

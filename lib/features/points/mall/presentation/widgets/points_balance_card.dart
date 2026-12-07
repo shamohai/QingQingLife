@@ -59,7 +59,7 @@ class _PointsBalanceCardState extends ConsumerState<PointsBalanceCard> {
                         children: [
                           TextSpan(
                             text: '${widget.expiringPoints}积分',
-                            style: const TextStyle(color: Color(0xFF0088FF)),
+                            style: const TextStyle(color: AppColors.serviceProjectBlue),
                           ),
                           const TextSpan(text: '即将到期，请尽快使用'),
                         ],
@@ -112,12 +112,12 @@ class _PointsBalanceCardState extends ConsumerState<PointsBalanceCard> {
                     height: 30,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      border: Border.all(color: const Color(0xFF0088FF), width: 1),
+                      border: Border.all(color: AppColors.serviceProjectBlue, width: 1),
                       borderRadius: BorderRadius.circular(67),
                     ),
                     child: const Text(
                       '积分明细',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF0088FF), fontWeight: FontWeight.w500, height: 1.0),
+                      style: TextStyle(fontSize: 12, color: AppColors.serviceProjectBlue, fontWeight: FontWeight.w500, height: 1.0),
                     ),
                   ),
                 ),

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../member/presentation/providers/member_addresses_provider.dart';
 import '../models/confirm_order_invoice_draft.dart';
 import '../providers/confirm_order_provider.dart';
@@ -12,11 +13,11 @@ import '../widgets/confirm_order/confirm_order_amount_card.dart';
 import '../widgets/confirm_order/confirm_order_bottom_bar.dart';
 import '../widgets/confirm_order/confirm_order_coupon_sheet.dart';
 import '../widgets/confirm_order/confirm_order_header.dart';
-import '../widgets/confirm_order/confirm_order_invoice_info_page.dart';
 import '../widgets/confirm_order/confirm_order_payment_card.dart';
 import '../widgets/confirm_order/confirm_order_product_card.dart';
 import 'mall_payment_success_page.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 class ConfirmOrderPage extends ConsumerStatefulWidget {
   const ConfirmOrderPage({super.key});
@@ -49,7 +50,7 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
                 Expanded(
                   child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()),
-                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 24),
+                    padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 10, AppSpacing.compactPageMargin, 24),
                     child: Column(
                       children: [
                         MallConfirmOrderProductCard(
@@ -92,7 +93,7 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
         ),
       );
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(response.message)));
+      AppToast.show(context, response.message);
     }
   }
 
@@ -147,8 +148,9 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
   }
 
   Future<void> _showInvoicePage(BuildContext context) async {
-    final saved = await Navigator.of(context).push<MallConfirmOrderInvoiceDraft>(
-      MaterialPageRoute<MallConfirmOrderInvoiceDraft>(builder: (_) => MallConfirmOrderInvoiceInfoPage(initialValue: _invoiceInfoDraft)),
+    final saved = await context.push<MallConfirmOrderInvoiceDraft>(
+      '${RouteNames.mallConfirmOrder}/invoice-info',
+      extra: _invoiceInfoDraft,
     );
     if (saved != null && mounted) {
       _invoiceInfoDraft = saved;

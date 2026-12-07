@@ -67,8 +67,9 @@ class AppLoggingInterceptor extends Interceptor {
       data: {'dioType': err.type.name, 'statusCode': err.response?.statusCode, 'elapsedMs': elapsed, 'traceId': traceId},
     );
     if (err.response?.data != null) {
+      final sanitizedData = _sanitize(err.response!.data);
       AppLogger.rawInfo(
-        '[HTTP ERROR RESPONSE BODY] ${uri.path}: ${safeEncode(err.response!.data)}',
+        '[HTTP ERROR RESPONSE BODY] ${uri.path}: ${safeEncode(sanitizedData)}',
         module: 'network',
         event: 'http_error_response_raw',
         data: {
@@ -77,10 +78,28 @@ class AppLoggingInterceptor extends Interceptor {
           'statusCode': err.response?.statusCode,
           'elapsedMs': elapsed,
           'traceId': traceId,
-          'body': err.response!.data,
+          'body': sanitizedData,
         },
       );
     }
     return handler.next(err);
+  }
+
+  static dynamic _sanitize(dynamic data) {
+    if (data is Map) {
+      final sanitized = <String, dynamic>{};
+      data.forEach((key, value) {
+        final lowerKey = key.toString().toLowerCase();
+        if (lowerKey.contains('token') || lowerKey.contains('password') || lowerKey.contains('phone') || lowerKey.contains('mobile') || lowerKey.contains('card')) {
+          sanitized[key] = '***REDACTED***';
+        } else {
+          sanitized[key] = _sanitize(value);
+        }
+      });
+      return sanitized;
+    } else if (data is List) {
+      return data.map((item) => _sanitize(item)).toList();
+    }
+    return data;
   }
 }

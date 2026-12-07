@@ -8,6 +8,7 @@ import '../../../../core/widgets/app_image.dart';
 import '../../../../core/network/exceptions/exceptions.dart';
 import '../../domain/entities/order_list_order.dart';
 import 'order_amount_text.dart';
+import '../../../../core/widgets/app_toast.dart';
 
 class OrderCard extends StatelessWidget {
   final OrderListOrder item;
@@ -58,7 +59,7 @@ class OrderCard extends StatelessWidget {
         Expanded(
           child: Text(
             '${_orderPrefix(item.typeCode)}${item.orderNo ?? '—'}',
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Color(0xFF213775)),
+            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: AppColors.primary),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             softWrap: false,
@@ -68,7 +69,7 @@ class OrderCard extends StatelessWidget {
         Text(
           item.statusLabel,
           textAlign: TextAlign.end,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Color(0xFFFF2105)),
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: AppColors.serviceButtonRed),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           softWrap: false,
@@ -88,7 +89,7 @@ class OrderCard extends StatelessWidget {
             height: 100,
             child: product.image == null
                 ? const ColoredBox(
-                    color: Color(0xFFF3F5F7),
+                    color: AppColors.servicePageBackground,
                     child: Center(child: Icon(Icons.broken_image_outlined, size: 48, color: AppColors.onSurfaceVariant)),
                   )
                 : AppNetworkImage(url: product.image!, width: 100, height: 100, fit: BoxFit.cover),
@@ -129,10 +130,10 @@ class OrderCard extends StatelessWidget {
   Widget _specTag(String label) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
     decoration: BoxDecoration(
-      border: Border.all(color: const Color(0xFFFF2105), width: 0.8),
+      border: Border.all(color: AppColors.serviceButtonRed, width: 0.8),
       borderRadius: BorderRadius.circular(AppRadius.xs),
     ),
-    child: Text(label, style: const TextStyle(fontSize: 10, color: Color(0xFFFF2105))),
+    child: Text(label, style: const TextStyle(fontSize: 10, color: AppColors.serviceButtonRed)),
   );
 
   Widget _buildStatusBadgeRow() {
@@ -140,7 +141,7 @@ class OrderCard extends StatelessWidget {
       width: double.infinity,
       constraints: const BoxConstraints(minHeight: 44),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(color: const Color(0xFFF3F5F7), borderRadius: BorderRadius.circular(AppRadius.sm)),
+      decoration: BoxDecoration(color: AppColors.servicePageBackground, borderRadius: BorderRadius.circular(AppRadius.sm)),
       child: Row(
         children: [
           Expanded(
@@ -318,10 +319,10 @@ class OrderCard extends StatelessWidget {
         width: 96,
         decoration: action.isPrimary
             ? BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF3152AF), Color(0xFF213775)], begin: Alignment.centerLeft, end: Alignment.centerRight),
+                gradient: const LinearGradient(colors: [AppColors.serviceCtaGradStart, AppColors.primary], begin: Alignment.centerLeft, end: Alignment.centerRight),
                 borderRadius: BorderRadius.circular(999),
               )
-            : BoxDecoration(color: const Color(0xFFF3F5F7), borderRadius: BorderRadius.circular(999)),
+            : BoxDecoration(color: AppColors.servicePageBackground, borderRadius: BorderRadius.circular(999)),
         child: Center(
           child: Text(
             action.label,
@@ -346,11 +347,11 @@ class OrderCard extends StatelessWidget {
     try {
       await onCancelOrder!(orderId);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('订单已取消')));
+      AppToast.show(context, '订单已取消');
     } catch (error) {
       if (!context.mounted) return;
       final message = error is NetworkException ? error.message : '请稍后重试';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('取消订单失败：$message')));
+      AppToast.show(context, '取消订单失败：$message');
     }
   }
 
@@ -380,11 +381,11 @@ class OrderCard extends StatelessWidget {
     try {
       await onConfirmReceived!(orderId);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('已确认收货')));
+      AppToast.show(context, '已确认收货');
     } catch (error) {
       if (!context.mounted) return;
       final message = error is NetworkException ? error.message : '请稍后重试';
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('确认收货失败：$message')));
+      AppToast.show(context, '确认收货失败：$message');
     }
   }
 }
@@ -457,7 +458,7 @@ class _CancelOrderDialog extends StatelessWidget {
                     child: VerticalDivider(width: 1, thickness: 1, color: Color(0xFFE5E5E5)),
                   ),
                   Expanded(
-                    child: _CancelOrderDialogButton(label: '确认', color: Color(0xFF213775), onPressed: onConfirm, fontSize: buttonFontSize),
+                    child: _CancelOrderDialogButton(label: '确认', color: AppColors.primary, onPressed: onConfirm, fontSize: buttonFontSize),
                   ),
                 ],
               ),

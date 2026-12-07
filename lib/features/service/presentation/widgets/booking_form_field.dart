@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 表单输入行组件 — 标签 + 灰色输入行
 ///
@@ -24,7 +25,7 @@ class BookingFormField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF213775)),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primary),
         ),
         const SizedBox(height: 10),
         GestureDetector(
@@ -32,14 +33,14 @@ class BookingFormField extends StatelessWidget {
           child: Container(
             width: double.infinity,
             height: 48,
-            decoration: BoxDecoration(color: const Color(0xFFF3F5F7), borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(color: AppColors.servicePageBackground, borderRadius: BorderRadius.circular(8)),
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
               children: [
                 if (imageAsset != null)
-                  Image.asset(imageAsset!, width: 20, height: 20, color: const Color(0xFF213775))
+                  Image.asset(imageAsset!, width: 20, height: 20, color: AppColors.primary)
                 else if (icon != null)
-                  Icon(icon, size: 20, color: const Color(0xFF213775)),
+                  Icon(icon, size: 20, color: AppColors.primary),
                 const SizedBox(width: 12),
                 if (valueWidget != null) Expanded(child: valueWidget!),
                 if (showChevron) const Icon(Icons.keyboard_arrow_down, size: 18, color: Color(0xFF8E8E93)),

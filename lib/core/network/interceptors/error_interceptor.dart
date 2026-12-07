@@ -2,11 +2,27 @@ import 'package:dio/dio.dart';
 
 import '../exceptions/exceptions.dart';
 
+/// 登录态失效（HTTP 401）时的回调。
+///
+/// 由 `apiClientProvider` 注入，指向 `SessionNotifier.handleUnauthorized`，
+/// 在拦截器层统一触发，避免每个 Repository / 页面各自处理。
+typedef UnauthorizedCallback = void Function();
+
 /// 统一错误处理拦截器，将 DioException 转换为业务异常
 class ErrorInterceptor extends Interceptor {
+  ErrorInterceptor({this.onUnauthorized});
+
+  /// 401 回调。可为空（单元测试或未注入会话时）。
+  final UnauthorizedCallback? onUnauthorized;
+
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) {
     final exception = _mapDioError(err);
+    // 登录态失效统一在此上报，由会话层清理本地凭证并驱动路由跳登录页。
+    // 回调内部自带状态判断与去重，未登录时不会重复触发。
+    if (exception is AuthException) {
+      onUnauthorized?.call();
+    }
     handler.next(err.copyWith(error: exception));
   }
 

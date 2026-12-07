@@ -120,7 +120,8 @@ class ServiceRemoteDataSource implements ServiceRepository {
       '/api/groupMall/shareCart/gettemplatelist',
       data: <String, dynamic>{'biztype': 1},
       fromJson: (dynamic json) {
-        final listJson = json['list'] as List<dynamic>? ?? [];
+        final map = json as Map<String, dynamic>;
+        final listJson = map['list'] as List<dynamic>? ?? [];
         return listJson.map((e) => ShareCartTemplate.fromJson(e as Map<String, dynamic>)).toList();
       },
     );

@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 
 import '../../../../../app/theme/app_spacing.dart';
 import '../../data/models/recharge_mobile_validator.dart';
+import '../../../../../core/widgets/app_toast.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 兑换人/手机号接收信息表单（RecvrMobile）
 class ConfirmOrderRedeemerForm extends StatefulWidget {
@@ -40,7 +42,7 @@ class _ConfirmOrderRedeemerFormState extends State<ConfirmOrderRedeemerForm> {
   void _submit() {
     final phone = _phoneController.text.trim();
     if (!RechargeMobileValidator.isValid(phone)) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text(RechargeMobileValidator.errorMessage)));
+      AppToast.show(context, RechargeMobileValidator.errorMessage);
       _phoneFocus.requestFocus();
       return;
     }
@@ -62,7 +64,7 @@ class _ConfirmOrderRedeemerFormState extends State<ConfirmOrderRedeemerForm> {
         children: [
           const Text(
             '充值/接收手机号',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF213775)),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.primary),
           ),
           const SizedBox(height: 10),
           _buildInputField(
@@ -93,7 +95,7 @@ class _ConfirmOrderRedeemerFormState extends State<ConfirmOrderRedeemerForm> {
       height: 48,
       margin: const EdgeInsets.only(right: 12),
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      decoration: BoxDecoration(color: const Color(0xFFF3F5F7), borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(color: AppColors.servicePageBackground, borderRadius: BorderRadius.circular(8)),
       child: TextField(
         controller: controller,
         focusNode: focusNode,

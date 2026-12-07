@@ -26,7 +26,7 @@ class OrderDetailResponse {
     int pointsValue = 0;
     if (isCredit) {
       for (final key in const ['payintegralcount', 'integralcount', 'creditamount', 'credit', 'integralamount', 'orderamount']) {
-        final val = _int(json[key]) ?? (Decimal.tryParse(json[key]?.toString() ?? '')?.round().toBigInt().toInt());
+        final val = _int(json[key]) ?? Decimal.tryParse(json[key]?.toString() ?? '')?.round().toBigInt().toInt();
         if (val != null && val > 0) {
           pointsValue = val;
           break;
@@ -34,7 +34,7 @@ class OrderDetailResponse {
       }
     }
 
-    final products = (_list(json['products'])).map((p) => _product(p, isCredit)).toList(growable: false);
+    final products = _list(json['products']).map((p) => _product(p, isCredit)).toList(growable: false);
 
     if (isCredit && pointsValue == 0) {
       for (final p in products) {
@@ -113,7 +113,7 @@ class OrderDetailResponse {
     int pPoints = 0;
     if (isCredit) {
       for (final key in const ['creditprice', 'creditcount', 'payintegralcount', 'integralcount', 'price']) {
-        final val = _int(product[key]) ?? (Decimal.tryParse(product[key]?.toString() ?? '')?.round().toBigInt().toInt());
+        final val = _int(product[key]) ?? Decimal.tryParse(product[key]?.toString() ?? '')?.round().toBigInt().toInt();
         if (val != null && val > 0) {
           pPoints = val;
           break;

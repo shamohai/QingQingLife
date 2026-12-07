@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/app_breakpoints.dart';
+import '../../../../core/widgets/duo_bar_inset.dart';
 import '../providers/cart_page_provider.dart';
 import 'cart_design_tokens.dart';
 import 'cart_selection_control.dart';
+import '../../../../core/utils/money.dart';
 
 class CartBottomBar extends StatelessWidget {
   const CartBottomBar({super.key, required this.state, required this.onToggleAll, required this.onPrimaryAction, required this.onClearAll});
@@ -16,50 +19,55 @@ class CartBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final actionEnabled = state.hasSelectedItems;
 
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        boxShadow: [BoxShadow(color: Color(0x18000000), blurRadius: 8, offset: Offset(0, -2))],
-      ),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.only(bottom: 4),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final buttonWidth = (constraints.maxWidth * 0.355).clamp(118.0, 156.0);
+    return DuoBarInset(
+      borderRadius: BorderRadius.circular(16),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          boxShadow: [BoxShadow(color: Color(0x18000000), blurRadius: 8, offset: Offset(0, -2))],
+        ),
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.only(bottom: 4),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final buttonWidth = (constraints.maxWidth * 0.355).clamp(118.0, 156.0);
+              // Duo 竖栏模式下内容与正文卡片左右对齐；普通手机保持 14 的设计留白。
+              final double sidePadding = AppBreakpoints.hasRightSidebar(context) ? 0 : 14;
 
-            return SizedBox(
-              height: 80,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Row(
-                  children: [
-                    InkWell(
-                      onTap: () => onToggleAll(!state.allSelected),
-                      borderRadius: BorderRadius.circular(4),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            CartSelectionControl(selected: state.allSelected, onTap: () => onToggleAll(!state.allSelected)),
-                            const SizedBox(width: 5),
-                            const Text('全选', style: TextStyle(color: CartDesignTokens.muted, fontSize: 14, height: 1)),
-                          ],
+              return SizedBox(
+                height: 80,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: sidePadding),
+                  child: Row(
+                    children: [
+                      InkWell(
+                        onTap: () => onToggleAll(!state.allSelected),
+                        borderRadius: BorderRadius.circular(4),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              CartSelectionControl(selected: state.allSelected, onTap: () => onToggleAll(!state.allSelected)),
+                              const SizedBox(width: 5),
+                              const Text('全选', style: TextStyle(color: CartDesignTokens.muted, fontSize: 14, height: 1)),
+                            ],
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: state.isManaging
-                          ? _ManagementActions(deleteEnabled: actionEnabled, onClearAll: onClearAll, onDelete: onPrimaryAction, buttonWidth: buttonWidth)
-                          : _SettlementAction(enabled: actionEnabled, buttonWidth: buttonWidth, onPressed: onPrimaryAction, state: state),
-                    ),
-                  ],
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: state.isManaging
+                            ? _ManagementActions(deleteEnabled: actionEnabled, onClearAll: onClearAll, onDelete: onPrimaryAction, buttonWidth: buttonWidth)
+                            : _SettlementAction(enabled: actionEnabled, buttonWidth: buttonWidth, onPressed: onPrimaryAction, state: state),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -178,8 +186,8 @@ class _SettlementSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final value = (state.selectedPayableCents / 100).toStringAsFixed(2);
-    final savedYuan = (state.selectedSavingsCents / 100).toStringAsFixed(0);
+    final value = Money.formatCents(state.selectedPayableCents, currency: '');
+    final savedYuan = Money.formatCentsWhole(state.selectedSavingsCents, currency: '');
 
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,

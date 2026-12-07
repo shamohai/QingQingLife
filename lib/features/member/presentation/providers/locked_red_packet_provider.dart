@@ -75,7 +75,15 @@ class LockedRedPacketListNotifier extends Notifier<LockedRedPacketListState> {
       }
 
       final result = response.data!;
-      state = state.copyWith(loading: false, coupons: result.coupons, totalCount: result.totalCount, hasMore: result.hasMore, pageIndex: 1, clearError: true);
+      state = state.copyWith(
+        loading: false,
+        coupons: result.coupons,
+        totalCount: result.totalCount,
+        // 首页为空时视为没有下一页，避免 hasMore 与实际数据不一致导致反复请求
+        hasMore: result.coupons.isNotEmpty && result.hasMore,
+        pageIndex: 1,
+        clearError: true,
+      );
     } catch (error) {
       if (token != _requestToken || state.status != status) return;
       AppLogger.error('load error', module: 'locked_red_packet_list', error: error);
@@ -91,8 +99,13 @@ class LockedRedPacketListNotifier extends Notifier<LockedRedPacketListState> {
     await load();
   }
 
-  Future<void> loadMore() async {
+  /// 加载下一页。
+  ///
+  /// [auto] 为 true 表示由滚动触底触发：请求失败后不再自动重试，
+  /// 避免接口异常时滚动反复发起同一请求。用户点击重试时传 false。
+  Future<void> loadMore({bool auto = false}) async {
     if (state.loading || state.loadingMore || !state.hasMore) return;
+    if (auto && state.errorMessage != null) return;
 
     final status = state.status;
     final nextPage = state.pageIndex + 1;
@@ -113,7 +126,8 @@ class LockedRedPacketListNotifier extends Notifier<LockedRedPacketListState> {
         loadingMore: false,
         coupons: [...state.coupons, ...result.coupons],
         totalCount: result.totalCount,
-        hasMore: result.hasMore,
+        // 本页为空即已到底，终止翻页
+        hasMore: result.coupons.isNotEmpty && result.hasMore,
         pageIndex: nextPage,
         clearError: true,
       );

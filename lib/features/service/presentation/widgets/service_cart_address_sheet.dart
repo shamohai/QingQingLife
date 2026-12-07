@@ -137,7 +137,7 @@ class _AddressCardItem extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(8),
-          border: isSelected ? Border.all(color: const Color(0xFF0088FF), width: 1.5) : null,
+          border: isSelected ? Border.all(color: AppColors.serviceProjectBlue, width: 1.5) : null,
         ),
         child: Stack(
           children: [
@@ -179,7 +179,7 @@ class _AddressCardItem extends StatelessWidget {
                 width: 24,
                 height: 24,
                 decoration: BoxDecoration(
-                  color: isSelected ? const Color(0xFF0088FF) : Colors.white,
+                  color: isSelected ? AppColors.serviceProjectBlue : Colors.white,
                   shape: BoxShape.circle,
                   border: isSelected ? null : Border.all(color: AppColors.outlineVariant, width: 1.5),
                 ),

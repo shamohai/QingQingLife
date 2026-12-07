@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/utils/app_date_format.dart';
 
 /// 个人信息表单卡片（个人信息页）
 ///
@@ -148,7 +150,7 @@ class _PersonalInfoFormCardState extends State<PersonalInfoFormCard> {
             const SizedBox(width: 9),
             Expanded(
               child: Text(
-                _birthday == null ? '请选择生日' : _formatDate(_birthday!),
+                _birthday == null ? '请选择生日' : AppDateFormat.date(_birthday),
                 style: TextStyle(fontSize: 13, color: _birthday == null ? _Palette.placeholder : _Palette.dateText, height: 1.2),
               ),
             ),
@@ -216,15 +218,9 @@ class _PersonalInfoFormCardState extends State<PersonalInfoFormCard> {
   }
 
   void _showMessage(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    AppToast.show(context, message);
   }
 
-  String _formatDate(DateTime date) {
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '${date.year}-${two(date.month)}-${two(date.day)}';
-  }
 }
 
 /// 表单字段标签（设计稿：14 / w500 / #27458D）

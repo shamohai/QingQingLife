@@ -4,6 +4,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../domain/models/share_cart_template_model.dart';
+import '../../../../core/widgets/app_image.dart';
 
 /// 购酒享服务模板列表单项卡片
 ///
@@ -25,7 +26,7 @@ class ShareCartTemplateItem extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // 左侧网络图片 100x100
-            ClipRRect(borderRadius: BorderRadius.circular(AppRadius.sm), child: _NetworkImage(template.headImg, size: 100)),
+            ClipRRect(borderRadius: BorderRadius.circular(AppRadius.sm), child: AppNetworkImage(url: template.headImg, width: 100, height: 100, fit: BoxFit.cover)),
             const SizedBox(width: AppSpacing.sm),
             // 中间文字区域：自适应高度，按钮靠底
             Expanded(
@@ -85,37 +86,3 @@ class ShareCartTemplateItem extends StatelessWidget {
   }
 }
 
-class _NetworkImage extends StatelessWidget {
-  final String url;
-  final double size;
-
-  const _NetworkImage(this.url, {required this.size});
-
-  @override
-  Widget build(BuildContext context) {
-    if (url.isEmpty) return _placeholder;
-    return Image.network(
-      url,
-      width: size,
-      height: size,
-      fit: BoxFit.cover,
-      errorBuilder: (e, s, t) => _placeholder,
-      loadingBuilder: (_, child, progress) {
-        if (progress == null) return child;
-        return Container(
-          width: size,
-          height: size,
-          color: AppColors.surfaceVariant,
-          child: const Center(child: CircularProgressIndicator(strokeWidth: 1.5)),
-        );
-      },
-    );
-  }
-
-  Widget get _placeholder => Container(
-    width: size,
-    height: size,
-    color: AppColors.surfaceVariant,
-    child: const Icon(Icons.image_outlined, size: 36, color: AppColors.outline),
-  );
-}

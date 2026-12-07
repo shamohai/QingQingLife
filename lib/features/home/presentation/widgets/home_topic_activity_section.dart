@@ -64,7 +64,7 @@ class HomeTopicActivitySection extends StatelessWidget {
       builder: (context, constraints) {
         // 容器内可用宽度 (减去两边 padding 24)
         final availableWidth = constraints.maxWidth - 24;
-        final spacing = AppSpacing.sm; // 8.0
+        const spacing = AppSpacing.sm; // 8.0
         // 每行大约 2.25 个活动，宽度加大 6
         final cardWidth = ((availableWidth - spacing * 1.25) / 2.25) + 6;
         // 16:9 比例横图高度
@@ -154,13 +154,13 @@ class _TopicCard extends StatelessWidget {
                         height: 22, // 按钮大小保持不变
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          border: Border.all(color: const Color(0xFFFF2105), width: 1),
+                          border: Border.all(color: AppColors.serviceButtonRed, width: 1),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         alignment: Alignment.center,
                         child: const Text(
                           '立即报名',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: Color(0xFFFF2105)),
+                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: AppColors.serviceButtonRed),
                         ),
                       ),
                     ),

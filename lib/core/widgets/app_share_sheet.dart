@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme/app_colors.dart';
+import 'app_toast.dart';
 import '../../app/theme/app_spacing.dart';
 import '../share/share_payload.dart';
 import '../share/share_provider.dart';
@@ -101,11 +102,10 @@ class _ShareSheetContent extends ConsumerWidget {
   }
 
   Future<void> _share(BuildContext sheetContext, WidgetRef ref, ShareChannel channel) async {
-    final messenger = ScaffoldMessenger.maybeOf(rootContext);
     final shareService = ref.read(shareServiceProvider);
     Navigator.of(sheetContext).pop();
     final result = await shareService.share(payload, channel);
-    if (!rootContext.mounted || messenger == null) return;
+    if (!rootContext.mounted) return;
     final message = switch (result.status) {
       ShareActionStatus.success => channel == ShareChannel.copyLink ? '链接已复制' : null,
       ShareActionStatus.dismissed => null,
@@ -113,9 +113,7 @@ class _ShareSheetContent extends ConsumerWidget {
       ShareActionStatus.failed => result.message ?? '分享失败，请稍后重试',
     };
     if (message != null) {
-      messenger
-        ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(message), behavior: SnackBarBehavior.floating));
+      AppToast.show(rootContext, message);
     }
   }
 }

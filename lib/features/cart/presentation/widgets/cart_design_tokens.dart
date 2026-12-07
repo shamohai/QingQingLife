@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../../../app/theme/app_colors.dart';
 
 abstract final class CartDesignTokens {
-  static const Color pageBackground = Color(0xFFF3F5F7);
+  static const Color pageBackground = AppColors.servicePageBackground;
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color primary = Color(0xFF213775);
-  static const Color primaryEnd = Color(0xFF3152AF);
-  static const Color price = Color(0xFFFF2105);
+  static const Color primary = AppColors.primary;
+  static const Color primaryEnd = AppColors.serviceCtaGradStart;
+  static const Color price = AppColors.serviceButtonRed;
   static const Color danger = Color(0xFFD6453D);
   static const Color dangerSurface = Color(0xFFFFE8E5);
   static const Color summary = Color(0xFFFE273D);

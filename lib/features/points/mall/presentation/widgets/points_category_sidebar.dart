@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../app/theme/app_colors.dart';
 
 /// 积分段标签（静态配置，第一项为“我能兑换”）
 const List<String> kPointsRangeLabels = ['我能兑换', '0~1000', '1001~5000', '5001~10000', '10001~20000', '20000以上'];
@@ -38,7 +39,7 @@ class _PointsCategorySidebarState extends State<PointsCategorySidebar> {
     return Container(
       width: 120, // 侧边栏容器总宽度
       height: widget.height,
-      color: const Color(0xFFF3F5F7),
+      color: AppColors.servicePageBackground,
       child: SingleChildScrollView(
         controller: _scrollController,
         physics: const ClampingScrollPhysics(),
@@ -70,7 +71,7 @@ class _PointsCategorySidebarState extends State<PointsCategorySidebar> {
               width: 1.8,
               height: 20,
               margin: const EdgeInsets.only(left: 6),
-              decoration: BoxDecoration(color: isActive ? const Color(0xFF213775) : Colors.transparent, borderRadius: BorderRadius.circular(2)),
+              decoration: BoxDecoration(color: isActive ? AppColors.primary : Colors.transparent, borderRadius: BorderRadius.circular(2)),
             ),
             Expanded(
               child: Padding(
@@ -80,7 +81,7 @@ class _PointsCategorySidebarState extends State<PointsCategorySidebar> {
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 13.5,
-                    color: isActive ? const Color(0xFF213775) : const Color(0xFF090909),
+                    color: isActive ? AppColors.primary : const Color(0xFF090909),
                     fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
                     height: 1.2,
                   ),

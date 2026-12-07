@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../points/mall/data/models/get_recommend_product_list_model.dart';
+import '../../../../core/utils/money.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 首页热卖商品卡片（compact 模式，95px 宽）
 /// 数据源：CreditMallProduct（推荐位接口）
@@ -75,7 +77,7 @@ class HomeCreditProductCard extends StatelessWidget {
                     ),
                     // 第二行：市场价 marketPrice（划线）
                     Text(
-                      '¥${product.marketPrice.toStringAsFixed(2)}',
+                      Money.formatYuan(product.marketPrice),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
@@ -91,7 +93,7 @@ class HomeCreditProductCard extends StatelessWidget {
                 ),
               ),
               // 右侧：红色购物车图标 #FF2105
-              const Icon(Icons.shopping_cart_outlined, size: 20, color: Color(0xFFFF2105)),
+              const Icon(Icons.shopping_cart_outlined, size: 20, color: AppColors.serviceButtonRed),
             ],
           ),
         ],
