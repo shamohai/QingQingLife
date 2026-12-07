@@ -149,16 +149,34 @@ class _TabRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final notifier = ref.read(invoiceCenterProvider.notifier);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 4, 16, 0),
+      padding: const EdgeInsets.fromLTRB(24, 4, 24, 0),
       child: SizedBox(
         height: 44,
-        child: Row(
-          children: [
-            for (var i = 0; i < _tabs.length; i++) ...[
-              _TabLabel(text: _tabs[i], isActive: state.activeTabIndex == i, onTap: () => notifier.selectTab(i)),
-              if (i < _tabs.length - 1) const SizedBox(width: 32),
-            ],
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final availableWidth = constraints.maxWidth;
+            const minContentWidth = 240.0;
+            if (availableWidth >= minContentWidth) {
+              return Row(
+                children: [
+                  for (var i = 0; i < _tabs.length; i++)
+                    Expanded(
+                      child: Center(
+                        child: _TabLabel(text: _tabs[i], isActive: state.activeTabIndex == i, onTap: () => notifier.selectTab(i)),
+                      ),
+                    ),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                for (var i = 0; i < _tabs.length; i++) ...[
+                  _TabLabel(text: _tabs[i], isActive: state.activeTabIndex == i, onTap: () => notifier.selectTab(i)),
+                  if (i < _tabs.length - 1) const SizedBox(width: 32),
+                ],
+              ],
+            );
+          },
         ),
       ),
     );

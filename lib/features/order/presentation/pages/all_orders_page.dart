@@ -316,23 +316,59 @@ class _TabRowState extends ConsumerState<_TabRow> {
     // 普通手机保持设计稿的 24dp 留白。
     final double horizontalPadding = AppBreakpoints.hasRightSidebar(context) ? AppSpacing.lg : 24;
 
-    return SingleChildScrollView(
-      controller: _scrollController,
-      scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-      physics: const BouncingScrollPhysics(),
-      child: Row(
-        children: List.generate(_TabRow._tabs.length, (index) {
-          final isSelected = active == index;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth - horizontalPadding * 2;
+        // 5 个 Tab 保持可读所需的最小内容宽度（文字 + 基础间距）
+        const minContentWidth = 380.0;
+        final fitsInRow = availableWidth >= minContentWidth;
+
+        if (fitsInRow) {
+          // 宽屏/大屏下：5 个 Tab 平分可用宽度，均匀铺开二级导航栏，避免右侧留出大片空白
           return Padding(
-            padding: EdgeInsets.only(right: index == _TabRow._tabs.length - 1 ? 0 : 32.0),
-            child: Container(
-              key: _tabKeys[index],
-              child: _TabLabel(text: _TabRow._tabs[index], isActive: isSelected, onTap: () => notifier.selectTab(index)),
+            padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+            child: Row(
+              children: List.generate(_TabRow._tabs.length, (index) {
+                final isSelected = active == index;
+                return Expanded(
+                  child: Container(
+                    key: _tabKeys[index],
+                    child: _TabLabel(
+                      text: _TabRow._tabs[index],
+                      isActive: isSelected,
+                      onTap: () => notifier.selectTab(index),
+                    ),
+                  ),
+                );
+              }),
             ),
           );
-        }),
-      ),
+        }
+
+        // 窄屏下退回至可横向滑动模式
+        return SingleChildScrollView(
+          controller: _scrollController,
+          scrollDirection: Axis.horizontal,
+          padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
+          physics: const BouncingScrollPhysics(),
+          child: Row(
+            children: List.generate(_TabRow._tabs.length, (index) {
+              final isSelected = active == index;
+              return Padding(
+                padding: EdgeInsets.only(right: index == _TabRow._tabs.length - 1 ? 0 : 32.0),
+                child: Container(
+                  key: _tabKeys[index],
+                  child: _TabLabel(
+                    text: _TabRow._tabs[index],
+                    isActive: isSelected,
+                    onTap: () => notifier.selectTab(index),
+                  ),
+                ),
+              );
+            }),
+          ),
+        );
+      },
     );
   }
 }
