@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../../core/widgets/app_image.dart';
 import '../../data/models/points_product_model.dart';
@@ -16,28 +17,32 @@ class PointsHotProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
+    final isExpanded = TwoPane.fits(context);
+    final cardWidth = isExpanded ? 120.0 : 100.0;
+    final imageHeight = isExpanded ? 120.0 : 100.0;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 100,
+        width: cardWidth,
         color: Colors.transparent,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            // 上面是图片：75dp * 75dp 正方形且有 5dp 缩放圆角
+            // 图片：正方形且有 5dp 缩放圆角
             ClipRRect(
               borderRadius: BorderRadius.circular(5),
               child: SizedBox(
-                width: 100,
-                height: 100,
-                child: AppNetworkImage(url: product.imageUrl, width: 100, height: 100, fit: BoxFit.cover),
+                width: cardWidth,
+                height: imageHeight,
+                child: AppNetworkImage(url: product.imageUrl, width: cardWidth, height: imageHeight, fit: BoxFit.cover),
               ),
             ),
             const SizedBox(height: 5),
-            // 下面是名称：宽度 100，高度按 3 行设计
+            // 名称：宽度，高度按 3 行设计
             SizedBox(
-              width: 100,
+              width: cardWidth,
               height: _nameAreaHeight(scaler),
               child: Text(
                 product.name,
@@ -47,7 +52,7 @@ class PointsHotProductCard extends StatelessWidget {
               ),
             ),
             SizedBox(
-              width: 100,
+              width: cardWidth,
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.center,

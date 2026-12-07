@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_radius.dart';
@@ -29,6 +30,9 @@ class HomeMonthlyBenefits extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isExpanded = TwoPane.fits(context);
+    final listHeight = isExpanded ? 135.0 : 100.0;
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: const BoxDecoration(color: Colors.white, borderRadius: BorderRadius.all(Radius.circular(AppRadius.md))),
@@ -73,7 +77,7 @@ class HomeMonthlyBenefits extends StatelessWidget {
             const Text('暂无权益', style: AppTextStyles.bodySmall)
           else
             SizedBox(
-              height: 100,
+              height: listHeight,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
@@ -94,6 +98,7 @@ class HomeMonthlyBenefits extends StatelessWidget {
                     isClaimed: effectiveIsClaimed,
                     isSettlemented: effectiveSettlemented,
                     isClaiming: isClaiming,
+                    isExpanded: isExpanded,
                     onImageTap: onImageTap,
                     onClaimTap: onClaimTap,
                   );
@@ -113,6 +118,7 @@ class _BenefitSlot extends StatelessWidget {
   final bool isClaimed;
   final bool isSettlemented;
   final bool isClaiming;
+  final bool isExpanded;
   final ValueChanged<HomeMonthlyBenefit>? onImageTap;
   final ValueChanged<HomeMonthlyBenefit>? onClaimTap;
 
@@ -123,6 +129,7 @@ class _BenefitSlot extends StatelessWidget {
     required this.isClaimed,
     required this.isSettlemented,
     required this.isClaiming,
+    required this.isExpanded,
     this.onImageTap,
     this.onClaimTap,
   });
@@ -137,6 +144,9 @@ class _BenefitSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final imageUrl = benefit.imageUrl;
+    final slotWidth = isExpanded ? 95.0 : 70.0;
+    final imageSize = isExpanded ? 95.0 : 70.0;
+    final buttonWidth = isExpanded ? 93.0 : 68.0;
 
     // 状态 1: !isClaimed (当月未领取) -> 按钮"领取"
     // 状态 2: isClaimed 且 !isSettlemented (当月已领取未兑换/未核销) -> 按钮"去兑换"
@@ -164,23 +174,23 @@ class _BenefitSlot extends StatelessWidget {
     }
 
     return SizedBox(
-      width: 70,
+      width: slotWidth,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // 52x52 权益图片
+          // 权益图片
           GestureDetector(
             onTap: () => onImageTap?.call(benefit),
             behavior: HitTestBehavior.opaque,
             child: SizedBox(
-              width: 70,
-              height: 70,
+              width: imageSize,
+              height: imageSize,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(8),
                 child: (imageUrl == null || imageUrl.isEmpty)
                     ? _buildPlaceholder()
-                    : AppNetworkImage(url: imageUrl, width: 70, height: 70, fit: BoxFit.cover, errorWidget: _buildPlaceholder()),
+                    : AppNetworkImage(url: imageUrl, width: imageSize, height: imageSize, fit: BoxFit.cover, errorWidget: _buildPlaceholder()),
               ),
             ),
           ),
@@ -190,7 +200,7 @@ class _BenefitSlot extends StatelessWidget {
             onTap: buttonDisabled ? null : () => onClaimTap?.call(benefit),
             behavior: HitTestBehavior.opaque,
             child: Container(
-              width: 68,
+              width: buttonWidth,
               height: 24,
               decoration: BoxDecoration(color: buttonBgColor, borderRadius: BorderRadius.circular(12)),
               child: Center(

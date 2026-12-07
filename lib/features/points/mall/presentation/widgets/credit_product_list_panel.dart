@@ -135,8 +135,9 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                         )
                       : LayoutBuilder(
                           builder: (context, constraints) {
-                            // 双列时每格与单列卡片同样式（左图右文，高 100）：按单元格宽度换算高宽比，避免格子过高
-                            const cardHeight = 100.0;
+                            // 双列时每格与单列卡片同样式（左图右文）：按单元格宽度换算高宽比，避免格子过高
+                            final isExpanded = TwoPane.fits(context);
+                            final cardSize = isExpanded ? 120.0 : 100.0;
                             const rowGap = 10.0;
                             final cellWidth = (constraints.maxWidth - _kDuoColumnGap) / 2;
                             return PagingListView<CreditProductItem>(
@@ -147,8 +148,8 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                               emptyWidget: const AppEmpty(message: '暂无商品'),
                               // 仅 iPhone Duo 展开时右侧 2 列；其余设备保持单列
                               columns: isDuoExpanded ? 2 : 1,
-                              gridAspectRatio: cellWidth / (cardHeight + rowGap),
-                              itemBuilder: (context, item, index) => _buildProductCard(context, item),
+                              gridAspectRatio: cellWidth / (cardSize + rowGap),
+                              itemBuilder: (context, item, index) => _buildProductCard(context, item, cardSize),
                               separatorBuilder: const SizedBox(height: rowGap),
                             );
                           },
@@ -162,7 +163,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
     );
   }
 
-  Widget _buildProductCard(BuildContext context, CreditProductItem item) {
+  Widget _buildProductCard(BuildContext context, CreditProductItem item, double cardSize) {
     final isService = item.isService;
     return GestureDetector(
       onTap: () =>
@@ -179,13 +180,13 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
             // 商品图片
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
-              child: AppNetworkImage(url: item.imgUrl, width: 100, height: 100, fit: BoxFit.cover),
+              child: AppNetworkImage(url: item.imgUrl, width: cardSize, height: cardSize, fit: BoxFit.cover),
             ),
             const SizedBox(width: 12),
             // 商品信息
             Expanded(
               child: Container(
-                height: 100,
+                height: cardSize,
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

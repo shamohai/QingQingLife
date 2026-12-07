@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/widgets/app_image.dart';
@@ -6,7 +7,7 @@ import '../../../points/mall/data/models/get_recommend_product_list_model.dart';
 import '../../../../core/utils/money.dart';
 import '../../../../app/theme/app_colors.dart';
 
-/// 首页热卖商品卡片（compact 模式，95px 宽）
+/// 首页热卖商品卡片（compact 模式，95px 宽；iPhone Duo / 折叠屏展开时 115px 宽）
 /// 数据源：CreditMallProduct（推荐位接口）
 ///
 /// 高度不写死：由内容自然撑开，字体缩放（大字体）时不会被裁切或溢出。
@@ -16,30 +17,30 @@ class HomeCreditProductCard extends StatelessWidget {
 
   const HomeCreditProductCard({super.key, required this.product});
 
-  static const _cardWidth = 95.0;
-  static const _imageHeight = 95.0;
-
   @override
   Widget build(BuildContext context) {
-    // memCache 单位是物理像素，需按设备像素比换算，否则高分屏上图片会被放大发糊
+    final isExpanded = TwoPane.fits(context);
+    final cardWidth = isExpanded ? 120.0 : 95.0;
+    final imageHeight = isExpanded ? 120.0 : 95.0;
+    // memCache 单位 is 物理像素，需按设备像素比换算，否则高分屏上图片会被放大发糊
     final dpr = MediaQuery.devicePixelRatioOf(context);
 
     return SizedBox(
-      width: _cardWidth,
+      width: cardWidth,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          // 商品图片 95x95
+          // 商品图片
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
             child: AppNetworkImage(
               url: product.imgUrl,
-              width: _cardWidth,
-              height: _imageHeight,
+              width: cardWidth,
+              height: imageHeight,
               fit: BoxFit.cover,
-              memCacheWidth: (_cardWidth * dpr).round(),
-              memCacheHeight: (_imageHeight * dpr).round(),
+              memCacheWidth: (cardWidth * dpr).round(),
+              memCacheHeight: (imageHeight * dpr).round(),
             ),
           ),
           const SizedBox(height: 6),
