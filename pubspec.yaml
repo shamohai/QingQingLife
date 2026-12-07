@@ -6,28 +6,29 @@ publish_to: "none"
 version: 1.0.1+1
 
 environment:
-  sdk: ^3.13.2
+  sdk: ^3.14.2
 
 dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
+  # NOTE: 2.0.0 与 flutter_widget_from_html(->chewie) 冲突，暂保持 1.x
   cupertino_icons: ^1.0.9
 
   # State management
-  flutter_riverpod: ^3.4.2
-  riverpod_annotation: ^4.0.6
+  flutter_riverpod: ^3.5.0
+  riverpod_annotation: ^4.0.8
 
   # Routing
-  go_router: ^18.0.0
+  go_router: ^18.1.5
   app_links: ^7.2.2
 
-  decimal: ^3.2.6
+  decimal: ^3.2.7
 
   # Network
-  dio: ^5.11.0
-  crypto: ^3.0.7
+  dio: ^5.11.1
+  crypto: ^3.0.8
 
   # 定位
   geolocator: ^14.1.2
@@ -36,34 +37,34 @@ dependencies:
   json_annotation: ^4.12.0
 
   # Storage
-  flutter_secure_storage: ^11.0.0
-  shared_preferences: ^2.5.5
+  flutter_secure_storage: ^11.2.0
+  shared_preferences: ^2.5.6
 
   # Image
-  cached_network_image: ^3.4.1
+  cached_network_image: ^4.1.1
 
   # 友盟
-  umeng_common_sdk: ^1.3.1
+  umeng_common_sdk: ^1.3.3
 
   # Utility
   intl: ^0.20.3
   uuid: ^4.6.0
-  web: ^1.1.1
+  web: ^1.1.2
   # Device
-  url_launcher: ^6.3.2
+  url_launcher: ^6.3.3
   share_plus: ^13.3.1
-  image_picker: ^1.2.3
-  video_player: ^2.9.5
+  image_picker: ^1.2.4
+  video_player: ^2.14.1
 
-  path_provider: ^2.1.0
+  path_provider: ^2.1.6
   webview_flutter: ^4.14.1
   webview_flutter_web: ^0.2.3+4
   flutter_widget_from_html: ^0.17.4
-  package_info_plus: ^10.2.1
+  package_info_plus: ^10.2.2
 
   # Social login
   fluwx: ^6.0.6
-  talker_flutter: ^5.1.20
+  talker_flutter: ^5.3.0
   iphone_duo: ^0.6.0
 
 dev_dependencies:
@@ -73,9 +74,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
 
   # Code generation
-  build_runner: ^2.16.0
-  json_serializable: ^6.14.1
-  riverpod_generator: any
+  build_runner: ^2.17.1
+  json_serializable: ^6.15.2
+  riverpod_generator: ^4.0.10
 
 flutter:
   uses-material-design: true
