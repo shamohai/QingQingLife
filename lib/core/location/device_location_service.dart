@@ -117,8 +117,8 @@ class DeviceLocationService {
 
   LocationSettings _locationSettings() {
     return defaultTargetPlatform == TargetPlatform.android
-        ? AndroidSettings(accuracy: LocationAccuracy.low, forceLocationManager: true, timeLimit: const Duration(seconds: 5))
-        : const LocationSettings(accuracy: LocationAccuracy.low, timeLimit: Duration(seconds: 5));
+        ? AndroidSettings(accuracy: LocationAccuracy.low, timeLimit: const Duration(seconds: 20))
+        : const LocationSettings(accuracy: LocationAccuracy.low, timeLimit: Duration(seconds: 20));
   }
 
   /// 有效缓存：优先进程内缓存，其次系统缓存位置；均需在 [cacheMaxAge] 内。

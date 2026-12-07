@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iphone_duo/iphone_duo.dart';
 
+import '../../../../../app/theme/app_breakpoints.dart';
 import '../../../../../core/widgets/right_bar_inset_padding.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,8 +91,8 @@ class ServiceProductDetailPage extends ConsumerWidget {
                   product: product,
                   onBack: () => context.pop(),
                   onShare: () => _share(context, product),
-                  // 合上态返回、分享按钮移入右侧操作列
-                  showNavButtons: rightInset == 0,
+                  // 若存在 iPhone Duo 竖栏，返回与分享移入右侧操作列；普通设备（如 Pixel 10 Pro Fold / 普通手机）无竖栏，在 Hero 上显示
+                  showNavButtons: !AppBreakpoints.hasRightSidebar(context),
                   width: available,
                 ),
               ),
@@ -137,8 +138,9 @@ class ServiceProductDetailPage extends ConsumerWidget {
               product: product,
               onBack: () => context.pop(),
               onShare: () => _share(context, product),
-              // 双栏时返回、分享由右侧操作列承担
-              showNavButtons: false,
+              // 双栏时：若存在 iPhone Duo 竖栏，返回与分享由右侧操作列承担；
+              // 普通设备（如 Pixel 10 Pro Fold / 平板）没有竖栏，须在 Hero 区域按常规显示返回与分享按钮
+              showNavButtons: !AppBreakpoints.hasRightSidebar(context),
               width: leftWidth,
             ),
           ),
