@@ -7,9 +7,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/config/app_config.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_error.dart';
-import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
 
@@ -30,7 +30,7 @@ import '../../../../core/widgets/right_bar_inset_padding.dart';
 ///   - QrCodeCard：白卡 r10，二维码 210x210（中央覆盖联系客服按钮）+ 说明 16px
 ///   - PhoneCard：白卡 r10，"客服电话"(16 黑) + 时间(14 灰)；号码(16 蓝) + 30px 蓝圆 call 钮
 ///   - RulesCard：白卡 r10，蓝色品牌标语 16 + "活动规则" 16 + 规则正文 14/1.5
-/// 卡间距 10、左右边距 14；整页背景 #F3F5F7；卡片无阴影无描边。
+/// 卡间距 10、左右边距 12；整页背景 #F3F5F7；卡片无阴影无描边。
 ///
 /// 未传模板 ID 时保留其他客服入口原有的静态展示；购酒享服务结算流程使用真实模板数据。
 class ServiceCustomerContactPage extends ConsumerWidget {
@@ -60,7 +60,7 @@ class ServiceCustomerContactPage extends ConsumerWidget {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                   child: _NavRow(title: title, onBack: () => context.pop()),
                 ),
                 const Expanded(child: Center(child: AppLoading())),
@@ -76,7 +76,7 @@ class ServiceCustomerContactPage extends ConsumerWidget {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                   child: _NavRow(title: title, onBack: () => context.pop()),
                 ),
                 Expanded(
@@ -100,7 +100,7 @@ class ServiceCustomerContactPage extends ConsumerWidget {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 child: _NavRow(title: title, onBack: () => context.pop()),
               ),
               Expanded(
@@ -140,7 +140,7 @@ class ServiceCustomerContactPage extends ConsumerWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 sliver: SliverToBoxAdapter(
                   child: _NavRow(title: title, onBack: () => context.pop()),
                 ),
@@ -148,23 +148,27 @@ class ServiceCustomerContactPage extends ConsumerWidget {
               if (!hasContent) const SliverFillRemaining(hasScrollBody: false, child: AppEmpty(message: '暂无客服信息')),
               if (info.qrCodeUrl.isNotEmpty)
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  sliver: SliverToBoxAdapter(
-                    child: Padding(padding: const EdgeInsets.only(top: 10), child: _QrCodeCard(info)),
-                  ),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                  sliver: SliverToBoxAdapter(child: _QrCodeCard(info)),
                 ),
               if (info.phoneNumber.isNotEmpty || info.phoneLabel.isNotEmpty || info.phoneSubtitle.isNotEmpty)
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                   sliver: SliverToBoxAdapter(
-                    child: Padding(padding: const EdgeInsets.only(top: 10), child: _PhoneCard(info)),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.compactPageMargin),
+                      child: _PhoneCard(info),
+                    ),
                   ),
                 ),
               if (info.descriptionHtml.isNotEmpty)
                 SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                   sliver: SliverToBoxAdapter(
-                    child: Padding(padding: const EdgeInsets.only(top: 10), child: _RulesCard(info)),
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: AppSpacing.compactPageMargin),
+                      child: _RulesCard(info),
+                    ),
                   ),
                 ),
               // 底部收尾留白（设计 home indicator 区不实现，由系统安全区渲染）
@@ -243,10 +247,10 @@ class _DefaultCustomerServiceContentState extends State<_DefaultCustomerServiceC
     final description = widget.info.servicedescr.trim();
     final fallbackTel = widget.info.fallbacktel.trim();
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 24),
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.compactPageMargin, AppSpacing.md, AppSpacing.xxl),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(AppSpacing.xxl),
         decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.md)),
         child: Column(
           children: [
@@ -294,7 +298,7 @@ class _DefaultCustomerServiceContentState extends State<_DefaultCustomerServiceC
 
 /// 顶部导航行：返回切图 24x24 + 标题 18px Medium
 ///
-/// 设计 box_4：96x27，左 14，上 6 下 10；返回热区取 44pt 保证可点。
+/// 设计 box_4：96x27，上 8 下 10；返回热区取 44pt 保证可点。
 class _NavRow extends StatelessWidget {
   final String? title;
   final VoidCallback onBack;
@@ -304,7 +308,7 @@ class _NavRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 6, 0, 10),
+      padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.compactPageMargin),
       child: AppPageHeader(
         height: 44,
         left: GestureDetector(
@@ -313,7 +317,7 @@ class _NavRow extends StatelessWidget {
           child: SizedBox(width: 44, height: 44, child: Image.asset('assets/images/service/activity_detail_back.png', width: 24, height: 24)),
         ),
         center: Padding(
-          padding: const EdgeInsets.only(left: 4),
+          padding: const EdgeInsets.only(left: AppSpacing.xs),
           child: Text(
             title?.isNotEmpty == true ? title! : '联系客服',
             maxLines: 1,
@@ -326,9 +330,9 @@ class _NavRow extends StatelessWidget {
   }
 }
 
-/// 在线客服二维码卡片：白底 r10，二维码中央覆盖联系客服按钮，下方显示说明文字
+/// 在线客服卡片：白底 r10，左侧文字"联系在线客服"，右侧按钮"联系客服"，整行可点击
 ///
-/// 设计 box_5：414x313，padding 上29 下28 左右10；内容上下两端对齐。
+/// 设计：padding 上下32、左右10
 class _QrCodeCard extends StatefulWidget {
   final ServiceCustomerInfo info;
   const _QrCodeCard(this.info);
@@ -354,51 +358,37 @@ class _QrCodeCardState extends State<_QrCodeCard> {
 
   @override
   Widget build(BuildContext context) {
-    final info = widget.info;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.md)),
-      padding: const EdgeInsets.only(left: 10, right: 10, top: 29, bottom: 28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              // 二维码：一期用切图占位，URL 非网络地址时同样走 AppNetworkImage 本地路径分支
-              AppNetworkImage(url: info.qrCodeUrl, width: 210, height: 210, fit: BoxFit.contain),
-              SizedBox(
-                width: 132,
-                height: 44,
-                child: FilledButton(
-                  onPressed: _opening ? null : _openMiniProgram,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.serviceProjectBlue,
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: AppColors.serviceProjectBlue,
-                    disabledForegroundColor: Colors.white,
-                    padding: EdgeInsets.zero,
-                  ),
-                  child: _opening
-                      ? const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)),
-                            SizedBox(width: 8),
-                            Text('正在打开...'),
-                          ],
-                        )
-                      : const Text('联系客服'),
-                ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: AppSpacing.lg),
+      child: InkWell(
+        onTap: _opening ? null : _openMiniProgram,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '联系在线客服',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.black, height: 1.4),
+            ),
+            FilledButton(
+              onPressed: _opening ? null : _openMiniProgram,
+              style: FilledButton.styleFrom(
+                backgroundColor: AppColors.serviceProjectBlue,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: AppColors.serviceProjectBlue,
+                disabledForegroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Text(
-            '点击二维码，联系在线客服',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.black, height: 1.4),
-          ),
-        ],
+              child: _opening
+                  ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                  : const Text('联系客服'),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -406,7 +396,7 @@ class _QrCodeCardState extends State<_QrCodeCard> {
 
 /// 客服电话卡片：白底 r10，标题行两端对齐 + 电话行（蓝色号码 + 30px 蓝圆 call 钮）
 ///
-/// 设计 box_6：414x88，padding 上8 下14 左右10，行距 14。
+/// 设计 box_6：414x88，padding 上8 下16 左右10，行距 14。
 class _PhoneCard extends StatefulWidget {
   final ServiceCustomerInfo info;
   const _PhoneCard(this.info);
@@ -446,7 +436,7 @@ class _PhoneCardState extends State<_PhoneCard> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.md)),
-      padding: const EdgeInsets.only(left: 10, right: 10, top: 8, bottom: 14),
+      padding: const EdgeInsets.only(left: AppSpacing.compactPageMargin, right: AppSpacing.compactPageMargin, top: AppSpacing.sm, bottom: AppSpacing.lg),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -523,7 +513,7 @@ class _RulesCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.md)),
-      padding: const EdgeInsets.only(left: 10, right: 10, top: 8, bottom: 24),
+      padding: const EdgeInsets.only(left: AppSpacing.compactPageMargin, right: AppSpacing.compactPageMargin, top: AppSpacing.sm, bottom: AppSpacing.xxl),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,

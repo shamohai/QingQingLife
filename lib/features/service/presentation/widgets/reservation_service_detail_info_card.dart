@@ -60,6 +60,16 @@ class ReservationServiceDetailInfoCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
+            const Text(
+              '预约说明',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              detail.reservationRemark.isNotEmpty ? detail.reservationRemark : '暂无说明',
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Color(0xFF333333), height: 1.6),
+            ),
+            const SizedBox(height: 16),
             // 描述正文：富文本 HTML，使用 HtmlWidget 渲染
             if (detail.descriptionHtml.isNotEmpty)
               HtmlWidget(
