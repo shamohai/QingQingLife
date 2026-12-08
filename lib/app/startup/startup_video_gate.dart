@@ -39,8 +39,8 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
   /// 开屏全屏展示最长时长（5秒）；视频不足 5 秒时以视频实际时长为准
   static const Duration _maxFullScreenDuration = Duration(seconds: 5);
 
-  /// 收缩时长：占用视频最后 1 秒（5 秒视频即 4.0s - 5.0s）
-  static const Duration _shrinkDuration = Duration(milliseconds: 1000);
+  /// 收缩时长：占用视频最后 1.5 秒（5 秒视频即 3.5s - 5.0s）
+  static const Duration _shrinkDuration = Duration(milliseconds: 2000);
 
   /// 视频层在收缩末段（最后 25%）透明销毁，露出下方原生 HomeBanner
   static const double _videoFadeStart = 0.75;
@@ -324,7 +324,10 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
             animation: shrinkAnim,
             builder: (context, _) {
               final animValue = shrinkAnim.value;
-              final curvedAnim = Curves.easeInOutCubic.transform(animValue);
+              // 用线性而非 easeInOutCubic：缓动曲线会把位移挤在中段，前 0.5 秒几乎不动，
+              // 视觉上像“最后 1 秒才开始收”。线性可让整段收缩均匀推进
+              //final curvedAnim = Curves.easeInOutCubic.transform(animValue);
+              final curvedAnim = Curves.linear.transform(animValue);
 
               // 轮播图 Rect：收缩开始后锁定；未开始时使用当前首页上报值或兜底值
               final targetRect = _shrinkTarget ?? _resolveTargetRect(screenSize, topPadding);
