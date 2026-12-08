@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iphone_duo/iphone_duo.dart';
 
+import '../../../../../app/theme/app_breakpoints.dart';
 import '../../../../../core/widgets/app_image.dart';
 import '../../data/models/points_product_model.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -18,8 +19,9 @@ class PointsHotProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final scaler = MediaQuery.textScalerOf(context);
     final isExpanded = TwoPane.fits(context);
-    final cardWidth = isExpanded ? 130.0 : 100.0;
-    final imageHeight = isExpanded ? 130.0 : 100.0;
+    final isWideSlab = context.isWideSlabPhone;
+    final cardWidth = isExpanded ? 130.0 : (isWideSlab ? 112.0 : 100.0);
+    final imageHeight = isExpanded ? 130.0 : (isWideSlab ? 112.0 : 100.0);
 
     return GestureDetector(
       onTap: onTap,

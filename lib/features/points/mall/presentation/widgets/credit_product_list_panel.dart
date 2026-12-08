@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../../app/router/route_names.dart';
+import '../../../../../app/theme/app_breakpoints.dart';
 import '../../../../../core/presentation/paging/paging_controller_mixin.dart';
 import '../../../../../core/presentation/paging/paging_list_view.dart';
 import '../../../../../core/providers/session_provider.dart';
@@ -137,7 +138,8 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                           builder: (context, constraints) {
                             // 双列时每格与单列卡片同样式（左图右文）：按单元格宽度换算高宽比，避免格子过高
                             final isExpanded = TwoPane.fits(context);
-                            final cardSize = isExpanded ? 130.0 : 100.0;
+                            final isWideSlab = context.isWideSlabPhone;
+                            final cardSize = isExpanded ? 130.0 : (isWideSlab ? 115.0 : 100.0);
                             const rowGap = 10.0;
                             final cellWidth = (constraints.maxWidth - _kDuoColumnGap) / 2;
                             return PagingListView<CreditProductItem>(

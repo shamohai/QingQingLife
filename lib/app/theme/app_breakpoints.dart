@@ -38,4 +38,36 @@ abstract final class AppBreakpoints {
     if (width < medium) return mediumCount;
     return expandedCount;
   }
+
+  /// 是否为阔直板手机（竖直持握、屏幕比常规狭长手机更宽，如 16:10、16:9、3:2 等）。
+  ///
+  /// 用于给首页热门兑换、每月权益、积分商城热门商品与分类列表分配介于普通手机与大屏展开态之间的适当尺寸。
+  ///
+  /// 注意：这里 **不能** 用 `size.shortestSide >= AppBreakpoints.compact` 作为上限。
+  /// 16:10 模拟器（如 1320×2120 物理、dpr 2.0 → 660×1060dp）宽度 660 已越过 600，
+  /// 会连同平板一起被排除，导致阔直板分支永远不生效。
+  /// 上限改由 [TwoPane.fits]（宽度 ≥ 840 的展开态）承担，600–840 这一段正是阔直板要覆盖的区间。
+  static bool isWideSlabPhone(BuildContext context) {
+    // 折叠屏展开态 / 平板横屏等大屏走 expanded 尺寸，优先排除
+    if (TwoPane.fits(context)) return false;
+
+    final size = MediaQuery.sizeOf(context);
+
+    // 1. 仅竖屏
+    if (size.height < size.width) return false;
+
+    // 2. 排除横向空间不足的窄屏机型（如 360×640 的 16:9 老机型，
+    //    按高宽比会命中，但放大卡片后右侧文字与按钮反而更挤）
+    if (size.width < 400) return false;
+
+    // 3. 竖屏高宽比低于现代狭长屏（< 1.85，涵盖 16:9 = 1.78、16:10 = 1.60、3:2 = 1.50；
+    //    现代 19.5:9 ≈ 2.17、20:9 ≈ 2.22 不命中）
+    return size.height / size.width < 1.85;
+  }
+}
+
+/// [BuildContext] 快捷扩展
+extension AppBreakpointsX on BuildContext {
+  /// 快捷判断当前上下文是否处于阔直板手机形态
+  bool get isWideSlabPhone => AppBreakpoints.isWideSlabPhone(this);
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:iphone_duo/iphone_duo.dart';
 
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_text_styles.dart';
@@ -31,7 +32,8 @@ class HomeMonthlyBenefits extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isExpanded = TwoPane.fits(context);
-    final listHeight = isExpanded ? 145.0 : 100.0;
+    final isWideSlab = context.isWideSlabPhone;
+    final listHeight = isExpanded ? 145.0 : (isWideSlab ? 115.0 : 100.0);
 
     return Container(
       padding: const EdgeInsets.all(12),
@@ -144,9 +146,10 @@ class _BenefitSlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final imageUrl = benefit.imageUrl;
-    final slotWidth = isExpanded ? 105.0 : 70.0;
-    final imageSize = isExpanded ? 105.0 : 70.0;
-    final buttonWidth = isExpanded ? 103.0 : 68.0;
+    final isWideSlab = context.isWideSlabPhone;
+    final slotWidth = isExpanded ? 105.0 : (isWideSlab ? 85.0 : 70.0);
+    final imageSize = isExpanded ? 105.0 : (isWideSlab ? 85.0 : 70.0);
+    final buttonWidth = isExpanded ? 103.0 : (isWideSlab ? 83.0 : 68.0);
 
     // 状态 1: !isClaimed (当月未领取) -> 按钮"领取"
     // 状态 2: isClaimed 且 !isSettlemented (当月已领取未兑换/未核销) -> 按钮"去兑换"
