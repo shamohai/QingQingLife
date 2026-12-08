@@ -17,7 +17,7 @@ class ActivityDetailInfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
