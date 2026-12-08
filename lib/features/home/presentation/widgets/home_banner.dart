@@ -1,32 +1,35 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iphone_duo/iphone_duo.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/router/route_names.dart';
-import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/startup/startup_video_provider.dart';
+import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../data/models/carousel_model.dart';
-import '../../../../app/theme/app_colors.dart';
 
 /// 首页轮播 Banner（支持自动定时滑动，兼容网络图/本地资源图，自定义指示条样式）
 ///
 /// 点击轮播图时根据 JumpType 执行对应导航行为。
 /// 设计稿：414x220，圆角 14px，带指示点与自动播放
-class HomeBanner extends StatefulWidget {
+class HomeBanner extends ConsumerStatefulWidget {
   final List<CarouselBanner> banners;
   final Duration autoPlayInterval;
 
   const HomeBanner({super.key, required this.banners, this.autoPlayInterval = const Duration(seconds: 3)});
 
   @override
-  State<HomeBanner> createState() => _HomeBannerState();
+  ConsumerState<HomeBanner> createState() => _HomeBannerState();
 }
 
-class _HomeBannerState extends State<HomeBanner> {
+class _HomeBannerState extends ConsumerState<HomeBanner> {
+  final GlobalKey _bannerBoxKey = GlobalKey();
   late PageController _controller;
   int _currentPage = 0;
   Timer? _timer;
@@ -40,6 +43,7 @@ class _HomeBannerState extends State<HomeBanner> {
     final count = _banners.length;
     _controller = PageController(initialPage: count > 1 ? count * 1000 : 0);
     _startAutoPlay();
+    _reportBannerRect();
   }
 
   @override
@@ -55,6 +59,22 @@ class _HomeBannerState extends State<HomeBanner> {
       });
       _startAutoPlay();
     }
+    _reportBannerRect();
+  }
+
+  /// 向开屏视频 Provider 上报轮播图在屏幕上的真实 Rect 坐标（供开屏末帧精准收缩定位）
+  void _reportBannerRect() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // 测量可见轮播图本体（不含外层左右留白 Padding）
+      final renderBox = _bannerBoxKey.currentContext?.findRenderObject() as RenderBox?;
+      if (renderBox != null && renderBox.hasSize) {
+        final position = renderBox.localToGlobal(Offset.zero);
+        final size = renderBox.size;
+        final rect = Rect.fromLTWH(position.dx, position.dy, size.width, size.height);
+        ref.read(startupVideoProvider.notifier).updateBannerRect(rect);
+      }
+    });
   }
 
   void _startAutoPlay() {
@@ -111,7 +131,6 @@ class _HomeBannerState extends State<HomeBanner> {
   }
 
   /// 展开态高度：按设计稿 414:220 比例换算后的增量取 60%，避免轮播图过高挤占下方内容。
-  /// 高度 = 220 + (等比例高度 − 220) × 0.6；外层左右各有 [AppSpacing.compactPageMargin] 留白。
   double _bannerHeightFor(double screenWidth) {
     const baseHeight = 220.0;
     const expandedScale = 0.6;
@@ -143,7 +162,6 @@ class _HomeBannerState extends State<HomeBanner> {
     if (banners.isEmpty) return const SizedBox.shrink();
 
     final isSingle = banners.length <= 1;
-    // 设计稿 414x220：非展开态固定 220；iPhone Duo 展开时宽度变大，按同一比例换算高度，避免图片被横向拉伸变形
     final bannerHeight = TwoPane.fits(context) ? _bannerHeightFor(MediaQuery.sizeOf(context).width) : 220.0;
 
     return Padding(
@@ -151,6 +169,7 @@ class _HomeBannerState extends State<HomeBanner> {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: SizedBox(
+          key: _bannerBoxKey,
           height: bannerHeight,
           width: double.infinity,
           child: Stack(
@@ -208,7 +227,10 @@ class _HomeBannerState extends State<HomeBanner> {
                           width: 30,
                           height: 3,
                           margin: EdgeInsets.zero,
-                          decoration: BoxDecoration(color: isActive ? AppColors.serviceProjectBlue : Colors.white.withAlpha(200), borderRadius: BorderRadius.zero),
+                          decoration: BoxDecoration(
+                            color: isActive ? AppColors.serviceProjectBlue : Colors.white.withAlpha(200),
+                            borderRadius: BorderRadius.zero,
+                          ),
                         );
                       }),
                     ),
