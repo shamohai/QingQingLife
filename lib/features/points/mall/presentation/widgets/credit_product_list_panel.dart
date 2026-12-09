@@ -139,7 +139,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                             // 双列时每格与单列卡片同样式（左图右文）：按单元格宽度换算高宽比，避免格子过高
                             final isExpanded = TwoPane.fits(context);
                             final isWideSlab = context.isWideSlabPhone;
-                            final cardSize = isExpanded ? 130.0 : (isWideSlab ? 115.0 : 100.0);
+                            final cardSize = isExpanded ? 130.0 : (isWideSlab ? 112.0 : 95.0);
                             const rowGap = 10.0;
                             final cellWidth = (constraints.maxWidth - _kDuoColumnGap) / 2;
                             return PagingListView<CreditProductItem>(
