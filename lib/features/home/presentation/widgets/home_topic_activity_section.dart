@@ -153,14 +153,18 @@ class _TopicCard extends StatelessWidget {
                         width: 68,
                         height: 22, // 按钮大小保持不变
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          border: Border.all(color: AppColors.serviceButtonRed, width: 1),
+                          color: block.isSignup ? Colors.white : const Color(0xFFCCCCCC),
+                          border: block.isSignup ? Border.all(color: AppColors.serviceButtonRed, width: 1) : null,
                           borderRadius: BorderRadius.circular(20),
                         ),
                         alignment: Alignment.center,
-                        child: const Text(
-                          '立即报名',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: AppColors.serviceButtonRed),
+                        child: Text(
+                          block.isSignup ? '立即报名' : '已结束',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w500,
+                            color: block.isSignup ? AppColors.serviceButtonRed : Colors.white,
+                          ),
                         ),
                       ),
                     ),

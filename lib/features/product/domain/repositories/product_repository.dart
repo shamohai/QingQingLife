@@ -129,8 +129,16 @@ class HomeTopicActivityBlock {
   final String title;
   final String? actionUrl;
   final ProductCard? product;
+  final bool isSignup;
 
-  const HomeTopicActivityBlock({required this.id, this.imageUrl, required this.title, this.actionUrl, this.product});
+  const HomeTopicActivityBlock({
+    required this.id,
+    this.imageUrl,
+    required this.title,
+    this.actionUrl,
+    this.product,
+    this.isSignup = true,
+  });
 }
 
 /// 商品卡片（列表展示用）

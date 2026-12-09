@@ -307,19 +307,33 @@ class HomeOfflineBlockModel {
   final String title;
   final String imageUrl;
   final String actionUrl;
+  final bool isSignup;
 
-  const HomeOfflineBlockModel({required this.id, required this.title, required this.imageUrl, required this.actionUrl});
+  const HomeOfflineBlockModel({
+    required this.id,
+    required this.title,
+    required this.imageUrl,
+    required this.actionUrl,
+    required this.isSignup,
+  });
 
   factory HomeOfflineBlockModel.fromJson(Map<String, dynamic> json) {
     return HomeOfflineBlockModel(
       id: (json['id'] ?? '').toString(),
-      title: (json['name'] ?? '').toString(),
+      title: json['title'] as String? ?? '',
       imageUrl: (json['coverurl'] ?? '').toString().replaceAll('&amp;', '&'),
       actionUrl: (json['activityurl'] ?? '').toString(),
+      isSignup: json['issignup'] as bool? ?? true,
     );
   }
 
   HomeTopicActivityBlock toTopicActivityBlock() {
-    return HomeTopicActivityBlock(id: id, title: title, imageUrl: imageUrl.isNotEmpty ? imageUrl : null, actionUrl: actionUrl.isNotEmpty ? actionUrl : null);
+    return HomeTopicActivityBlock(
+      id: id,
+      title: title,
+      imageUrl: imageUrl.isNotEmpty ? imageUrl : null,
+      actionUrl: actionUrl.isNotEmpty ? actionUrl : null,
+      isSignup: isSignup,
+    );
   }
 }
