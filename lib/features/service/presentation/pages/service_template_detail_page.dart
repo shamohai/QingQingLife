@@ -9,11 +9,11 @@ import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_text_styles.dart';
 import '../../../../core/providers/session_provider.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_loading.dart';
-import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../providers/share_cart_template_detail_provider.dart';
@@ -73,25 +73,19 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
 
   /// AppBar：动态标题取自模板名称
   PreferredSizeWidget _buildAppBar(BuildContext context) {
-    const title = '服务详情';
-    /*final String? foundName = asyncValue.maybeWhen(
-      data: (detail) {
-        final name = (detail as dynamic).templateName as String?;
-        return (name != null && name.isNotEmpty) ? name : null;
-      },
-      orElse: () => null,
-    );
-    if (foundName != null) {
-      title = foundName.length > 12 ? '${foundName.substring(0, 12)}…' : foundName;
-    }*/
-    return AppPageHeader(
-      title: title,
-      onBack: () => context.pop(),
+    return AppBar(
       backgroundColor: AppColors.servicePageBackground,
-      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.black),
-      iconColor: Colors.black,
-      height: kToolbarHeight,
-      safeAreaTop: true,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      leadingWidth: 52,
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+        onPressed: () => Navigator.of(context).pop(),
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+      ),
+      title: Text('服务详情', style: AppTextStyles.headlineSmall.copyWith(fontSize: 18, color: Colors.black)),
+      centerTitle: false,
     );
   }
 
