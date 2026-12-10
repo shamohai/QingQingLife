@@ -29,6 +29,9 @@ class OfflineActivityDetail {
   /// 头图 URL
   final String postUrl;
 
+  /// 视频 URL
+  final String videoUrl;
+
   /// 富文本内容（HTML）
   final String contentHtml;
 
@@ -56,6 +59,7 @@ class OfflineActivityDetail {
     required this.status,
     required this.isSignup,
     required this.postUrl,
+    this.videoUrl = '',
     required this.contentHtml,
     required this.message,
     required this.maxSignupCount,
@@ -79,6 +83,7 @@ class OfflineActivityDetail {
       status: (detail['status'] as num?)?.toInt() ?? 0,
       isSignup: detail['issignup'] as bool? ?? false,
       postUrl: detail['posturl'] as String? ?? '',
+      videoUrl: detail['videourl'] as String? ?? '',
       contentHtml: detail['contenthtml'] as String? ?? '',
       message: detail['message'] as String? ?? '',
       maxSignupCount: (json['maxsignupcount'] as num?)?.toInt() ?? 0,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../app/router/route_names.dart';
 
 import '../../../../app/router/auth_redirect.dart';
@@ -146,6 +147,7 @@ class ActivityDetailPage extends ConsumerWidget {
                   ProjectDetailHeroImage(
                     heroAsset: detail.postUrl,
                     imageUrls: detail.bannerImages,
+                    videoUrl: detail.videoUrl,
                     horizontalPadding: AppSpacing.compactPageMargin,
                     aspectRatio: 412 / 180,
                   ),
