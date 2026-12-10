@@ -18,8 +18,19 @@ class CheckUpdateClient {
   static Future<Map<String, dynamic>?>? _pending;
 
   /// 获取 CheckUpdate 响应；失败时返回 null
-  static Future<Map<String, dynamic>?> fetch(ApiClient apiClient, LocalStorage storage) {
-    return _pending ??= _request(apiClient, storage);
+  ///
+  /// 默认复用本次进程内的请求结果；[forceRefresh] 用于用户主动检查更新时重新请求。
+  /// 失败的 Future 不会留在缓存中，下一次调用仍可重试。
+  static Future<Map<String, dynamic>?> fetch(ApiClient apiClient, LocalStorage storage, {bool forceRefresh = false}) {
+    final pending = _pending;
+    if (!forceRefresh && pending != null) return pending;
+
+    final request = _request(apiClient, storage);
+    _pending = request;
+    request.then((data) {
+      if (data == null && identical(_pending, request)) _pending = null;
+    });
+    return request;
   }
 
   static Future<Map<String, dynamic>?> _request(ApiClient apiClient, LocalStorage storage) async {

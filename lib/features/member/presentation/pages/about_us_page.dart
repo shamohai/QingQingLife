@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -7,6 +8,9 @@ import 'package:qingqinglife/app/theme/app_spacing.dart';
 import 'package:qingqinglife/core/logging/app_logger.dart';
 
 import '../../../../app/router/route_names.dart';
+import '../../../../core/network/providers.dart';
+import '../../../../core/update/providers/app_update_provider.dart';
+import '../../../../core/update/widgets/app_update_dialog.dart';
 import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../../core/widgets/app_toast.dart';
@@ -22,20 +26,22 @@ import '../../../../app/theme/app_colors.dart';
 ///   → 底部湖面插画（全宽、贴近屏幕底部，下方为留白）。
 ///
 /// 说明：
-///   - 版本号通过 package_info_plus 读取真实应用版本；
+///   - 版本号通过 package_info_plus 读取当前实际安装版本名；
 ///     品牌 Logo 使用应用图标资源 assets/icon/logo.png（pubspec 已注册 assets/icon/）。
 ///   - 用户服务协议与隐私政策通过 App 内 H5 页面打开。
-///   - 检查更新当前阶段统一提示「已是最新版本」，待版本检查接口接入后替换。
+///   - 「检查更新」复用启动弹窗的 CheckUpdate 逻辑：有新版弹出同一个更新弹窗，
+///     无新版提示「当前已是最新版本」。主动检查会重新请求接口，且不受「今日不再提醒」影响。
 ///   - 底部湖面插画取自设计稿切图 assets/images/member/about_lake_bg.png。
-class AboutUsPage extends StatefulWidget {
+class AboutUsPage extends ConsumerStatefulWidget {
   const AboutUsPage({super.key});
 
   @override
-  State<AboutUsPage> createState() => _AboutUsPageState();
+  ConsumerState<AboutUsPage> createState() => _AboutUsPageState();
 }
 
-class _AboutUsPageState extends State<AboutUsPage> {
+class _AboutUsPageState extends ConsumerState<AboutUsPage> {
   String _version = '';
+  bool _isChecking = false;
 
   @override
   void initState() {
@@ -47,7 +53,7 @@ class _AboutUsPageState extends State<AboutUsPage> {
     try {
       final info = await PackageInfo.fromPlatform();
       if (!mounted) return;
-      setState(() => _version = info.version);
+      setState(() => _version = '${info.version}.${info.buildNumber}');
     } catch (e) {
       AppLogger.warning('读取版本号失败', module: 'about_us', error: e);
     }
@@ -148,7 +154,18 @@ class _AboutUsPageState extends State<AboutUsPage> {
         color: Colors.white,
         child: Column(
           children: [
-            _LinkRow(label: '检查更新', height: 54.6, showDivider: true, onTap: _onCheckUpdate),
+            _LinkRow(
+              label: '检查更新',
+              height: 54.6,
+              showDivider: true,
+              onTap: _isChecking ? () {} : _onCheckUpdate,
+              trailing: _isChecking
+                  ? const Padding(
+                      padding: EdgeInsets.only(right: 4),
+                      child: SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+                    )
+                  : null,
+            ),
             _LinkRow(label: '用户服务协议', height: 57.5, showDivider: true, onTap: () => _openAgreement(context, RouteNames.userServiceAgreementUrl, '用户服务协议')),
             _LinkRow(label: '用户隐私政策', height: 57.5, showDivider: false, onTap: () => _openAgreement(context, RouteNames.userPrivacyPolicyUrl, '用户隐私政策')),
           ],
@@ -157,12 +174,28 @@ class _AboutUsPageState extends State<AboutUsPage> {
     );
   }
 
-  /// 检查更新
-  ///
-  /// 阶段说明：版本发布流程尚未上线，点击后统一提示「当前已是最新版本」。
-  /// 后续接入版本检查接口时，在此发起检查并复用 UpdateDialog 展示新版本。
-  void _onCheckUpdate() {
-    AppToast.show(context, '当前已是最新版本');
+  /// 检查更新：与启动弹窗共用 checkAppUpdate，有新版打开同一个弹窗，无新版提示已是最新。
+  Future<void> _onCheckUpdate() async {
+    if (_isChecking) return;
+    setState(() => _isChecking = true);
+    try {
+      final info = await checkAppUpdate(
+        apiClient: ref.read(apiClientProvider),
+        storage: ref.read(localStorageProvider),
+        forceRefresh: true,
+        ignoreDismissedToday: true,
+      );
+      if (!mounted) return;
+
+      if (info == null) {
+        AppToast.show(context, '当前已是最新版本');
+        return;
+      }
+
+      await showAppUpdateDialog(context, info, onDismissToday: () => ref.read(localStorageProvider).putString(appUpdateDismissedDateKey, todayDateKey()));
+    } finally {
+      if (mounted) setState(() => _isChecking = false);
+    }
   }
 
   Future<void> _openAgreement(BuildContext context, String url, String title) async {
@@ -173,12 +206,15 @@ class _AboutUsPageState extends State<AboutUsPage> {
 
 /// 列表行：左标题 + 右箭头；分割线内缩（距卡片左右各 10）
 class _LinkRow extends StatelessWidget {
-  const _LinkRow({required this.label, required this.height, required this.onTap, required this.showDivider});
+  const _LinkRow({required this.label, required this.height, required this.onTap, required this.showDivider, this.trailing});
 
   final String label;
   final double height;
   final VoidCallback onTap;
   final bool showDivider;
+
+  /// 右侧 widget，默认箭头；检查更新进行中时替换为 loading。
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -199,7 +235,7 @@ class _LinkRow extends StatelessWidget {
                       style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w400, color: Color(0xFF000000), height: 1.2),
                     ),
                     const Spacer(),
-                    const Icon(Icons.chevron_right, size: 28, color: Color(0xFF8E8E93)),
+                    trailing ?? const Icon(Icons.chevron_right, size: 28, color: Color(0xFF8E8E93)),
                   ],
                 ),
               ),
