@@ -20,6 +20,8 @@ class ProfileFeatureGrid extends StatelessWidget {
     _FeatureItem(icon: Icons.person_outline, label: '个人信息', route: RouteNames.personalInfo),
     _FeatureItem(icon: Icons.location_on_outlined, label: '收货地址', route: RouteNames.address),
     _FeatureItem(icon: Icons.phone_outlined, label: '联系客服', route: RouteNames.customerService),
+    // 设计稿切图线条比 Material 描边图标细，使用轻度加粗版以匹配宫格视觉重量
+    _FeatureItem(iconAsset: 'assets/images/member/scan_record_icon_bold.png', label: '扫码记录', route: RouteNames.scanRecord),
     _FeatureItem(icon: Icons.domain_outlined, label: '关于我们', route: RouteNames.aboutUs),
   ];
 
@@ -56,11 +58,36 @@ class ProfileFeatureGrid extends StatelessWidget {
 }
 
 class _FeatureItem {
-  final IconData icon;
+  final IconData? icon;
+  final String? iconAsset;
   final String label;
   final String? route;
 
-  const _FeatureItem({required this.icon, required this.label, required this.route});
+  const _FeatureItem({this.icon, this.iconAsset, required this.label, required this.route})
+    : assert((icon == null) != (iconAsset == null), 'icon 与 iconAsset 必须且只能提供一个');
+}
+
+class _FeatureIcon extends StatelessWidget {
+  final _FeatureItem item;
+
+  const _FeatureIcon({required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = item.iconAsset;
+    if (asset != null) {
+      return Image.asset(
+        asset,
+        width: 30,
+        height: 30,
+        fit: BoxFit.contain,
+        // 切图为纯黑，染成与相邻 Material 图标一致的主题色
+        color: AppColors.onSurface,
+        colorBlendMode: BlendMode.srcIn,
+      );
+    }
+    return Icon(item.icon!, size: 30, color: AppColors.onSurface);
+  }
 }
 
 class _FeatureGridItem extends ConsumerWidget {
@@ -80,7 +107,7 @@ class _FeatureGridItem extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(item.icon, size: 30, color: AppColors.onSurface),
+          _FeatureIcon(item: item),
           const SizedBox(height: 8),
           Text(
             item.label,

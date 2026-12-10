@@ -22,6 +22,7 @@ import '../../features/member/presentation/pages/member_sign_in_page.dart';
 import '../../features/member/presentation/pages/personal_info_page.dart';
 import '../../features/member/presentation/pages/personal_info_edit_page.dart';
 import '../../features/member/presentation/pages/about_us_page.dart';
+import '../../features/member/presentation/pages/scan_record_page.dart';
 import '../../features/member/presentation/pages/account_deletion_page.dart';
 import '../../features/member/presentation/pages/address_list_page.dart';
 import '../../features/member/presentation/pages/address_form_page.dart';
@@ -257,6 +258,10 @@ final appRouter = Provider<GoRouter>((ref) {
       GoRoute(
         path: RouteNames.aboutUs,
         pageBuilder: (c, s) => const SwipeBackPage(child: AboutUsPage()),
+      ),
+      GoRoute(
+        path: RouteNames.scanRecord,
+        pageBuilder: (c, s) => const SwipeBackPage(child: ScanRecordPage()),
       ),
       GoRoute(
         path: RouteNames.coupons,
@@ -578,4 +583,3 @@ class MainShell extends StatelessWidget {
     );
   }
 }
-

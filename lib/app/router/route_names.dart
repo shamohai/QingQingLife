@@ -36,6 +36,9 @@ abstract final class RouteNames {
   // 注销协议页（由账号安全页底部「注销账号」进入，personalInfo 子路由）
   static const String accountDeletion = '/member/personal-info/account-deletion';
   static const String aboutUs = '/member/about-us';
+
+  /// 扫码记录（我的 - 常用功能入口）
+  static const String scanRecord = '/member/scan-record';
   static const String coupons = '/coupons';
   static const String couponList = '/coupons/list';
   static const String lockedRedPacketList = '/coupons/red-packet';
@@ -189,6 +192,7 @@ abstract final class RouteNames {
     addressAdd,
     addressEdit,
     aboutUs,
+    scanRecord,
     invoiceCenter,
     invoiceDetail,
     serviceRecords,
