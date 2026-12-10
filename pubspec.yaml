@@ -3,7 +3,7 @@ description: 青轻生活 - 会员制电商 Flutter App
 
 publish_to: "none"
 
-version: 1.0.1+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.14.2
@@ -101,7 +101,6 @@ flutter:
   #       - asset: fonts/Schyler-Regular.ttf
   #       - asset: fonts/Schyler-Italic.ttf
   #         style: italic
-
 
 flutter_launcher_icons:
   android: true
