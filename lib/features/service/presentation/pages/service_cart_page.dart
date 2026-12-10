@@ -109,7 +109,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
     return SliverToBoxAdapter(
       child: Container(
         color: AppColors.servicePageBackground,
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.xs),
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
         child: Row(
           children: [
             IconButton(
