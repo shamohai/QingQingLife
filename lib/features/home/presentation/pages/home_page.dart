@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qingqinglife/app/theme/app_spacing.dart';
 import 'package:qingqinglife/core/widgets/foldable_hinge_avoidance.dart';
 import 'package:qingqinglife/features/points/mall/presentation/widgets/points_floating_buttons.dart';
+import 'package:qingqinglife/features/points/mall/presentation/widgets/tips_dialog.dart';
 
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_error.dart';
@@ -102,11 +103,12 @@ class HomePage extends ConsumerWidget {
                     //   sliver: SliverToBoxAdapter(child: HomeKingKongGrid(items: staticData.kingKongItems)),
                     // ),
 
-                    // 热卖商品
-                    const SliverPadding(
-                      padding: EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: AppSpacing.xs),
-                      sliver: SliverToBoxAdapter(child: HomeHotProducts()),
-                    ),
+                    // 热门兑换 (recommendproducts)
+                    if (staticData.recommendProducts.isNotEmpty)
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: AppSpacing.xs),
+                        sliver: SliverToBoxAdapter(child: HomeHotProducts(items: staticData.recommendProducts)),
+                      ),
 
                     // 每月权益（monthlyserviceinfo 为 null 或无权益商品时不展示）
                     if (staticData.monthlyBenefits.isNotEmpty)
@@ -130,11 +132,13 @@ class HomePage extends ConsumerWidget {
                                   if (effectiveIsClaimed && !effectiveSettlemented) {
                                     final path = '${RouteNames.confirmOrder.replaceFirst(':id', benefit.id)}?userServiceId=$effectiveUserServiceId';
                                     GoRouter.of(context).push(path);
+                                  } else if (effectiveIsClaimed && effectiveSettlemented) {
+                                    showDialog<void>(
+                                      context: context,
+                                      builder: (dialogContext) => const TipsDialog(title: '提示', content: '一个月只能领取一次哦，您可以下月再次领取', confirmText: '关闭'),
+                                    );
                                   } else {
-                                    // 已结算（或未领取）进入商品详情页时不带 userServiceId，
-                                    // 让详情页按普通商品兑换流程处理（需消耗积分，显示市场价删除线规则不受权益影响）
-                                    final detailUserServiceId = effectiveSettlemented ? null : effectiveUserServiceId;
-                                    final path = RouteNames.serviceProductDetailPath(productId: benefit.id, userServiceId: detailUserServiceId);
+                                    final path = RouteNames.serviceProductDetailPath(productId: benefit.id);
                                     GoRouter.of(context).push(path);
                                   }
                                 },

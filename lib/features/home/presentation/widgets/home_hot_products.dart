@@ -1,23 +1,26 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
-import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_radius.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
-import '../../../../core/presentation/paging/paging_controller_mixin.dart';
 import '../../../points/mall/data/models/get_recommend_product_list_model.dart';
-import '../providers/home_paging_providers.dart';
 import 'home_credit_product_card.dart';
 
-/// 热卖商品横向滚动列表（白色卡片容器）
-/// 设计稿：白色卡片，"热卖商品" 标题 + "查看全部"，横向滚动 112x112 图片
-class HomeHotProducts extends ConsumerWidget {
-  const HomeHotProducts({super.key});
+/// 热门兑换横向滚动列表（白色卡片容器）
+/// 数据源统一来自 POST /api/common/app/gethomeinfo 中的 recommendproducts 字段
+class HomeHotProducts extends StatelessWidget {
+  final List<CreditMallProduct> items;
+
+  const HomeHotProducts({super.key, required this.items});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    if (items.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
     return Container(
       padding: const EdgeInsets.symmetric(
         vertical: 5, // 上下边距
@@ -66,30 +69,7 @@ class HomeHotProducts extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
-          Consumer(
-            builder: (context, ref, child) {
-              final pagingData = ref.watch(homeHotProductsProvider);
-              if (pagingData.status == PagingStatus.initial) {
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (context.mounted) {
-                    ref.read(homeHotProductsProvider.notifier).loadFirstPage();
-                  }
-                });
-              }
-
-              if (pagingData.isLoading && pagingData.items.isEmpty) {
-                return const SizedBox(height: 160, child: Center(child: CircularProgressIndicator()));
-              }
-              if (pagingData.isError && pagingData.items.isEmpty) {
-                return SizedBox(height: 60, child: Center(child: Text(pagingData.errorMessage ?? '加载失败')));
-              }
-              if (pagingData.items.isEmpty) {
-                return const SizedBox(height: 60, child: Center(child: Text('暂无数据')));
-              }
-
-              return HotProductsStrip(items: pagingData.items);
-            },
-          ),
+          HotProductsStrip(items: items),
         ],
       ),
     );

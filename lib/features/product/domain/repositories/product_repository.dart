@@ -1,5 +1,6 @@
 import '../../../../core/network/api_response.dart';
 import '../../../home/data/models/carousel_model.dart';
+import '../../../points/mall/data/models/get_recommend_product_list_model.dart';
 
 /// 商品仓库接口
 abstract class ProductRepository {
@@ -16,6 +17,7 @@ class HomeProductData {
   final List<HomeKingKongItem> kingKongItems;
   final List<HomeNewUserGift> newUserGifts;
   final List<ProductCard> hotProducts;
+  final List<CreditMallProduct> recommendProducts;
   final List<String> hotSearchKeywords;
   final Map<String, String> topicActivities;
   final List<HomeMonthlyBenefit> monthlyBenefits;
@@ -27,6 +29,7 @@ class HomeProductData {
     required this.kingKongItems,
     required this.newUserGifts,
     required this.hotProducts,
+    this.recommendProducts = const <CreditMallProduct>[],
     required this.hotSearchKeywords,
     required this.topicActivities,
     required this.monthlyBenefits,

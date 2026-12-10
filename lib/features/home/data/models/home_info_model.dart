@@ -1,18 +1,26 @@
 /// 首页 4 个模块接口响应数据模型（POST /api/common/app/gethomeinfo）
 library;
 
+import 'package:qingqinglife/features/points/mall/data/models/get_recommend_product_list_model.dart';
 import 'package:qingqinglife/features/product/domain/repositories/product_repository.dart';
 
 import 'carousel_model.dart';
 
-/// 首页 4 个模块响应聚合模型
+/// 首页 5 个模块响应聚合模型（POST /api/common/app/gethomeinfo）
 class HomeInfoModel {
   final List<HomeNavListModel> navList;
   final HomeMonthlyServiceInfoModel? monthlyServiceInfo;
   final HomeOnlineActivityInfoModel? onlineActivityInfo;
   final HomeOfflineActivityInfoModel? offlineActivityInfo;
+  final List<CreditMallProduct> recommendProducts;
 
-  const HomeInfoModel({required this.navList, this.monthlyServiceInfo, this.onlineActivityInfo, this.offlineActivityInfo});
+  const HomeInfoModel({
+    required this.navList,
+    this.monthlyServiceInfo,
+    this.onlineActivityInfo,
+    this.offlineActivityInfo,
+    this.recommendProducts = const <CreditMallProduct>[],
+  });
 
   factory HomeInfoModel.fromJson(Map<String, dynamic> json) {
     // 1. navlist (金刚区)
@@ -50,11 +58,23 @@ class HomeInfoModel {
       offlineActivityInfo = HomeOfflineActivityInfoModel.fromJson(offlineRaw);
     }
 
+    // 5. recommendproducts (热门兑换 / 热门商品)
+    final recommendRaw = json['recommendproducts'];
+    final recommendProducts = <CreditMallProduct>[];
+    if (recommendRaw is List) {
+      for (final item in recommendRaw) {
+        if (item is Map<String, dynamic>) {
+          recommendProducts.add(CreditMallProduct.fromJson(item));
+        }
+      }
+    }
+
     return HomeInfoModel(
       navList: navList,
       monthlyServiceInfo: monthlyServiceInfo,
       onlineActivityInfo: onlineActivityInfo,
       offlineActivityInfo: offlineActivityInfo,
+      recommendProducts: recommendProducts,
     );
   }
 

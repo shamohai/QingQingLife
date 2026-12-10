@@ -27,7 +27,7 @@ class ProductDataSource implements ProductRepository, ProductDetailContentReposi
     return ApiResponse.success(response.data?.banners ?? const <CarouselBanner>[]);
   }
 
-  // ── 首页 4 个模块接口 (POST /api/common/app/gethomeinfo) ───────────────────────
+  // ── 首页模块接口 (POST /api/common/app/gethomeinfo) ─────────────────────────
   @override
   Future<ApiResponse<HomeProductData>> getHomeProductData() async {
     final response = await _apiClient.post<HomeInfoModel>(
@@ -43,6 +43,7 @@ class ProductDataSource implements ProductRepository, ProductDetailContentReposi
         kingKongItems: info.toKingKongItems(),
         newUserGifts: const [],
         hotProducts: const [],
+        recommendProducts: info.recommendProducts,
         hotSearchKeywords: const [],
         topicActivities: const {},
         monthlyBenefits: info.toMonthlyBenefits(),

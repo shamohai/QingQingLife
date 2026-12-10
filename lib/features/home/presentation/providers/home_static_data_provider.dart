@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/providers/repository_providers.dart';
+import '../../../points/mall/data/models/get_recommend_product_list_model.dart';
 import '../../../product/domain/repositories/product_repository.dart' as repo;
 
-/// 首页静态数据 Provider（金刚区、新人礼、专题、每月权益、可用商品、活动模块）
+/// 首页静态数据 Provider（金刚区、热门兑换、每月权益、活动模块）
 ///
 /// 轮播图由独立的 `homeCarouselProvider` 提供。
 ///
@@ -21,6 +22,7 @@ final homeStaticDataProvider = FutureProvider<HomeStaticData>((ref) async {
     newUserGifts: data.newUserGifts,
     monthlyBenefits: data.monthlyBenefits,
     hotProducts: data.hotProducts,
+    recommendProducts: data.recommendProducts,
     hotSearchKeywords: data.hotSearchKeywords,
     topicActivities: data.topicActivities,
     activityBlocks: data.activityBlocks,
@@ -34,6 +36,7 @@ class HomeStaticData {
   final List<repo.HomeNewUserGift> newUserGifts;
   final List<repo.HomeMonthlyBenefit> monthlyBenefits;
   final List<repo.ProductCard> hotProducts;
+  final List<CreditMallProduct> recommendProducts;
   final List<String> hotSearchKeywords;
   final Map<String, String> topicActivities;
   final List<repo.HomeActivityBlock> activityBlocks;
@@ -44,6 +47,7 @@ class HomeStaticData {
     required this.newUserGifts,
     required this.monthlyBenefits,
     required this.hotProducts,
+    this.recommendProducts = const <CreditMallProduct>[],
     required this.hotSearchKeywords,
     required this.topicActivities,
     required this.activityBlocks,
