@@ -119,15 +119,7 @@ class _AppBarRow extends StatelessWidget {
       padding: const EdgeInsets.only(left: 16),
       child: AppPageHeader(
         height: 44,
-        left: GestureDetector(
-          onTap: () => Navigator.of(context).pop(),
-          behavior: HitTestBehavior.opaque,
-          child: SizedBox(
-            width: 36,
-            height: 44,
-            child: Align(alignment: Alignment.centerLeft, child: Image.asset('assets/images/order/icon_back.png', width: 24, height: 24)),
-          ),
-        ),
+        onBack: () => Navigator.of(context).pop(),
         center: const Text(
           '发票中心',
           style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),

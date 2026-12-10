@@ -114,9 +114,11 @@ class _MallConfirmOrderInvoiceInfoPageState extends State<MallConfirmOrderInvoic
                           child: Row(
                             children: [
                               const SizedBox(width: 14),
-                              GestureDetector(
-                                onTap: () => Navigator.of(context).pop(),
-                                child: Image.asset('assets/images/order/confirm-order-back.png', width: 24, height: 24),
+                              IconButton(
+                                icon: const Icon(Icons.arrow_back_ios_new, size: 22, color: Colors.black),
+                                onPressed: () => Navigator.of(context).pop(),
+                                padding: EdgeInsets.zero,
+                                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
                               ),
                               const Text(
                                 '发票信息',

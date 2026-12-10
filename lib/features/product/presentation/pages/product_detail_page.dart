@@ -28,7 +28,12 @@ class ProductDetailPage extends ConsumerWidget {
       appBar: detail.asData?.value == null
           ? AppBar(
               title: const Text('商品详情'),
-              leading: BackButton(onPressed: () => _back(context)),
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new, size: 22),
+                onPressed: () => _back(context),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+              ),
             )
           : null,
       body: SafeArea(

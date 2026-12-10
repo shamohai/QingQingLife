@@ -31,7 +31,12 @@ class MallConfirmOrderHeader extends StatelessWidget {
               padding: const EdgeInsets.only(left: 14),
               child: Row(
                 children: [
-                  GestureDetector(onTap: () => context.pop(), child: Image.asset('assets/images/order/confirm-order-back.png', width: 24, height: 24)),
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back_ios_new, size: 22, color: Color(0xFF1F2024)),
+                    onPressed: () => context.pop(),
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                  ),
                   const Text(
                     '确认订单',
                     style: TextStyle(fontSize: 18, height: 1.5, fontWeight: FontWeight.w500, color: Color(0xFF1F2024)),

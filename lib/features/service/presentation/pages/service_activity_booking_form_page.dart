@@ -219,9 +219,10 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
       scrolledUnderElevation: 0,
       leadingWidth: 52,
       leading: IconButton(
-        padding: const EdgeInsets.only(left: 14, right: 14),
-        icon: Image.asset('assets/images/service/activity_detail_back.png', width: 24, height: 24),
+        icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
         onPressed: () => Navigator.of(context).pop(),
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
       ),
       title: Text(widget.detail.title, style: AppTextStyles.headlineSmall.copyWith(fontSize: 18, color: Colors.black)),
       centerTitle: false,

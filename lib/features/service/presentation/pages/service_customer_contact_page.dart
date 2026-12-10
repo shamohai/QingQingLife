@@ -311,11 +311,7 @@ class _NavRow extends StatelessWidget {
       padding: const EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.compactPageMargin),
       child: AppPageHeader(
         height: 44,
-        left: GestureDetector(
-          onTap: onBack,
-          behavior: HitTestBehavior.opaque,
-          child: SizedBox(width: 44, height: 44, child: Image.asset('assets/images/service/activity_detail_back.png', width: 24, height: 24)),
-        ),
+        onBack: onBack,
         center: Padding(
           padding: const EdgeInsets.only(left: AppSpacing.xs),
           child: Text(

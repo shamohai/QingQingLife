@@ -128,15 +128,16 @@ class _DetailHeader extends StatelessWidget {
       child: Align(
         alignment: Alignment.centerLeft,
         child: Padding(
-          padding: const EdgeInsets.only(left: 12),
+          padding: const EdgeInsets.only(left: 4),
           child: Row(
             children: [
-              GestureDetector(
-                onTap: context.pop,
-                behavior: HitTestBehavior.opaque,
-                child: const SizedBox(width: 24, height: 24, child: Image(image: AssetImage('assets/images/service/icon_back_project_detail.png'))),
+              IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new, size: 22, color: Colors.black),
+                onPressed: context.pop,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 2),
               Text(
                 '记录详情',
                 style: AppTextStyles.headlineSmall.copyWith(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.black, height: 1.5),
