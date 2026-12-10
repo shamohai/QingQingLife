@@ -11,6 +11,7 @@ import 'package:qingqinglife/features/home/data/models/weimeng_activity_location
 import '../../../core/logging/app_logger.dart';
 import '../../share/activity_share_message.dart';
 import '../../webview/app_webview_user_agent.dart';
+import '../../webview/app_webview_widget.dart';
 import '../../widgets/app_share_sheet.dart';
 
 /// 活动定位失败时的提示文案（沿用原文案）。
@@ -204,7 +205,7 @@ class _ActivityWebViewPageState extends ConsumerState<ActivityWebViewPage> with 
               bottom: true,
               child: Stack(
                 children: [
-                  if (_errorMessage == null) WebViewWidget(controller: controller),
+                  if (_errorMessage == null) buildAppWebViewWidget(controller),
                   if (_errorMessage != null)
                     Center(
                       child: Column(
