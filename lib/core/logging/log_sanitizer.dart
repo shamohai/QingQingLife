@@ -27,14 +27,12 @@ class LogSanitizer {
   static String sanitize(String message) {
     var result = message;
     // Bearer Token
-    result = result.replaceAll(
-        RegExp(r'(Bearer\s+)[A-Za-z0-9._\-]+', caseSensitive: false), '\$1***');
-    // 手机号
-    result = result.replaceAll(
-        RegExp(r'(1[3-9]\d)(\d{4})(\d{4})'), '\$1****\$3');
-    // 身份证
-    result = result.replaceAll(
-        RegExp(r'(\d{6})(\d{8})(\d{4})([0-9Xx])'), '\$1***********\$4');
+    // 注意：必须使用 replaceAllMapped 才能引用捕获组，String 形式的 '$1' 不会被展开
+    result = result.replaceAllMapped(RegExp(r'(Bearer\s+)[A-Za-z0-9._\-]+', caseSensitive: false), (m) => '${m[1]}***');
+    // 手机号：前后不能紧邻数字，避免误伤设备号等长数字串
+    result = result.replaceAllMapped(RegExp(r'(?<!\d)(1[3-9]\d)(\d{4})(\d{4})(?!\d)'), (m) => '${m[1]}****${m[3]}');
+    // 身份证（18 位）：保留前 6 位与后 4 位（末位可能为 X），中间 8 位掩码
+    result = result.replaceAllMapped(RegExp(r'(?<![\dXx])(\d{6})\d{8}(\d{3}[\dXx])(?![\dXx])'), (m) => '${m[1]}********${m[2]}');
     return result;
   }
 
