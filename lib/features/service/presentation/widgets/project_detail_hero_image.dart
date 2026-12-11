@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
@@ -8,7 +7,6 @@ import 'package:video_player/video_player.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_image.dart';
-import 'project_detail_video_fullscreen_stub.dart' if (dart.library.js_interop) 'project_detail_video_fullscreen_web.dart' as video_fullscreen;
 
 import 'package:iphone_duo/iphone_duo.dart';
 
@@ -21,10 +19,17 @@ import 'package:iphone_duo/iphone_duo.dart';
 ///
 /// 尺寸固定 height=242（marginTop 13 + 图片 180 + 底部 padding 49），
 /// 图片宽全屏减去左右各 14dp，高 180dp，cover 填充。
+///
+/// 有 [videoUrl] 时，头图区域显示静态占位图（[imageUrls] 第一张或 [heroAsset]），
+/// 优先取 [videoPoster]（视频封面图，由详情页直接传入），未传时再回落
+/// [imageUrls] 第一张或 [heroAsset]；
+/// 正中央叠加播放按钮，点击后进入全屏播放（带进度条、倍速、音量、退出全屏）；
+/// 无 [videoUrl] 时保持原有逻辑：多图轮播 / 单图 / [heroAsset]。
 class ProjectDetailHeroImage extends StatefulWidget {
   final String heroAsset;
   final List<String> imageUrls;
   final String videoUrl;
+  final String videoPoster;
   final double horizontalPadding;
   final double? aspectRatio;
 
@@ -33,6 +38,7 @@ class ProjectDetailHeroImage extends StatefulWidget {
     required this.heroAsset,
     this.imageUrls = const [],
     this.videoUrl = '',
+    this.videoPoster = '',
     this.horizontalPadding = AppSpacing.compactPageMargin,
     this.aspectRatio,
   });
@@ -48,10 +54,6 @@ class _ProjectDetailHeroImageState extends State<ProjectDetailHeroImage> with Wi
   late final PageController _pageController;
   Timer? _autoplayTimer;
   bool _isInteracting = false;
-  VideoPlayerController? _videoController;
-  VoidCallback? _detachWebVideoFullscreen;
-  bool _videoInitialized = false;
-  bool _videoFailed = false;
 
   List<String> get _images {
     final imageUrls = widget.imageUrls.where((url) => url.trim().isNotEmpty).toList(growable: false);
@@ -63,23 +65,20 @@ class _ProjectDetailHeroImageState extends State<ProjectDetailHeroImage> with Wi
     super.initState();
     _pageController = PageController(initialPage: _images.length > 1 ? _images.length * 1000 : 0);
     WidgetsBinding.instance.addObserver(this);
-    _updateVideo();
-    _startAutoplay();
   }
 
   @override
   void didUpdateWidget(covariant ProjectDetailHeroImage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.videoUrl != widget.videoUrl) {
-      _updateVideo();
-    }
-    if (!listEquals(oldWidget.imageUrls, widget.imageUrls) || oldWidget.heroAsset != widget.heroAsset) {
+      final oldUrls = oldWidget.imageUrls;
+      final newUrls = widget.imageUrls;
+      final urlsChanged = oldUrls.length != newUrls.length || oldUrls.asMap().entries.any((e) => e.value != newUrls[e.key]);
+      if (urlsChanged || oldWidget.heroAsset != widget.heroAsset) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _pageController.hasClients) {
           _pageController.jumpToPage(_images.length > 1 ? _images.length * 1000 : 0);
         }
       });
-      _startAutoplay();
     }
   }
 
@@ -87,55 +86,8 @@ class _ProjectDetailHeroImageState extends State<ProjectDetailHeroImage> with Wi
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       _startAutoplay();
-      if (_videoInitialized) {
-        _videoController?.play();
-      }
     } else {
       _autoplayTimer?.cancel();
-      _videoController?.pause();
-    }
-  }
-
-  Future<void> _updateVideo() async {
-    _detachWebVideoFullscreen?.call();
-    _detachWebVideoFullscreen = null;
-    final oldController = _videoController;
-    _videoController = null;
-    _videoInitialized = false;
-    _videoFailed = false;
-    await oldController?.dispose();
-
-    final videoUrl = widget.videoUrl.trim();
-    if (!mounted || videoUrl.isEmpty) {
-      if (mounted) setState(() {});
-      _startAutoplay();
-      return;
-    }
-    if (!videoUrl.startsWith('http')) {
-      if (mounted) setState(() => _videoFailed = true);
-      return;
-    }
-
-    final controller = VideoPlayerController.networkUrl(Uri.parse(videoUrl));
-    _videoController = controller;
-    try {
-      await controller.initialize();
-      await controller.setLooping(true);
-      await controller.setVolume(0);
-      if (!mounted || _videoController != controller) {
-        await controller.dispose();
-        return;
-      }
-      setState(() => _videoInitialized = true);
-      if (kIsWeb) {
-        _detachWebVideoFullscreen = video_fullscreen.bindWebVideoFullscreen(videoUrl);
-      }
-      await controller.play();
-    } catch (_) {
-      await controller.dispose();
-      if (!mounted || _videoController != controller) return;
-      _videoController = null;
-      setState(() => _videoFailed = true);
     }
   }
 
@@ -146,7 +98,7 @@ class _ProjectDetailHeroImageState extends State<ProjectDetailHeroImage> with Wi
       return;
     }
     _autoplayTimer = Timer.periodic(_autoplayInterval, (_) {
-      if (!mounted || !_pageController.hasClients || !TickerMode.valuesOf(context).enabled || _pageController.position.isScrollingNotifier.value) {
+              if (!mounted || !_pageController.hasClients || !TickerMode.valuesOf(context).enabled || _pageController.position.isScrollingNotifier.value) {
         return;
       }
       final nextPage = (_pageController.page ?? _pageController.initialPage.toDouble()).round() + 1;
@@ -162,8 +114,6 @@ class _ProjectDetailHeroImageState extends State<ProjectDetailHeroImage> with Wi
   @override
   void dispose() {
     _autoplayTimer?.cancel();
-    _detachWebVideoFullscreen?.call();
-    _videoController?.dispose();
     WidgetsBinding.instance.removeObserver(this);
     _pageController.dispose();
     super.dispose();
@@ -179,37 +129,40 @@ class _ProjectDetailHeroImageState extends State<ProjectDetailHeroImage> with Wi
     return Image.asset(imageUrl, width: double.infinity, fit: BoxFit.cover);
   }
 
-  Widget _buildVideo(String fallbackImageUrl) {
-    if (!_videoInitialized || _videoController == null) {
-      return _videoFailed ? _buildImage(fallbackImageUrl) : const ColoredBox(color: Colors.black);
-    }
-    final controller = _videoController!;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () => _openFullscreen(controller),
-      child: FittedBox(
-        fit: BoxFit.cover,
-        clipBehavior: Clip.hardEdge,
-        child: SizedBox(width: controller.value.size.width, height: controller.value.size.height, child: VideoPlayer(controller)),
-      ),
+  /// 有视频时头图区域：静态占位图 + 正中央播放按钮，点击全屏播放。
+  Widget _buildVideoCover(String fallbackImageUrl) {
+    // 优先使用视频封面图（videoPoster），未传时回落 imageUrls 第一张 / heroAsset
+    final poster = widget.videoPoster.trim();
+    final coverUrl = poster.isNotEmpty ? poster : fallbackImageUrl;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        _buildImage(coverUrl),
+        Center(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: _openFullscreen,
+            child: Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.54), shape: BoxShape.circle),
+              child: const Icon(Icons.play_arrow, color: Colors.white, size: 40),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
-  Future<void> _openFullscreen(VideoPlayerController inlineController) async {
-    inlineController.pause();
-    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _FullscreenVideoPlayer(videoUrl: widget.videoUrl.trim())));
-    if (mounted && _videoController == inlineController) {
-      await inlineController.setLooping(true);
-      await inlineController.play();
-    }
+  void _openFullscreen() {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _FullscreenVideoPlayer(videoUrl: widget.videoUrl.trim())));
   }
 
   @override
   Widget build(BuildContext context) {
     final images = _images;
     final bool hasVideo = widget.videoUrl.trim().isNotEmpty;
-    final Widget mediaWidget = hasVideo
-        ? _buildVideo(images.first)
+    final Widget mediaWidget = hasVideo ? _buildVideoCover(images.first)
         : images.length < 2
         ? _buildImage(images.first)
         : Listener(
@@ -267,9 +220,14 @@ class _FullscreenVideoPlayer extends StatefulWidget {
 }
 
 class _FullscreenVideoPlayerState extends State<_FullscreenVideoPlayer> {
+  static const _speedOptions = [0.75, 1.0, 1.25, 1.5, 2.0];
+
   VideoPlayerController? _controller;
   bool _initialized = false;
   bool _failed = false;
+  bool _showControls = false;
+  Timer? _hideControlsTimer;
+  int _speedIndex = 1;
 
   @override
   void initState() {
@@ -286,11 +244,16 @@ class _FullscreenVideoPlayerState extends State<_FullscreenVideoPlayer> {
       await controller.initialize();
       await controller.setLooping(true);
       await controller.setVolume(1);
+      await controller.setPlaybackSpeed(1.0);
       if (!mounted) {
         await controller.dispose();
         return;
       }
-      setState(() => _initialized = true);
+      setState(() {
+        _initialized = true;
+        _showControls = true;
+      });
+      _startHideControlsTimer();
       await controller.play();
     } catch (_) {
       await controller.dispose();
@@ -302,6 +265,33 @@ class _FullscreenVideoPlayerState extends State<_FullscreenVideoPlayer> {
     }
   }
 
+  void _startHideControlsTimer() {
+    _hideControlsTimer?.cancel();
+    _hideControlsTimer = Timer(const Duration(seconds: 3), () {
+      if (mounted) setState(() => _showControls = false);
+    });
+  }
+
+  void _toggleControls() {
+    final controller = _controller;
+    if (!_initialized || controller == null) return;
+    controller.value.isPlaying ? controller.pause() : controller.play();
+    setState(() => _showControls = !_showControls);
+    _showControls ? _startHideControlsTimer() : _hideControlsTimer?.cancel();
+  }
+
+  Future<void> _cycleSpeed() async {
+    final controller = _controller;
+    if (controller == null) return;
+    _speedIndex = (_speedIndex + 1) % _speedOptions.length;
+    await controller.setPlaybackSpeed(_speedOptions[_speedIndex]);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _setVolume(double value) async {
+    await _controller?.setVolume(value);
+  }
+
   Future<void> _close() async {
     await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -310,6 +300,7 @@ class _FullscreenVideoPlayerState extends State<_FullscreenVideoPlayer> {
 
   @override
   void dispose() {
+    _hideControlsTimer?.cancel();
     _controller?.dispose();
     SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
@@ -319,15 +310,16 @@ class _FullscreenVideoPlayerState extends State<_FullscreenVideoPlayer> {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
+    final value = controller?.value;
+    final duration = value?.duration ?? const Duration();
+    final position = value?.position ?? const Duration();
+    final isPlaying = value?.isPlaying ?? false;
+
     return Scaffold(
       backgroundColor: Colors.black,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          if (_initialized && controller != null) {
-            controller.value.isPlaying ? controller.pause() : controller.play();
-          }
-        },
+        onTap: _toggleControls,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -348,8 +340,85 @@ class _FullscreenVideoPlayerState extends State<_FullscreenVideoPlayer> {
                 ),
               ),
             ),
+            if (_initialized && _showControls && value != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: _buildControlBar(controller: controller!, duration: duration, position: position, isPlaying: isPlaying),
+              ),
           ],
         ),
+      ),
+    );
+  }
+
+  String _formatTime(Duration d) {
+      String twoDigits(int n) => n.toString().padLeft(2, '0');
+    final hours = twoDigits(d.inHours);
+    final minutes = twoDigits(d.inMinutes.remainder(60));
+    final seconds = twoDigits(d.inSeconds.remainder(60));
+    return d.inHours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
+  }
+
+  Widget _buildControlBar({
+    required VideoPlayerController controller,
+    required Duration duration,
+    required Duration position,
+    required bool isPlaying,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+      decoration: const BoxDecoration(gradient: LinearGradient(colors: [Colors.transparent, Color(0xCC000000)])),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              TextButton(
+                onPressed: () => _setVolume(controller.value.volume < 0.5 ? 1.0 : 0.0),
+                child: Icon(controller.value.volume > 0 ? Icons.volume_up : Icons.volume_off, color: Colors.white, size: 22),
+              ),
+              TextButton(
+                onPressed: _cycleSpeed,
+                child: Text('${_speedOptions[_speedIndex] == 1.0 ? "1.0" : _speedOptions[_speedIndex].toString().replaceAll(".0", "").replaceFirst(".", "")}x', style: const TextStyle(color: Colors.white, fontSize: 14)),
+              ),
+            ],
+          ),
+          SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  trackHeight: 4,
+                  thumbColor: Colors.white,
+                  activeTrackColor: Colors.white,
+                  inactiveTrackColor: Colors.white24,
+                ),
+                child: Slider(
+                            value: (duration.inMicroseconds > 0 ? position.inMicroseconds / duration.inMicroseconds : 0.0).clamp(0.0, 1.0),
+                  onChanged: (v) => controller.seekTo(Duration(microseconds: (v * duration.inMicroseconds).round())),
+                ),
+                        ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    onPressed: () => controller.value.isPlaying ? controller.pause() : controller.play(),
+                    icon: Icon(isPlaying ? Icons.pause : Icons.play_arrow, color: Colors.white, size: 32),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text('${_formatTime(position)} / ${_formatTime(duration)}', style: const TextStyle(color: Colors.white, fontSize: 13)),
+                ],
+              ),
+              TextButton(
+                onPressed: _close,
+                child: const Text('退出全屏', style: TextStyle(color: Colors.white, fontSize: 13, decoration: TextDecoration.underline)),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

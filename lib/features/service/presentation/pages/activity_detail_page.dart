@@ -148,6 +148,7 @@ class ActivityDetailPage extends ConsumerWidget {
                     heroAsset: detail.postUrl,
                     imageUrls: detail.bannerImages,
                     videoUrl: detail.videoUrl,
+                    videoPoster: detail.videoPoster,
                     horizontalPadding: AppSpacing.compactPageMargin,
                     aspectRatio: 412 / 180,
                   ),
