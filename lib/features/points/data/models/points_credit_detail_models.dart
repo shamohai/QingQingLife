@@ -11,18 +11,11 @@ class PointsCreditRecord {
 
   factory PointsCreditRecord.fromJson(Map<String, dynamic> json) {
     return PointsCreditRecord(
-      id: _text(json['id']),
-      title: _text(json['title']),
-      payCredits: _int(json['paycredits']),
-      actionTimeText: _text(json['actiontime']),
+      id: json['id']?.toString() ?? '',
+      title: json['title'] as String? ?? '',
+      payCredits: (json['paycredits'] as num?)?.toInt() ?? 0,
+      actionTimeText: json['actiontime'] as String? ?? '',
     );
-  }
-
-  static String _text(dynamic value) => value?.toString() ?? '';
-
-  static int _int(dynamic value) {
-    if (value is num) return value.toInt();
-    return int.tryParse(value?.toString() ?? '') ?? 0;
   }
 }
 
@@ -43,20 +36,14 @@ class PointsCreditListData {
   });
 
   factory PointsCreditListData.fromJson(Map<String, dynamic> json) {
-    final credits = json['credits'] is List
-        ? (json['credits'] as List).whereType<Map>().map((item) => PointsCreditRecord.fromJson(Map<String, dynamic>.from(item))).toList(growable: false)
-        : const <PointsCreditRecord>[];
     return PointsCreditListData(
-      totalDecrease: _int(json['totaldecrease']),
-      totalCredit: _int(json['totalcredit']),
-      totalIncrease: _int(json['totalincrease']),
-      totalRecords: _int(json['totalrecords']),
-      credits: credits,
+      totalDecrease: (json['totaldecrease'] as num?)?.toInt() ?? 0,
+      totalCredit: (json['totalcredit'] as num?)?.toInt() ?? 0,
+      totalIncrease: (json['totalincrease'] as num?)?.toInt() ?? 0,
+      totalRecords: (json['totalrecords'] as num?)?.toInt() ?? 0,
+      credits: (json['credits'] as List<dynamic>? ?? const <dynamic>[])
+          .map((e) => PointsCreditRecord.fromJson(e as Map<String, dynamic>))
+          .toList(growable: false),
     );
-  }
-
-  static int _int(dynamic value) {
-    if (value is num) return value.toInt();
-    return int.tryParse(value?.toString() ?? '') ?? 0;
   }
 }

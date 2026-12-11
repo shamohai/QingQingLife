@@ -1,6 +1,7 @@
 /// 首页 4 个模块接口响应数据模型（POST /api/common/app/gethomeinfo）
 library;
 
+import 'package:qingqinglife/core/utils/json_value.dart';
 import 'package:qingqinglife/features/points/mall/data/models/get_recommend_product_list_model.dart';
 import 'package:qingqinglife/features/product/domain/repositories/product_repository.dart';
 
@@ -24,50 +25,27 @@ class HomeInfoModel {
 
   factory HomeInfoModel.fromJson(Map<String, dynamic> json) {
     // 1. navlist (金刚区)
-    final navRaw = json['navlist'];
-    final navList = <HomeNavListModel>[];
-    if (navRaw is List) {
-      for (final item in navRaw) {
-        if (item is Map<String, dynamic>) {
-          navList.add(HomeNavListModel.fromJson(item));
-        }
-      }
-    }
+    final navList = asList(json['navlist'], HomeNavListModel.fromJson);
 
     // 2. monthlyserviceinfo (每月权益)
-    final monthlyRaw = json['monthlyserviceinfo'];
-    HomeMonthlyServiceInfoModel? monthlyServiceInfo;
-    if (monthlyRaw is Map<String, dynamic>) {
-      monthlyServiceInfo = HomeMonthlyServiceInfoModel.fromJson(monthlyRaw);
-    }
+    final monthlyServiceInfo = json['monthlyserviceinfo'] == null
+        ? null
+        : HomeMonthlyServiceInfoModel.fromJson(json['monthlyserviceinfo'] as Map<String, dynamic>);
 
     // 3. 新接口在线活动字段在根对象下分别返回。
-    final activityBlocks = <HomeActivityBlockModel>[];
-    for (final entry in const <String>['drinkmapactivity', 'drinkrankactivity']) {
-      final activity = json[entry];
-      if (activity is Map) {
-        activityBlocks.add(HomeActivityBlockModel.fromJson(Map<String, dynamic>.from(activity), id: entry));
-      }
-    }
+    final activityBlocks = <HomeActivityBlockModel>[
+      for (final entry in const <String>['drinkmapactivity', 'drinkrankactivity'])
+        if (json[entry] != null) HomeActivityBlockModel.fromJson(json[entry] as Map<String, dynamic>, id: entry),
+    ];
     final onlineActivityInfo = activityBlocks.isEmpty ? null : HomeOnlineActivityInfoModel(title: '线上活动', blocks: activityBlocks);
 
     // 4. offlineactivityinfo (线下活动)
-    final offlineRaw = json['offlineactivityinfo'];
-    HomeOfflineActivityInfoModel? offlineActivityInfo;
-    if (offlineRaw != null) {
-      offlineActivityInfo = HomeOfflineActivityInfoModel.fromJson(offlineRaw);
-    }
+    final offlineActivityInfo = json['offlineactivityinfo'] == null
+        ? null
+        : HomeOfflineActivityInfoModel.fromJson(json['offlineactivityinfo'] as Map<String, dynamic>);
 
     // 5. recommendproducts (热门兑换 / 热门商品)
-    final recommendRaw = json['recommendproducts'];
-    final recommendProducts = <CreditMallProduct>[];
-    if (recommendRaw is List) {
-      for (final item in recommendRaw) {
-        if (item is Map<String, dynamic>) {
-          recommendProducts.add(CreditMallProduct.fromJson(item));
-        }
-      }
-    }
+    final recommendProducts = asList(json['recommendproducts'], CreditMallProduct.fromJson);
 
     return HomeInfoModel(
       navList: navList,
@@ -108,9 +86,9 @@ class HomeNavListModel {
   factory HomeNavListModel.fromJson(Map<String, dynamic> json) {
     return HomeNavListModel(
       id: '',
-      title: (json['title'] ?? '').toString(),
-      iconUrl: (json['icon'] ?? '').toString().replaceAll('&amp;', '&'),
-      actionUrl: (json['link'] ?? '').toString(),
+      title: asString(json['title']),
+      iconUrl: asString(json['icon']).replaceAll('&amp;', '&'),
+      actionUrl: asString(json['link']),
       jumpType: JumpType.fromJson(json['jumptype']),
     );
   }
@@ -141,43 +119,30 @@ class HomeMonthlyServiceInfoModel {
   });
 
   factory HomeMonthlyServiceInfoModel.fromJson(Map<String, dynamic> json) {
-    final serviceIdVal = json['serviceid'] ?? 0;
-    final parentServiceId = serviceIdVal is num ? serviceIdVal.toInt() : int.tryParse('$serviceIdVal') ?? 0;
+    final serviceId = asInt(json['serviceid']);
+    final userServiceId = asInt(json['userserviceid']);
+    final isReceived = asBool(json['isreceived']);
+    final settlemented = asBool(json['settlemented']);
 
-    final isReceivedVal = json['isreceived'] ?? false;
-    final parsedIsReceived = isReceivedVal is bool ? isReceivedVal : (isReceivedVal == 1 || isReceivedVal == '1' || isReceivedVal == 'true');
+    final productList = <HomeMonthlyProductModel>[
+      for (final item in asMapList(json['productlist']))
+        HomeMonthlyProductModel.fromJson(
+          item,
+          parentServiceId: serviceId,
+          parentIsReceived: isReceived || userServiceId > 0,
+          parentUserServiceId: userServiceId,
+          parentSettlemented: settlemented,
+        ),
+    ];
 
-    final settlementedVal = json['settlemented'] ?? false;
-    final parsedSettlemented = settlementedVal is bool ? settlementedVal : (settlementedVal == 1 || settlementedVal == '1' || settlementedVal == 'true');
-
-    final userServiceIdVal = json['userserviceid'] ?? 0;
-    final parsedUserServiceId = userServiceIdVal is num ? userServiceIdVal.toInt() : int.tryParse('$userServiceIdVal') ?? 0;
-
-    final rawList = json['productlist'];
-    final items = <HomeMonthlyProductModel>[];
-    if (rawList is List) {
-      for (final item in rawList) {
-        if (item is Map<String, dynamic>) {
-          items.add(
-            HomeMonthlyProductModel.fromJson(
-              item,
-              parentServiceId: parentServiceId,
-              parentIsReceived: parsedIsReceived || parsedUserServiceId > 0,
-              parentUserServiceId: parsedUserServiceId,
-              parentSettlemented: parsedSettlemented,
-            ),
-          );
-        }
-      }
-    }
     return HomeMonthlyServiceInfoModel(
-      serviceId: parentServiceId,
-      title: (json['title'] ?? '每月权益').toString(),
-      subtitle: (json['subtitle'] ?? '').toString(),
-      isReceived: parsedIsReceived,
-      settlemented: parsedSettlemented,
-      userServiceId: parsedUserServiceId,
-      productList: items,
+      serviceId: serviceId,
+      title: asString(json['title']).isEmpty ? '每月权益' : asString(json['title']),
+      subtitle: asString(json['subtitle']),
+      isReceived: isReceived,
+      settlemented: settlemented,
+      userServiceId: userServiceId,
+      productList: productList,
     );
   }
 
@@ -210,37 +175,20 @@ class HomeMonthlyProductModel {
 
   factory HomeMonthlyProductModel.fromJson(
     Map<String, dynamic> json, {
-    int? parentServiceId,
-    bool? parentIsReceived,
-    int? parentUserServiceId,
-    bool? parentSettlemented,
+    required int parentServiceId,
+    required bool parentIsReceived,
+    required int parentUserServiceId,
+    required bool parentSettlemented,
   }) {
-    // 优先识别 pid 作为权益项商品 ID，如无则回退到 parentServiceId / id
-    final itemId = json['pid'] ?? parentServiceId ?? '';
-
-    // 优先识别 productname 作为权益标题，回退到 title / name
-    final titleVal = json['productname'] ?? '';
-
-    // 优先识别 productimg 作为商品图片，回退到 coverurl / imgurl / imageurl
-    final imageVal = json['productimg'] ?? '';
-
-    final itemUserServiceId = parentUserServiceId ?? 0;
-    final itemIsReceived = parentIsReceived ?? false;
-    final itemSettlemented = parentSettlemented ?? false;
-
-    final parsedUserServiceId = itemUserServiceId;
-    final parsedIsReceived = itemIsReceived;
-    final parsedSettlemented = itemSettlemented;
-
     return HomeMonthlyProductModel(
-      id: itemId.toString(),
-      title: titleVal.toString().trim(),
-      imageUrl: imageVal.toString().replaceAll('&amp;', '&'),
+      id: (json['pid'] ?? parentServiceId).toString(),
+      title: asString(json['productname']).trim(),
+      imageUrl: asString(json['productimg']).replaceAll('&amp;', '&'),
       actionUrl: '',
-      userServiceId: parsedUserServiceId,
-      isReceived: parsedIsReceived,
-      settlemented: parsedSettlemented,
-      serviceId: parentServiceId ?? 0,
+      userServiceId: parentUserServiceId,
+      isReceived: parentIsReceived,
+      settlemented: parentSettlemented,
+      serviceId: parentServiceId,
     );
   }
 
@@ -280,9 +228,8 @@ class HomeActivityBlockModel {
   const HomeActivityBlockModel({required this.id, required this.title, this.imageUrl, required this.actionUrl});
 
   factory HomeActivityBlockModel.fromJson(Map<String, dynamic> json, {required String id}) {
-    final imageUrl = (json['cardimg'] ?? '').toString().replaceAll('&amp;', '&');
-
-    return HomeActivityBlockModel(id: id, title: '', imageUrl: imageUrl.isNotEmpty ? imageUrl : null, actionUrl: (json['activityurl'] ?? '').toString());
+    final imageUrl = asString(json['cardimg']).replaceAll('&amp;', '&');
+    return HomeActivityBlockModel(id: id, title: '', imageUrl: imageUrl.isEmpty ? null : imageUrl, actionUrl: asString(json['activityurl']));
   }
 
   HomeActivityBlock toActivityBlock() {
@@ -297,23 +244,11 @@ class HomeOfflineActivityInfoModel {
 
   const HomeOfflineActivityInfoModel({required this.title, required this.blocks});
 
-  factory HomeOfflineActivityInfoModel.fromJson(dynamic jsonInput) {
-    if (jsonInput is! Map) {
-      return const HomeOfflineActivityInfoModel(title: '线下活动', blocks: <HomeOfflineBlockModel>[]);
-    }
-
-    final raw = Map<String, dynamic>.from(jsonInput);
-    final rawList = raw['list'];
-    final items = <HomeOfflineBlockModel>[];
-    if (rawList is List) {
-      for (final item in rawList) {
-        if (item is Map) {
-          items.add(HomeOfflineBlockModel.fromJson(Map<String, dynamic>.from(item)));
-        }
-      }
-    }
-
-    return HomeOfflineActivityInfoModel(title: (raw['title'] ?? '线下活动').toString(), blocks: items);
+  factory HomeOfflineActivityInfoModel.fromJson(Map<String, dynamic> json) {
+    return HomeOfflineActivityInfoModel(
+      title: asString(json['title']).isEmpty ? '线下活动' : asString(json['title']),
+      blocks: asList(json['list'], HomeOfflineBlockModel.fromJson),
+    );
   }
 
   List<HomeTopicActivityBlock> toTopicActivityBlocks() {
@@ -329,21 +264,15 @@ class HomeOfflineBlockModel {
   final String actionUrl;
   final bool isSignup;
 
-  const HomeOfflineBlockModel({
-    required this.id,
-    required this.title,
-    required this.imageUrl,
-    required this.actionUrl,
-    required this.isSignup,
-  });
+  const HomeOfflineBlockModel({required this.id, required this.title, required this.imageUrl, required this.actionUrl, required this.isSignup});
 
   factory HomeOfflineBlockModel.fromJson(Map<String, dynamic> json) {
     return HomeOfflineBlockModel(
-      id: (json['id'] ?? '').toString(),
-      title: json['title'] as String? ?? '',
-      imageUrl: (json['coverurl'] ?? '').toString().replaceAll('&amp;', '&'),
-      actionUrl: (json['activityurl'] ?? '').toString(),
-      isSignup: json['issignup'] as bool? ?? true,
+      id: asString(json['id']),
+      title: asString(json['title']),
+      imageUrl: asString(json['coverurl']).replaceAll('&amp;', '&'),
+      actionUrl: asString(json['activityurl']),
+      isSignup: asBoolOrNull(json['issignup']) ?? true,
     );
   }
 

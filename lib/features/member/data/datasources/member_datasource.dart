@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/providers.dart';
+import '../../../../core/utils/json_value.dart';
 import '../../domain/repositories/member_repository.dart';
 import '../../domain/repositories/member_sign_in_repository.dart';
 import '../models/available_welfare_model.dart';
@@ -78,12 +79,7 @@ class MemberDataSource implements MemberRepository, MemberSignInRepository {
     return _post<List<MemberAddress>>(
       '/api/sys/getuseraddresslist',
       data: <String, dynamic>{'addressid': addressId},
-      fromJson: (dynamic json) {
-        final map = json is Map<String, dynamic> ? json : <String, dynamic>{};
-        final rawList = map['addresslist'];
-        if (rawList is! List) return const <MemberAddress>[];
-        return rawList.whereType<Map>().map(MemberAddress.fromApiJson).toList(growable: false);
-      },
+      fromJson: (dynamic json) => asList((json as Map<String, dynamic>)['addresslist'], MemberAddress.fromApiJson),
     );
   }
 
@@ -93,10 +89,8 @@ class MemberDataSource implements MemberRepository, MemberSignInRepository {
       '/api/common/getarealist',
       data: <String, dynamic>{'parentid': parentId, 'level': level},
       fromJson: (dynamic json) {
-        final map = json is Map<String, dynamic> ? json : const <String, dynamic>{};
-        final rawList = map['arealist'];
-        if (rawList is! List) return const <MemberArea>[];
-        return rawList.whereType<Map>().map(MemberArea.fromJson).where((area) => area.id > 0 && area.name.isNotEmpty).toList(growable: false);
+        final areas = asList((json as Map<String, dynamic>)['arealist'], MemberArea.fromJson);
+        return areas.where((area) => area.id > 0 && area.name.isNotEmpty).toList(growable: false);
       },
     );
   }
@@ -114,11 +108,9 @@ class MemberDataSource implements MemberRepository, MemberSignInRepository {
         'isdefult': address.isDefault,
       },
       fromJson: (dynamic json) {
-        final map = json is Map<String, dynamic> ? json : <String, dynamic>{};
-        final addressInfo = map['addressinfo'];
-        if (addressInfo is Map) {
-          return MemberAddress.fromApiJson(addressInfo);
-        }
+        final map = json as Map<String, dynamic>;
+        final addressInfo = map['addressinfo'] as Map<String, dynamic>?;
+        if (addressInfo != null) return MemberAddress.fromApiJson(addressInfo);
         return address.copyWith(id: map['addressid']?.toString() ?? address.id);
       },
     );
@@ -136,7 +128,7 @@ class MemberDataSource implements MemberRepository, MemberSignInRepository {
     return _post<MemberAuthorityModel>(
       '/api/sys/v2/getmemberauthority',
       data: <String, dynamic>{'level': level},
-      fromJson: (dynamic json) => MemberAuthorityModel.fromJson(Map<String, dynamic>.from(json as Map)),
+      fromJson: (dynamic json) => MemberAuthorityModel.fromJson(json as Map<String, dynamic>),
     );
   }
 
@@ -154,7 +146,7 @@ class MemberDataSource implements MemberRepository, MemberSignInRepository {
     return _post<IntegratedCouponListResult>(
       '/api/promotion/allcoupons/getintegratedcouponlist',
       data: <String, dynamic>{'status': status.apiValue},
-      fromJson: (dynamic json) => IntegratedCouponListResult.fromJson(Map<String, dynamic>.from(json as Map)),
+      fromJson: (dynamic json) => IntegratedCouponListResult.fromJson(json as Map<String, dynamic>),
     );
   }
 
@@ -226,7 +218,7 @@ class MemberDataSource implements MemberRepository, MemberSignInRepository {
     return _post<GiveServiceCouponResult>(
       '/api/promotion/giveservicecoupon',
       data: <String, dynamic>{'serviceconponid': serviceCouponId, 'count': count},
-      fromJson: (dynamic json) => GiveServiceCouponResult.fromJson(Map<String, dynamic>.from(json as Map)),
+      fromJson: (dynamic json) => GiveServiceCouponResult.fromJson(json as Map<String, dynamic>),
     );
   }
 
@@ -249,7 +241,7 @@ class MemberDataSource implements MemberRepository, MemberSignInRepository {
     return _post<CustomerServiceInfo>(
       '/api/sys/app/getcustomermanagerinfo',
       data: const <String, dynamic>{},
-      fromJson: (dynamic json) => CustomerServiceInfo.fromJson(Map<String, dynamic>.from(json as Map)),
+      fromJson: (dynamic json) => CustomerServiceInfo.fromJson(json as Map<String, dynamic>),
     );
   }
 

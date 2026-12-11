@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../../core/utils/json_value.dart';
 import '../../domain/entities/order_list_order.dart';
 import '../../domain/repositories/order_repository.dart';
 
@@ -68,8 +69,7 @@ class OrderListProductModel {
   factory OrderListProductModel.fromJson(Map<String, dynamic> json) => OrderListProductModel._(json);
 
   OrderListProduct toDomain() {
-    final parameters = (_json['parameter'] as List? ?? const [])
-        .whereType<Map>()
+    final parameters = asMapList(_json['parameter'])
         .map((row) => OrderListParameter(name: _text(row['name']) ?? '', value: _text(row['value']) ?? ''))
         .where((parameter) => parameter.name.isNotEmpty && parameter.value.isNotEmpty)
         .toList(growable: false);

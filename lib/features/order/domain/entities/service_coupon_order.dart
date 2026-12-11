@@ -1,5 +1,7 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../../core/utils/json_value.dart';
+
 /// 服务券订单预处理实体。
 ///
 /// 对应接口：POST /api/order/v2/predealservicecouponorder
@@ -236,11 +238,11 @@ class ServiceCouponOrderSendTime {
   final List<String> timeList;
 
   factory ServiceCouponOrderSendTime.fromJson(Map<String, dynamic> json) {
-    final rawTimeList = json['Timelist'] ?? json['timelist'];
+    final rawTimeList = json['timelist'] as List<dynamic>? ?? const <dynamic>[];
     return ServiceCouponOrderSendTime(
       sendDate: _nullableText(json['senddate']),
       date: _dateTime(json['date']),
-      timeList: rawTimeList is List ? rawTimeList.map((value) => value.toString()).toList(growable: false) : const [],
+      timeList: rawTimeList.map((value) => value as String).toList(growable: false),
     );
   }
 }
@@ -300,7 +302,4 @@ T? _mapValue<T>(dynamic value, T Function(Map<String, dynamic>) fromJson) {
   return fromJson(Map<String, dynamic>.from(value));
 }
 
-List<T> _mapList<T>(dynamic value, T Function(Map<String, dynamic>) fromJson) {
-  if (value is! List) return const [];
-  return value.whereType<Map>().map((item) => fromJson(Map<String, dynamic>.from(item))).toList(growable: false);
-}
+List<T> _mapList<T>(dynamic value, T Function(Map<String, dynamic>) fromJson) => asMapList(value).map(fromJson).toList(growable: false);

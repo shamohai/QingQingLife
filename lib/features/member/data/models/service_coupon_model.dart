@@ -1,5 +1,7 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../../core/utils/json_value.dart';
+
 /// 服务券状态。
 ///
 /// 对齐接口文档 POST /api/promotion/getservicecouponlist：
@@ -15,7 +17,7 @@ enum ServiceCouponStatus {
   final String label;
 
   static ServiceCouponStatus fromApiValue(dynamic value) {
-    final apiValue = _asInt(value);
+    final apiValue = asInt(value);
     return ServiceCouponStatus.values.firstWhere((status) => status.apiValue == apiValue, orElse: () => ServiceCouponStatus.valid);
   }
 }
@@ -69,29 +71,29 @@ class ServiceCouponInfo {
   });
 
   factory ServiceCouponInfo.fromJson(Map<String, dynamic> json) {
-    final statusText = _asString(json['status']);
+    final statusText = asString(json['status']);
     return ServiceCouponInfo(
-      barcodeUrl: _asString(json['barcodeurl']),
-      batchId: _asString(json['batchid']),
-      giveState: _asInt(json['givestate']),
-      canDeliver: _asBool(json['candeliver']),
-      canTransfer: _asBool(json['cantransfer']),
-      couponName: _asString(json['couponname']),
-      couponSn: _asString(json['couponsn']),
-      couponType: _asInt(json['coupontype']),
-      couponTypeId: _asInt(json['coupontypeid']),
-      endTime: _asDateTime(json['endtime']),
-      image: json['image']?.toString(),
-      money: _asDecimal(json['money']),
-      num: _asInt(json['num']),
-      qrCodeContent: _asString(json['qrcodecontent']),
-      qrUrl: _asString(json['qrurl']),
-      remark: _asString(json['remark']),
-      serviceCouponId: _asInt(json['servicecouponid']),
-      shareGroup: _asString(json['sharegroup']),
+      barcodeUrl: asString(json['barcodeurl']),
+      batchId: asString(json['batchid']),
+      giveState: asInt(json['givestate']),
+      canDeliver: asBool(json['candeliver']),
+      canTransfer: asBool(json['cantransfer']),
+      couponName: asString(json['couponname']),
+      couponSn: asString(json['couponsn']),
+      couponType: asInt(json['coupontype']),
+      couponTypeId: asInt(json['coupontypeid']),
+      endTime: asDateTime(json['endtime']),
+      image: json['image'] as String?,
+      money: asDecimal(json['money']),
+      num: asInt(json['num']),
+      qrCodeContent: asString(json['qrcodecontent']),
+      qrUrl: asString(json['qrurl']),
+      remark: asString(json['remark']),
+      serviceCouponId: asInt(json['servicecouponid']),
+      shareGroup: asString(json['sharegroup']),
       status: ServiceCouponStatus.fromApiValue(statusText),
       statusText: statusText,
-      userSettlement: _asBool(json['usersettlement']),
+      userSettlement: asBool(json['usersettlement']),
     );
   }
 
@@ -109,11 +111,8 @@ class ServiceCouponInfoResult {
   const ServiceCouponInfoResult({this.coupon, this.dataTag});
 
   factory ServiceCouponInfoResult.fromJson(Map<String, dynamic> json) {
-    final rawCoupon = json['coupon'];
-    return ServiceCouponInfoResult(
-      coupon: rawCoupon is Map ? ServiceCouponInfo.fromJson(Map<String, dynamic>.from(rawCoupon)) : null,
-      dataTag: json['datatag']?.toString(),
-    );
+    final rawCoupon = json['coupon'] as Map<String, dynamic>?;
+    return ServiceCouponInfoResult(coupon: rawCoupon == null ? null : ServiceCouponInfo.fromJson(rawCoupon), dataTag: json['datatag'] as String?);
   }
 }
 
@@ -124,11 +123,7 @@ class ServiceCouponListResult {
   const ServiceCouponListResult({required this.coupons, this.dataTag});
 
   factory ServiceCouponListResult.fromJson(Map<String, dynamic> json) {
-    final rawCoupons = json['coupons'];
-    final coupons = rawCoupons is List
-        ? rawCoupons.whereType<Map>().map((item) => ServiceCouponInfo.fromJson(Map<String, dynamic>.from(item))).toList(growable: false)
-        : const <ServiceCouponInfo>[];
-    return ServiceCouponListResult(coupons: coupons, dataTag: json['datatag']?.toString());
+    return ServiceCouponListResult(coupons: asList(json['coupons'], ServiceCouponInfo.fromJson), dataTag: json['datatag'] as String?);
   }
 }
 
@@ -142,34 +137,6 @@ class GiveServiceCouponResult {
   const GiveServiceCouponResult({required this.shareGroup, this.dataTag});
 
   factory GiveServiceCouponResult.fromJson(Map<String, dynamic> json) {
-    return GiveServiceCouponResult(shareGroup: _asString(json['sharegroup']), dataTag: json['datatag']?.toString());
+    return GiveServiceCouponResult(shareGroup: asString(json['sharegroup']), dataTag: json['datatag'] as String?);
   }
-}
-
-String _asString(dynamic value) => value?.toString() ?? '';
-
-int _asInt(dynamic value) {
-  if (value == null) return 0;
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  return int.tryParse(value.toString()) ?? 0;
-}
-
-bool _asBool(dynamic value) {
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value?.toString().toLowerCase();
-  return text == 'true' || text == '1';
-}
-
-Decimal _asDecimal(dynamic value) {
-  if (value is Decimal) return value;
-  if (value == null) return Decimal.zero;
-  return Decimal.tryParse(value.toString()) ?? Decimal.zero;
-}
-
-DateTime? _asDateTime(dynamic value) {
-  if (value is DateTime) return value;
-  final text = value?.toString().trim() ?? '';
-  return text.isEmpty ? null : DateTime.tryParse(text);
 }

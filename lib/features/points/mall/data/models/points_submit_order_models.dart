@@ -27,9 +27,7 @@ class Autum2023Info {
   const Autum2023Info({this.hasNewCard = false});
 
   factory Autum2023Info.fromJson(Map<String, dynamic> json) {
-    final raw = json['hasnewcard'] ?? json['hasNewCard'] ?? false;
-    final parsed = raw is bool ? raw : (raw == 1 || raw == 'true');
-    return Autum2023Info(hasNewCard: parsed);
+    return Autum2023Info(hasNewCard: json['hasnewcard'] as bool? ?? false);
   }
 
   Map<String, dynamic> toJson() => <String, dynamic>{'hasnewcard': hasNewCard};
@@ -52,38 +50,13 @@ class SubmitCreditOrderResp {
   factory SubmitCreditOrderResp.fromJson(Map<String, dynamic> json) {
     // ApiResponse.fromJson 处理扁平响应(Format B)时会校验 result == 0 并剔除 result/descr/datatag 状态字段，
     // 因此这里 json['result'] 可能为 null，当 null 时默认设为 0 以保证 result=0 代表成功。
-    final rawResult = json['result'] ?? json['Result'] ?? 0;
-    final parsedResult = rawResult is num ? rawResult.toInt() : int.tryParse('$rawResult') ?? 0;
-
-    final rawDescr = (json['descr'] ?? json['Descr']) as String?;
-
-    List<int> parsedOrderIds = [];
-    final rawOrderIds = json['orderids'] ?? json['OrderIds'] ?? json['orderid'] ?? json['OrderId'];
-    if (rawOrderIds is List) {
-      parsedOrderIds = rawOrderIds.map((e) => e is num ? e.toInt() : int.tryParse('$e') ?? 0).where((e) => e > 0).toList();
-    } else if (rawOrderIds != null) {
-      final singleId = rawOrderIds is num ? rawOrderIds.toInt() : int.tryParse('$rawOrderIds') ?? 0;
-      if (singleId > 0) parsedOrderIds.add(singleId);
-    }
-
-    final rawSurplus = json['surplusmoney'] ?? json['SurplusMoney'];
-    final parsedSurplus = rawSurplus is num ? rawSurplus : num.tryParse('$rawSurplus');
-
-    Autum2023Info? autum;
-    final rawAutum = json['autum2023'] ?? json['Autum2023'];
-    if (rawAutum is Map<String, dynamic>) {
-      autum = Autum2023Info.fromJson(rawAutum);
-    }
-
-    final rawDataTag = (json['datatag'] ?? json['DataTag']) as String?;
-
     return SubmitCreditOrderResp(
-      result: parsedResult,
-      descr: rawDescr,
-      orderIds: parsedOrderIds,
-      surplusMoney: parsedSurplus,
-      autum2023: autum,
-      dataTag: rawDataTag,
+      result: (json['result'] as num?)?.toInt() ?? 0,
+      descr: json['descr'] as String?,
+      orderIds: (json['orderids'] as List<dynamic>?)?.map((e) => (e as num).toInt()).toList() ?? const <int>[],
+      surplusMoney: json['surplusmoney'] as num?,
+      autum2023: json['autum2023'] == null ? null : Autum2023Info.fromJson(json['autum2023'] as Map<String, dynamic>),
+      dataTag: json['datatag'] as String?,
     );
   }
 
@@ -120,15 +93,11 @@ class SubmitServiceCouponIntegralOrderResp {
   const SubmitServiceCouponIntegralOrderResp({required this.result, this.descr, this.orderId});
 
   factory SubmitServiceCouponIntegralOrderResp.fromJson(Map<String, dynamic> json) {
-    final rawResult = json['result'] ?? json['Result'] ?? 0;
-    final parsedResult = rawResult is num ? rawResult.toInt() : int.tryParse('$rawResult') ?? 0;
-
-    final rawDescr = (json['descr'] ?? json['Descr']) as String?;
-
-    final rawOrderId = json['orderid'] ?? json['OrderId'];
-    final parsedOrderId = rawOrderId is num ? rawOrderId.toInt() : int.tryParse('$rawOrderId');
-
-    return SubmitServiceCouponIntegralOrderResp(result: parsedResult, descr: rawDescr, orderId: parsedOrderId);
+    return SubmitServiceCouponIntegralOrderResp(
+      result: (json['result'] as num?)?.toInt() ?? 0,
+      descr: json['descr'] as String?,
+      orderId: (json['orderid'] as num?)?.toInt(),
+    );
   }
 }
 
@@ -180,16 +149,11 @@ class SubmitBaiLiHuiOrderResp {
   const SubmitBaiLiHuiOrderResp({required this.result, this.descr, this.orderId});
 
   factory SubmitBaiLiHuiOrderResp.fromJson(Map<String, dynamic> json) {
-    final rawResult = json['result'] ?? json['Result'] ?? 0;
-    final parsedResult = rawResult is num ? rawResult.toInt() : int.tryParse('$rawResult') ?? 0;
-
-    final rawDescr = json['descr'] ?? json['Descr'];
-    final parsedDescr = rawDescr?.toString();
-
-    final rawOrderId = json['orderid'] ?? json['OrderId'];
-    final parsedOrderId = rawOrderId is num ? rawOrderId.toInt() : int.tryParse('$rawOrderId');
-
-    return SubmitBaiLiHuiOrderResp(result: parsedResult, descr: parsedDescr, orderId: parsedOrderId);
+    return SubmitBaiLiHuiOrderResp(
+      result: (json['result'] as num?)?.toInt() ?? 0,
+      descr: json['descr'] as String?,
+      orderId: (json['orderid'] as num?)?.toInt(),
+    );
   }
 }
 

@@ -35,8 +35,7 @@ enum CarouselType {
   final int value;
 
   factory CarouselType.fromJson(dynamic json) {
-    final int? v = json is int ? json : (json as num?)?.toInt();
-    return _byValue[v] ?? appHome;
+    return _byValue[(json as num?)?.toInt()] ?? appHome;
   }
 
   static final Map<int, CarouselType> _byValue = {for (final e in CarouselType.values) e.value: e};
@@ -69,8 +68,7 @@ enum JumpType {
   final int value;
 
   factory JumpType.fromJson(dynamic json) {
-    final int? v = json is int ? json : (json as num?)?.toInt();
-    return _byValue[v] ?? none;
+    return _byValue[(json as num?)?.toInt()] ?? none;
   }
 
   static final Map<int, JumpType> _byValue = {for (final e in JumpType.values) e.value: e};

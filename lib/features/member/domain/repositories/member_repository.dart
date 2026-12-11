@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../../../../core/utils/json_value.dart';
 import '../../data/models/member_authority_model.dart';
 import '../../data/models/available_welfare_model.dart';
 import '../../data/models/cash_coupon_model.dart';
@@ -103,12 +104,7 @@ class ReceiveUserServiceResult {
   const ReceiveUserServiceResult({required this.userServiceId, required this.isDuplicate});
 
   factory ReceiveUserServiceResult.fromJson(Map<String, dynamic> json) {
-    final userServiceId = json['userserviceid'];
-    final duplicate = json['isdup'];
-    return ReceiveUserServiceResult(
-      userServiceId: userServiceId is num ? userServiceId.toInt() : int.tryParse('$userServiceId') ?? 0,
-      isDuplicate: duplicate is bool ? duplicate : duplicate == 1 || duplicate == '1' || duplicate == 'true',
-    );
+    return ReceiveUserServiceResult(userServiceId: asInt(json['userserviceid']), isDuplicate: asBool(json['isdup']));
   }
 }
 
@@ -120,8 +116,7 @@ class CompleteUserInfoResult {
   const CompleteUserInfoResult({this.farmEnergyNum = 0, this.dataTag});
 
   factory CompleteUserInfoResult.fromJson(Map<String, dynamic> json) {
-    final energy = json['farmenergynum'];
-    return CompleteUserInfoResult(farmEnergyNum: energy is num ? energy.toInt() : int.tryParse('$energy') ?? 0, dataTag: json['datatag'] as String?);
+    return CompleteUserInfoResult(farmEnergyNum: asInt(json['farmenergynum']), dataTag: json['datatag'] as String?);
   }
 }
 
@@ -375,33 +370,20 @@ class MemberAddress {
 
   /// 将用户地址列表接口返回的 AddressInfo 映射为领域地址实体。
   ///
-  /// 接口字段中默认地址字段拼写为 `isdefult`，同时兼容布尔值、数字和字符串。
-  factory MemberAddress.fromApiJson(Map<dynamic, dynamic> json) {
-    String stringValue(String key) => json[key]?.toString() ?? '';
-    final rawId = json['id'];
-    final rawDefault = json['isdefult'];
-    final isDefault = rawDefault is bool
-        ? rawDefault
-        : rawDefault is num
-        ? rawDefault != 0
-        : rawDefault?.toString().toLowerCase() == 'true' || rawDefault?.toString() == '1';
-    final phone = stringValue('phone').isNotEmpty ? stringValue('phone') : stringValue('mobile');
+  /// 接口默认地址字段拼写为 `isdefult`（后端原样）。
+  factory MemberAddress.fromApiJson(Map<String, dynamic> json) {
+    final phone = asString(json['phone']);
     return MemberAddress(
-      id: rawId?.toString(),
-      areaId: _intOrNull(json['regionid']),
-      name: stringValue('consignee'),
-      phone: phone,
-      province: stringValue('provincename'),
-      city: stringValue('cityname'),
-      district: stringValue('countyname'),
-      detail: stringValue('address'),
-      isDefault: isDefault,
+      id: json['id']?.toString(),
+      areaId: asIntOrNull(json['regionid']),
+      name: asString(json['consignee']),
+      phone: phone.isNotEmpty ? phone : asString(json['mobile']),
+      province: asString(json['provincename']),
+      city: asString(json['cityname']),
+      district: asString(json['countyname']),
+      detail: asString(json['address']),
+      isDefault: asBool(json['isdefult']),
     );
-  }
-
-  static int? _intOrNull(dynamic value) {
-    if (value is num) return value.toInt();
-    return int.tryParse(value?.toString() ?? '');
   }
 
   String get fullAddress => '$province$city$district$detail';
@@ -446,18 +428,8 @@ class MemberArea {
 
   const MemberArea({required this.id, required this.name, required this.level, required this.parentId});
 
-  factory MemberArea.fromJson(Map<dynamic, dynamic> json) {
-    int intValue(dynamic value) {
-      if (value is num) return value.toInt();
-      return int.tryParse(value?.toString() ?? '') ?? 0;
-    }
-
-    return MemberArea(
-      id: intValue(json['id']),
-      name: (json['name'] ?? '').toString().trim(),
-      level: intValue(json['level']),
-      parentId: intValue(json['parentid']),
-    );
+  factory MemberArea.fromJson(Map<String, dynamic> json) {
+    return MemberArea(id: asInt(json['id']), name: asString(json['name']).trim(), level: asInt(json['level']), parentId: asInt(json['parentid']));
   }
 }
 
@@ -478,16 +450,14 @@ class CustomerServiceInfo {
   const CustomerServiceInfo({this.vip, this.defaultConfig, this.datatag = ''});
 
   factory CustomerServiceInfo.fromJson(Map<String, dynamic> json) {
-    final infoRaw = json['info'];
-    final info = infoRaw is Map ? Map<String, dynamic>.from(infoRaw) : json;
-
-    final vipRaw = info['vip'];
-    final defaultRaw = info['default'];
+    final info = json['info'] as Map<String, dynamic>? ?? json;
+    final vip = info['vip'] as Map<String, dynamic>?;
+    final defaultConfig = info['default'] as Map<String, dynamic>?;
 
     return CustomerServiceInfo(
-      vip: vipRaw is Map ? CustomerServiceVip.fromJson(Map<String, dynamic>.from(vipRaw)) : null,
-      defaultConfig: defaultRaw is Map ? CustomerServiceDefault.fromJson(Map<String, dynamic>.from(defaultRaw)) : null,
-      datatag: (json['datatag'] ?? info['datatag'] ?? '').toString(),
+      vip: vip == null ? null : CustomerServiceVip.fromJson(vip),
+      defaultConfig: defaultConfig == null ? null : CustomerServiceDefault.fromJson(defaultConfig),
+      datatag: json['datatag'] as String? ?? info['datatag'] as String? ?? '',
     );
   }
 }
@@ -516,12 +486,12 @@ class CustomerServiceVip {
 
   factory CustomerServiceVip.fromJson(Map<String, dynamic> json) {
     return CustomerServiceVip(
-      title: (json['title'] ?? '').toString(),
-      workwxqrimg: (json['workwxqrimg'] ?? '').toString(),
-      workwxmppath: (json['workwxmppath'] ?? '').toString(),
-      tel: (json['tel'] ?? '').toString(),
-      telname: (json['telname'] ?? '').toString(),
-      servicedescr: (json['servicedescr'] ?? '').toString(),
+      title: asString(json['title']),
+      workwxqrimg: asString(json['workwxqrimg']),
+      workwxmppath: asString(json['workwxmppath']),
+      tel: asString(json['tel']),
+      telname: asString(json['telname']),
+      servicedescr: asString(json['servicedescr']),
     );
   }
 }
@@ -553,11 +523,11 @@ class CustomerServiceDefault {
 
   factory CustomerServiceDefault.fromJson(Map<String, dynamic> json) {
     return CustomerServiceDefault(
-      wxcustomerserviceurl: (json['wxcustomerserviceurl'] ?? '').toString(),
-      wxcustomerservicemppath: (json['wxcustomerservicemppath'] ?? '').toString(),
-      workwxcorpid: (json['workwxcorpid'] ?? '').toString(),
-      servicedescr: (json['servicedescr'] ?? '').toString(),
-      fallbacktel: (json['fallbacktel'] ?? '').toString(),
+      wxcustomerserviceurl: asString(json['wxcustomerserviceurl']),
+      wxcustomerservicemppath: asString(json['wxcustomerservicemppath']),
+      workwxcorpid: asString(json['workwxcorpid']),
+      servicedescr: asString(json['servicedescr']),
+      fallbacktel: asString(json['fallbacktel']),
     );
   }
 }

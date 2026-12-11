@@ -97,12 +97,7 @@ class PointsDataSource implements PointsRepository {
           <String, dynamic>{'itemid': pid, 'num': quantity},
         ],
       },
-      fromJson: (dynamic json) {
-        if (json is Map<String, dynamic>) {
-          return PreCreditOrderInfoModel.fromJson(json);
-        }
-        return const PreCreditOrderInfoModel(recvrType: RecvrType.none);
-      },
+      fromJson: (dynamic json) => PreCreditOrderInfoModel.fromJson(json as Map<String, dynamic>),
     );
   }
 
@@ -111,12 +106,7 @@ class PointsDataSource implements PointsRepository {
     return apiClient.post<SubmitCreditOrderResp>(
       '/api/order/submitcreditorder',
       data: req.toJson(),
-      fromJson: (dynamic json) {
-        if (json is Map<String, dynamic>) {
-          return SubmitCreditOrderResp.fromJson(json);
-        }
-        return const SubmitCreditOrderResp(result: -1, descr: '格式错误');
-      },
+      fromJson: (dynamic json) => SubmitCreditOrderResp.fromJson(json as Map<String, dynamic>),
     );
   }
 
@@ -125,12 +115,7 @@ class PointsDataSource implements PointsRepository {
     return apiClient.post<SubmitServiceCouponIntegralOrderResp>(
       '/api/order/v2/submitservicecouponintegralorder',
       data: req.toJson(),
-      fromJson: (dynamic json) {
-        if (json is Map<String, dynamic>) {
-          return SubmitServiceCouponIntegralOrderResp.fromJson(json);
-        }
-        return const SubmitServiceCouponIntegralOrderResp(result: -1, descr: '格式错误');
-      },
+      fromJson: (dynamic json) => SubmitServiceCouponIntegralOrderResp.fromJson(json as Map<String, dynamic>),
     );
   }
 
@@ -139,12 +124,7 @@ class PointsDataSource implements PointsRepository {
     return apiClient.post<SubmitBaiLiHuiOrderResp>(
       '/api/order/submitbailihuiorder',
       data: req.toJson(),
-      fromJson: (dynamic json) {
-        if (json is Map<String, dynamic>) {
-          return SubmitBaiLiHuiOrderResp.fromJson(json);
-        }
-        return const SubmitBaiLiHuiOrderResp(result: -1, descr: '格式错误');
-      },
+      fromJson: (dynamic json) => SubmitBaiLiHuiOrderResp.fromJson(json as Map<String, dynamic>),
     );
   }
 }

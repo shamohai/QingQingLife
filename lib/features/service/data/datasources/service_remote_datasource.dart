@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../../core/network/api_client.dart';
 import '../../../../../core/network/api_response.dart';
 import '../../../../../core/network/providers.dart';
+import '../../../../../core/utils/json_value.dart';
 import '../../domain/repositories/service_repository.dart';
 import '../../domain/models/share_cart_template_model.dart';
 import '../../domain/models/share_cart_template_detail_model.dart';
@@ -30,9 +31,8 @@ class ServiceRemoteDataSource implements ServiceRepository {
       '/api/sys/app/getreservationservicelist',
       data: <String, dynamic>{},
       fromJson: (dynamic json) {
-        final source = json as Map<String, dynamic>? ?? const <String, dynamic>{};
-        final listJson = source['list'] as List<dynamic>? ?? const <dynamic>[];
-        return listJson.map((e) => ReservationServiceItem.fromJson(e as Map<String, dynamic>)).toList();
+        final source = json as Map<String, dynamic>;
+        return asList(source['list'], ReservationServiceItem.fromJson);
       },
     );
   }
@@ -67,15 +67,7 @@ class ServiceRemoteDataSource implements ServiceRepository {
         'usercount': userCount,
         'remark': remark,
       },
-      fromJson: (dynamic json) {
-        if (json is num) return json.toInt();
-        if (json is Map) {
-          final rid = json['reservationid'] ?? json['reservationId'];
-          if (rid is num) return rid.toInt();
-          if (rid is String) return int.tryParse(rid) ?? 0;
-        }
-        return 0;
-      },
+      fromJson: (dynamic json) => (json as Map<String, dynamic>)['reservationid'] as int? ?? 0,
     );
   }
 
@@ -85,9 +77,8 @@ class ServiceRemoteDataSource implements ServiceRepository {
       '/api/sys/app/getmyreservationlist',
       data: <String, dynamic>{'reservationlisttype': reservationListType, 'pageindex': pageIndex, 'pagesize': pageSize},
       fromJson: (dynamic json) {
-        final source = json as Map<String, dynamic>? ?? const <String, dynamic>{};
-        final listJson = source['list'] as List<dynamic>? ?? const <dynamic>[];
-        return listJson.map((e) => ReservationRecordItem.fromJson(e as Map<String, dynamic>)).toList();
+        final source = json as Map<String, dynamic>;
+        return asList(source['list'], ReservationRecordItem.fromJson);
       },
     );
   }
@@ -107,9 +98,8 @@ class ServiceRemoteDataSource implements ServiceRepository {
       '/api/promotion/app/activity/getmyofflineactivitylist',
       data: <String, dynamic>{'pageindex': pageIndex, 'pagesize': pageSize},
       fromJson: (dynamic json) {
-        final source = json as Map<String, dynamic>? ?? const <String, dynamic>{};
-        final listJson = source['activitylist'] as List<dynamic>? ?? const <dynamic>[];
-        return listJson.map((e) => OfflineActivityRecordItem.fromJson(e as Map<String, dynamic>)).toList();
+        final source = json as Map<String, dynamic>;
+        return asList(source['activitylist'], OfflineActivityRecordItem.fromJson);
       },
     );
   }
@@ -121,8 +111,7 @@ class ServiceRemoteDataSource implements ServiceRepository {
       data: <String, dynamic>{'biztype': 1},
       fromJson: (dynamic json) {
         final map = json as Map<String, dynamic>;
-        final listJson = map['list'] as List<dynamic>? ?? [];
-        return listJson.map((e) => ShareCartTemplate.fromJson(e as Map<String, dynamic>)).toList();
+        return asList(map['list'], ShareCartTemplate.fromJson);
       },
     );
   }
@@ -138,20 +127,11 @@ class ServiceRemoteDataSource implements ServiceRepository {
 
   @override
   Future<ApiResponse<int>> createShareCart(int templateId) async {
-    final response = await apiClient.post<int>(
+    return apiClient.post<int>(
       '/api/groupMall/app/createsharecart',
       data: <String, dynamic>{'templateid': templateId},
-      fromJson: (dynamic json) {
-        if (json is num) return json.toInt();
-        if (json is Map) {
-          final shareCartId = json['sharecartid'] ?? json['shareCartId'];
-          if (shareCartId is num) return shareCartId.toInt();
-          if (shareCartId is String) return int.tryParse(shareCartId) ?? 0;
-        }
-        return 0;
-      },
+      fromJson: (dynamic json) => (json as Map<String, dynamic>)['sharecartid'] as int? ?? 0,
     );
-    return response;
   }
 
   @override
@@ -205,9 +185,8 @@ class ServiceRemoteDataSource implements ServiceRepository {
       '/api/promotion/app/activity/getofflineactivitylist',
       data: <String, dynamic>{'typdsfriends': typdsfriends, 'pageindex': pageIndex, 'pagesize': pageSize},
       fromJson: (dynamic json) {
-        final source = json as Map<String, dynamic>? ?? const <String, dynamic>{};
-        final listJson = source['activitylist'] as List<dynamic>? ?? const <dynamic>[];
-        return listJson.map((e) => OfflineActivityItem.fromJson(e as Map<String, dynamic>)).toList();
+        final source = json as Map<String, dynamic>;
+        return asList(source['activitylist'], OfflineActivityItem.fromJson);
       },
     );
   }
@@ -217,10 +196,7 @@ class ServiceRemoteDataSource implements ServiceRepository {
     return apiClient.post<OfflineActivityDetail>(
       '/api/promotion/app/activity/getofflineactivitydetail',
       data: <String, dynamic>{'activityid': activityId},
-      fromJson: (dynamic json) {
-        final source = json as Map<String, dynamic>? ?? const <String, dynamic>{};
-        return OfflineActivityDetail.fromJson(source);
-      },
+      fromJson: (dynamic json) => OfflineActivityDetail.fromJson(json as Map<String, dynamic>),
     );
   }
 

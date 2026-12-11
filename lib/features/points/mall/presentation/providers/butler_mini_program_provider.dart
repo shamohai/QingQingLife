@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../core/network/providers.dart';
+import '../../../../../core/utils/json_value.dart';
 
 /// 专属管家服务配置 (VIP)
 class ButlerVipInfo {
@@ -26,12 +27,12 @@ class ButlerVipInfo {
 
   factory ButlerVipInfo.fromJson(Map<String, dynamic> json) {
     return ButlerVipInfo(
-      title: (json['title'] ?? '').toString(),
-      workwxqrimg: (json['workwxqrimg'] ?? '').toString(),
-      workwxmppath: (json['workwxmppath'] ?? '').toString(),
-      tel: (json['tel'] ?? '').toString(),
-      telname: (json['telname'] ?? '').toString(),
-      servicedescr: (json['servicedescr'] ?? '').toString(),
+      title: asString(json['title']),
+      workwxqrimg: asString(json['workwxqrimg']),
+      workwxmppath: asString(json['workwxmppath']),
+      tel: asString(json['tel']),
+      telname: asString(json['telname']),
+      servicedescr: asString(json['servicedescr']),
     );
   }
 
@@ -72,11 +73,11 @@ class ButlerDefaultInfo {
 
   factory ButlerDefaultInfo.fromJson(Map<String, dynamic> json) {
     return ButlerDefaultInfo(
-      wxcustomerserviceurl: (json['wxcustomerserviceurl'] ?? '').toString(),
-      wxcustomerservicemppath: (json['wxcustomerservicemppath'] ?? '').toString(),
-      workwxcorpid: (json['workwxcorpid'] ?? '').toString(),
-      servicedescr: (json['servicedescr'] ?? '').toString(),
-      fallbacktel: (json['fallbacktel'] ?? '').toString(),
+      wxcustomerserviceurl: asString(json['wxcustomerserviceurl']),
+      wxcustomerservicemppath: asString(json['wxcustomerservicemppath']),
+      workwxcorpid: asString(json['workwxcorpid']),
+      servicedescr: asString(json['servicedescr']),
+      fallbacktel: asString(json['fallbacktel']),
     );
   }
 
@@ -107,29 +108,15 @@ class ButlerMiniProgramInfo {
   const ButlerMiniProgramInfo({this.vip, this.defaultConfig, this.datatag = ''});
 
   factory ButlerMiniProgramInfo.fromJson(Map<String, dynamic> json) {
-    final info = json['info'];
-    final infoJson = info is Map ? Map<String, dynamic>.from(info) : json;
+    final info = json['info'] as Map<String, dynamic>? ?? json;
+    final vip = info['vip'] as Map<String, dynamic>?;
+    final defaultConfig = info['default'] as Map<String, dynamic>?;
 
-    final vipData = infoJson['vip'];
-    final vipInfo = vipData is Map
-        ? ButlerVipInfo.fromJson(Map<String, dynamic>.from(vipData))
-        : (infoJson.containsKey('workwxmppath')
-              ? ButlerVipInfo(
-                  workwxmppath: (infoJson['workwxmppath'] ?? '').toString(),
-                  title: (infoJson['title'] ?? '').toString(),
-                  workwxqrimg: (infoJson['workwxqrimg'] ?? '').toString(),
-                  tel: (infoJson['tel'] ?? '').toString(),
-                  telname: (infoJson['telname'] ?? '').toString(),
-                  servicedescr: (infoJson['servicedescr'] ?? '').toString(),
-                )
-              : null);
-
-    final defaultData = infoJson['default'];
-    final defaultInfo = defaultData is Map ? ButlerDefaultInfo.fromJson(Map<String, dynamic>.from(defaultData)) : null;
-
-    final datatag = (json['datatag'] ?? infoJson['datatag'] ?? '').toString();
-
-    return ButlerMiniProgramInfo(vip: vipInfo, defaultConfig: defaultInfo, datatag: datatag);
+    return ButlerMiniProgramInfo(
+      vip: vip == null ? null : ButlerVipInfo.fromJson(vip),
+      defaultConfig: defaultConfig == null ? null : ButlerDefaultInfo.fromJson(defaultConfig),
+      datatag: asString(json['datatag'] ?? info['datatag']),
+    );
   }
 
   Map<String, dynamic> toJson() => {if (vip != null) 'vip': vip!.toJson(), if (defaultConfig != null) 'default': defaultConfig!.toJson(), 'datatag': datatag};

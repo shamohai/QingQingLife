@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../../core/utils/json_value.dart';
 import '../../domain/entities/order_list_order.dart';
 import '../../domain/enums/order_type.dart';
 import '../../domain/repositories/order_repository.dart';
@@ -141,9 +142,7 @@ class OrderDetailResponse {
   }
 
   static List<OrderListParameter> _parameters(dynamic value) {
-    if (value is! List) return const [];
-    return value
-        .whereType<Map>()
+    return asMapList(value)
         .map((row) => OrderListParameter(name: _text(row['name']) ?? '', value: _text(row['value']) ?? ''))
         .where((parameter) => parameter.name.isNotEmpty && parameter.value.isNotEmpty)
         .toList(growable: false);

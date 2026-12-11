@@ -9,6 +9,8 @@
 /// 注：请求公共参数 meta / authtoken 由拦截器统一注入，业务层无需传。
 library;
 
+import '../../../../core/utils/json_value.dart';
+
 /// 服务组别（services[].group），后端枚举字符串
 abstract final class ServiceGroup {
   /// 普通权益
@@ -36,27 +38,6 @@ abstract final class ServiceInstanceType {
 
   /// 权益商城
   static const String shareCart = 'ShareCart';
-}
-
-/// 安全地把后端字段转成 int（后端可能返回 int / num / 数字字符串 / null）
-int _asInt(dynamic value) {
-  if (value == null) return 0;
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  if (value is String) return int.tryParse(value) ?? 0;
-  return 0;
-}
-
-/// 安全地把后端字段转成 bool（后端可能返回 bool / 0|1 / 字符串 / null）
-bool _asBool(dynamic value) {
-  if (value == null) return false;
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  if (value is String) {
-    final v = value.toLowerCase();
-    return v == 'true' || v == '1';
-  }
-  return false;
 }
 
 /// 等级基本信息（getranklist / getrankdetail 通用）
@@ -93,11 +74,11 @@ class RankBaseInfo {
 
   factory RankBaseInfo.fromJson(Map<String, dynamic> json) {
     return RankBaseInfo(
-      userrid: _asInt(json['userrid']),
+      userrid: asInt(json['userrid']),
       userridname: (json['userridname'] as String?) ?? '',
       expiredate: json['expiredate'] as String?,
-      currentrankstart: _asInt(json['currentrankstart']),
-      currentrankend: _asInt(json['currentrankend']),
+      currentrankstart: asInt(json['currentrankstart']),
+      currentrankend: asInt(json['currentrankend']),
       iconUrl: (json['iconurl'] as String?)?.trim() ?? '',
     );
   }
@@ -116,10 +97,7 @@ class GetRankListResp {
   const GetRankListResp({required this.ranks, this.datatag});
 
   factory GetRankListResp.fromJson(Map<String, dynamic> json) {
-    return GetRankListResp(
-      ranks: (json['ranks'] as List<dynamic>?)?.map((e) => RankBaseInfo.fromJson(e as Map<String, dynamic>)).toList() ?? const [],
-      datatag: json['datatag'] as String?,
-    );
+    return GetRankListResp(ranks: asList(json['ranks'], RankBaseInfo.fromJson), datatag: json['datatag'] as String?);
   }
 }
 
@@ -174,16 +152,16 @@ class ServiceProductItem {
 
   factory ServiceProductItem.fromJson(Map<String, dynamic> json) {
     return ServiceProductItem(
-      serviceid: _asInt(json['serviceid']),
+      serviceid: asInt(json['serviceid']),
       servicecode: (json['servicecode'] as String?) ?? '',
       productname: (json['productname'] as String?) ?? '',
       servicedescr: (json['servicedescr'] as String?) ?? '',
-      isreceived: _asBool(json['isreceived']),
+      isreceived: asBool(json['isreceived']),
       receiveddate: json['receiveddate'] as String?,
-      producttype: _asInt(json['producttype']),
-      userserviceid: _asInt(json['userserviceid']),
-      bailihuitype: _asInt(json['bailihuitype']),
-      pid: _asInt(json['pid']),
+      producttype: asInt(json['producttype']),
+      userserviceid: asInt(json['userserviceid']),
+      bailihuitype: asInt(json['bailihuitype']),
+      pid: asInt(json['pid']),
       productimg: json['productimg'] as String?,
     );
   }
@@ -205,8 +183,8 @@ class ServiceBindServiceCouponInfo {
 
   factory ServiceBindServiceCouponInfo.fromJson(Map<String, dynamic> json) {
     return ServiceBindServiceCouponInfo(
-      servicecoupontypeid: _asInt(json['servicecoupontypeid']),
-      servicecouponid: json['servicecouponid'] == null ? null : _asInt(json['servicecouponid']),
+      servicecoupontypeid: asInt(json['servicecoupontypeid']),
+      servicecouponid: asIntOrNull(json['servicecouponid']),
       description: (json['description'] as String?) ?? '',
       headimgurl: json['headimgurl'] as String?,
       name: (json['name'] as String?) ?? '',
@@ -230,8 +208,8 @@ class ServiceBindShareCart {
 
   factory ServiceBindShareCart.fromJson(Map<String, dynamic> json) {
     return ServiceBindShareCart(
-      sharecarttemplateid: _asInt(json['sharecarttemplateid']),
-      sharecartid: json['sharecartid'] == null ? null : _asInt(json['sharecartid']),
+      sharecarttemplateid: asInt(json['sharecarttemplateid']),
+      sharecartid: asIntOrNull(json['sharecartid']),
       description: (json['description'] as String?) ?? '',
       headimgurl: json['headimgurl'] as String?,
       name: (json['name'] as String?) ?? '',
@@ -252,7 +230,7 @@ class ServiceBindCashCoupon {
 
   factory ServiceBindCashCoupon.fromJson(Map<String, dynamic> json) {
     return ServiceBindCashCoupon(
-      cashcouponconfigid: _asInt(json['cashcouponconfigid']),
+      cashcouponconfigid: asInt(json['cashcouponconfigid']),
       description: (json['description'] as String?) ?? '',
       headimgurl: json['headimgurl'] as String?,
       name: (json['name'] as String?) ?? '',
@@ -280,7 +258,7 @@ class ServiceBindInfo {
 
   factory ServiceBindInfo.fromJson(Map<String, dynamic> json) {
     return ServiceBindInfo(
-      bindproductlist: (json['bindproductlist'] as List<dynamic>?)?.map((e) => ServiceProductItem.fromJson(e as Map<String, dynamic>)).toList(),
+      bindproductlist: json['bindproductlist'] == null ? null : asList(json['bindproductlist'], ServiceProductItem.fromJson),
       bindservicecouponinfo: json['bindservicecouponinfo'] == null
           ? null
           : ServiceBindServiceCouponInfo.fromJson(json['bindservicecouponinfo'] as Map<String, dynamic>),
@@ -352,16 +330,16 @@ class SysServiceItem {
 
   factory SysServiceItem.fromJson(Map<String, dynamic> json) {
     return SysServiceItem(
-      serviceid: _asInt(json['serviceid']),
+      serviceid: asInt(json['serviceid']),
       servicecode: (json['servicecode'] as String?) ?? '',
       servicename: (json['servicename'] as String?) ?? '',
-      userserviceid: json['userserviceid'] == null ? null : _asInt(json['userserviceid']),
+      userserviceid: asIntOrNull(json['userserviceid']),
       instancetype: (json['instancetype'] as String?) ?? '',
       group: (json['group'] as String?) ?? '',
       icon: json['icon'] as String?,
-      hasowned: _asBool(json['hasowned']),
-      hasreceived: _asBool(json['hasreceived']),
-      settlemented: _asBool(json['settlemented']),
+      hasowned: asBool(json['hasowned']),
+      hasreceived: asBool(json['hasreceived']),
+      settlemented: asBool(json['settlemented']),
       bindinfo: json['bindinfo'] == null ? null : ServiceBindInfo.fromJson(json['bindinfo'] as Map<String, dynamic>),
     );
   }
@@ -416,12 +394,11 @@ class GetRankDetailResp {
 
   factory GetRankDetailResp.fromJson(Map<String, dynamic> json) {
     return GetRankDetailResp(
-      monthlyserviceid: json['monthlyserviceid'] == null ? null : _asInt(json['monthlyserviceid']),
-      monthlyuserserviceid: json['monthlyuserserviceid'] == null ? null : _asInt(json['monthlyuserserviceid']),
-      monthlyproductlist:
-          (json['monthlyproductlist'] as List<dynamic>?)?.map((e) => ServiceProductItem.fromJson(e as Map<String, dynamic>)).toList() ?? const [],
+      monthlyserviceid: asIntOrNull(json['monthlyserviceid']),
+      monthlyuserserviceid: asIntOrNull(json['monthlyuserserviceid']),
+      monthlyproductlist: asList(json['monthlyproductlist'], ServiceProductItem.fromJson),
       rankbaseinfo: json['rankbaseinfo'] == null ? null : RankBaseInfo.fromJson(json['rankbaseinfo'] as Map<String, dynamic>),
-      services: (json['services'] as List<dynamic>?)?.map((e) => SysServiceItem.fromJson(e as Map<String, dynamic>)).toList() ?? const [],
+      services: asList(json['services'], SysServiceItem.fromJson),
       datatag: json['datatag'] as String?,
     );
   }
