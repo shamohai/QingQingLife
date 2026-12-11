@@ -1,5 +1,7 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../../core/utils/json_value.dart';
+
 /// 发起会员待解锁红包分享的接口结果。
 class BeginCashCouponShareResult {
   final String shareCode;
@@ -12,11 +14,11 @@ class BeginCashCouponShareResult {
 
   factory BeginCashCouponShareResult.fromJson(Map<String, dynamic> json) {
     return BeginCashCouponShareResult(
-      shareCode: _asString(json['sharecode']),
-      shareTitle: _asString(json['sharetitle']),
-      shareIcon: _asString(json['shareicon']),
-      shareExpireTime: _asDateTime(json['shareexpiretime']),
-      dataTag: json['datatag']?.toString(),
+      shareCode: asString(json['sharecode']),
+      shareTitle: asString(json['sharetitle']),
+      shareIcon: asString(json['shareicon']),
+      shareExpireTime: asDateTime(json['shareexpiretime']),
+      dataTag: json['datatag'] as String?,
     );
   }
 }
@@ -42,15 +44,15 @@ class ReceiveCashCouponFromShareResult {
   });
 
   factory ReceiveCashCouponFromShareResult.fromJson(Map<String, dynamic> json) {
-    final rawConfigInfo = json['configinfo'];
+    final configInfo = json['configinfo'] as Map<String, dynamic>?;
     return ReceiveCashCouponFromShareResult(
-      configInfo: rawConfigInfo is Map ? CashCouponShareConfigInfo.fromJson(Map<String, dynamic>.from(rawConfigInfo)) : null,
-      canReceive: _asBool(json['canrecv']),
-      reason: _asString(json['reason']),
-      fromUserName: _asString(json['fromusername']),
-      activityDescriptionHtml: _asString(json['activitydescrhtml']),
-      shareExpireTime: _asDateTime(json['shareexpiretime']),
-      dataTag: json['datatag']?.toString(),
+      configInfo: configInfo == null ? null : CashCouponShareConfigInfo.fromJson(configInfo),
+      canReceive: asBool(json['canrecv']),
+      reason: asString(json['reason']),
+      fromUserName: asString(json['fromusername']),
+      activityDescriptionHtml: asString(json['activitydescrhtml']),
+      shareExpireTime: asDateTime(json['shareexpiretime']),
+      dataTag: json['datatag'] as String?,
     );
   }
 }
@@ -83,41 +85,16 @@ class CashCouponShareConfigInfo {
 
   factory CashCouponShareConfigInfo.fromJson(Map<String, dynamic> json) {
     return CashCouponShareConfigInfo(
-      cashCouponConfigId: _asInt(json['cashcouponconfigid']),
-      rebate: _asDecimal(json['rebate']),
-      couponName: _asString(json['couponname']),
-      productId: _asInt(json['productid']),
-      productName: _asString(json['productname']),
-      money: _asDecimal(json['money']),
-      startTime: _asDateTime(json['starttime']),
-      endTime: _asDateTime(json['endtime']),
-      allowTransfer: _asBool(json['allowtransfer']),
-      remark: _asString(json['remark']),
+      cashCouponConfigId: asInt(json['cashcouponconfigid']),
+      rebate: asDecimal(json['rebate']),
+      couponName: asString(json['couponname']),
+      productId: asInt(json['productid']),
+      productName: asString(json['productname']),
+      money: asDecimal(json['money']),
+      startTime: asDateTime(json['starttime']),
+      endTime: asDateTime(json['endtime']),
+      allowTransfer: asBool(json['allowtransfer']),
+      remark: asString(json['remark']),
     );
   }
-}
-
-String _asString(dynamic value) => value?.toString() ?? '';
-
-int _asInt(dynamic value) {
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  return int.tryParse(value?.toString() ?? '') ?? 0;
-}
-
-bool _asBool(dynamic value) {
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final normalized = value?.toString().toLowerCase();
-  return normalized == 'true' || normalized == '1';
-}
-
-Decimal _asDecimal(dynamic value) {
-  if (value is Decimal) return value;
-  return Decimal.tryParse(value?.toString() ?? '') ?? Decimal.zero;
-}
-
-DateTime? _asDateTime(dynamic value) {
-  final text = value?.toString().trim() ?? '';
-  return text.isEmpty ? null : DateTime.tryParse(text);
 }

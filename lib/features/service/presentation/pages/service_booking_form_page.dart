@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+
 import '../../../../app/router/route_names.dart';
 
 import '../../../../app/theme/app_text_styles.dart';
@@ -73,22 +74,11 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
 
   // ─── 解析 calendar ──────────────────────────────────────────────────
 
-  /// 解析 calendar 数据，提取可选日期和时段
+  /// 解析 calendar 数据，提取可选日期
   /// calendar 结构：List<{date: String, timeslots: List<{starttime, endtime, fullstarttime}>>}
   void _parseCalendar() {
-    final calendar = widget.detail.calendar;
-    if (calendar == null) return;
-
-    if (calendar is List) {
-      for (final item in calendar) {
-        if (item is Map) {
-          final dateStr = item['date'] as String?;
-          if (dateStr != null) {
-            final parsed = DateTime.tryParse(dateStr);
-            if (parsed != null) _availableDates.add(parsed);
-          }
-        }
-      }
+    for (final day in widget.detail.calendar) {
+      _availableDates.add(DateTime.parse(day['date'] as String));
     }
     _availableDates.sort((a, b) => a.compareTo(b));
   }
@@ -134,49 +124,19 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
 
   /// 根据选中的日期更新可用时段列表
   void _updateTimeSlotsForDate(DateTime date) {
-    final calendar = widget.detail.calendar;
-    if (calendar == null) return;
-
     final dateKey = DateFormat('yyyy-MM-dd').format(date);
-    final List<Map<String, dynamic>> slotObjects = [];
-
-    if (calendar is List) {
-      for (final item in calendar) {
-        if (item is Map) {
-          final itemDate = item['date'] as String?;
-          if (itemDate == dateKey) {
-            final timeslots = item['timeslots'] as List<dynamic>? ?? [];
-            for (final slot in timeslots) {
-              if (slot is Map) {
-                final start = slot['starttime'] as String? ?? '';
-                final end = slot['endtime'] as String? ?? '';
-                final fullStart = slot['fullstarttime'] as String? ?? '';
-                final timedescr = slot['timedescr'] as String? ?? '';
-                if (start.isNotEmpty && end.isNotEmpty) {
-                  slotObjects.add({'timedescr': timedescr, 'starttime': start, 'endtime': end, 'fullstarttime': fullStart});
-                }
-              }
-            }
-            break; // 找到匹配日期后停止
-          }
-        }
-      }
-    } else if (calendar is Map) {
-      // 兼容 Map 格式
-      final dates = calendar['dates'] as List<dynamic>? ?? [];
-      for (final dateStr in dates) {
-        if (dateStr == dateKey) {
-          final slotsMap = calendar['slots'] as Map<String, dynamic>? ?? {};
-          final daySlots = slotsMap[dateKey] as List<dynamic>? ?? [];
-          for (final slot in daySlots) {
-            if (slot is String) {
-              slotObjects.add({'timedescr': slot});
-            }
-          }
-          break;
-        }
-      }
-    }
+    final matchedDays = widget.detail.calendar.where((item) => item['date'] == dateKey);
+    final timeslots = matchedDays.isEmpty ? const <dynamic>[] : (matchedDays.first['timeslots'] as List<dynamic>? ?? const <dynamic>[]);
+    final slotObjects = <Map<String, dynamic>>[
+      for (final slot in timeslots.cast<Map<String, dynamic>>())
+        if ((slot['starttime'] as String? ?? '').isNotEmpty && (slot['endtime'] as String? ?? '').isNotEmpty)
+          <String, dynamic>{
+            'timedescr': slot['timedescr'] as String? ?? '',
+            'starttime': slot['starttime'] as String? ?? '',
+            'endtime': slot['endtime'] as String? ?? '',
+            'fullstarttime': slot['fullstarttime'] as String? ?? '',
+          },
+    ];
 
     if (mounted) {
       setState(() {

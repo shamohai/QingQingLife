@@ -1,3 +1,5 @@
+import '../../../../core/utils/json_value.dart';
+
 /// 可用福利信息。
 class AvailableWelfareInfo {
   final int welfareType;
@@ -9,10 +11,10 @@ class AvailableWelfareInfo {
 
   factory AvailableWelfareInfo.fromJson(Map<String, dynamic> json) {
     return AvailableWelfareInfo(
-      welfareType: _asInt(json['welfaretype']),
-      welfareId: _asInt(json['welfareid']),
-      welfareName: json['welfarename']?.toString() ?? '',
-      count: _asInt(json['count']),
+      welfareType: asInt(json['welfaretype']),
+      welfareId: asInt(json['welfareid']),
+      welfareName: asString(json['welfarename']),
+      count: asInt(json['count']),
     );
   }
 }
@@ -27,23 +29,11 @@ class AvailableWelfareListResult {
   const AvailableWelfareListResult({required this.welfareList, required this.totalCount, required this.keepCount, this.dataTag});
 
   factory AvailableWelfareListResult.fromJson(Map<String, dynamic> json) {
-    final rawList = json['welfarelist'];
-    final welfareList = rawList is List
-        ? rawList.whereType<Map>().map((item) => AvailableWelfareInfo.fromJson(Map<String, dynamic>.from(item))).toList(growable: false)
-        : const <AvailableWelfareInfo>[];
-
     return AvailableWelfareListResult(
-      welfareList: welfareList,
-      totalCount: _asInt(json['totalcount']),
-      keepCount: _asInt(json['keepcount']),
-      dataTag: json['datatag']?.toString(),
+      welfareList: asList(json['welfarelist'], AvailableWelfareInfo.fromJson),
+      totalCount: asInt(json['totalcount']),
+      keepCount: asInt(json['keepcount']),
+      dataTag: json['datatag'] as String?,
     );
   }
-}
-
-int _asInt(dynamic value) {
-  if (value == null) return 0;
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  return int.tryParse(value.toString()) ?? 0;
 }

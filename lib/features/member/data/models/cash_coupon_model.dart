@@ -1,5 +1,6 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../../core/utils/json_value.dart';
 import 'coupon_group_model.dart';
 
 /// 待解锁红包状态。
@@ -66,25 +67,25 @@ class CashCouponInfo {
 
   factory CashCouponInfo.fromJson(Map<String, dynamic> json) {
     return CashCouponInfo(
-      leftScanCount: _asInt(json['leftscancount']),
-      status: CashCouponStatus.fromApiValue(_asInt(json['status'])),
-      allowTransfer: _asBool(json['allowtransfer']),
-      cashCouponConfigId: _asInt(json['cashcouponconfigid']),
-      cashCouponId: _asInt(json['cashcouponid']),
-      couponCount: _asInt(json['couponcount']),
-      couponName: _asString(json['couponname']),
-      couponSn: _asString(json['couponsn']),
-      endTime: _asDateTime(json['endtime']),
-      money: _asDecimal(json['money']),
-      productId: _asInt(json['productid']),
-      productName: _asString(json['productname']),
-      rebate: _asDecimal(json['rebate']),
-      remark: _asString(json['remark']),
-      shareGroup: _asString(json['sharegroup']),
-      startTime: _asDateTime(json['starttime']),
-      scanMarketCodeNth: _asInt(json['scanmarketcodenth']),
-      scanedCount: _asInt(json['scanedcount']),
-      requirement: _asString(json['requirement']),
+      leftScanCount: asInt(json['leftscancount']),
+      status: CashCouponStatus.fromApiValue(asInt(json['status'])),
+      allowTransfer: asBool(json['allowtransfer']),
+      cashCouponConfigId: asInt(json['cashcouponconfigid']),
+      cashCouponId: asInt(json['cashcouponid']),
+      couponCount: asInt(json['couponcount']),
+      couponName: asString(json['couponname']),
+      couponSn: asString(json['couponsn']),
+      endTime: asDateTime(json['endtime']),
+      money: asDecimal(json['money']),
+      productId: asInt(json['productid']),
+      productName: asString(json['productname']),
+      rebate: asDecimal(json['rebate']),
+      remark: asString(json['remark']),
+      shareGroup: asString(json['sharegroup']),
+      startTime: asDateTime(json['starttime']),
+      scanMarketCodeNth: asInt(json['scanmarketcodenth']),
+      scanedCount: asInt(json['scanedcount']),
+      requirement: asString(json['requirement']),
     );
   }
 
@@ -117,16 +118,11 @@ class CashCouponListResult {
   const CashCouponListResult({required this.coupons, required this.totalCount, required this.hasMore, this.dataTag});
 
   factory CashCouponListResult.fromJson(Map<String, dynamic> json) {
-    final rawCoupons = json['coupons'];
-    final coupons = rawCoupons is List
-        ? rawCoupons.whereType<Map>().map((item) => CashCouponInfo.fromJson(Map<String, dynamic>.from(item))).toList(growable: false)
-        : const <CashCouponInfo>[];
-
     return CashCouponListResult(
-      coupons: coupons,
-      totalCount: _asInt(json['totalcount']),
-      hasMore: _asBool(json['hasmore']),
-      dataTag: json['datatag']?.toString(),
+      coupons: asList(json['coupons'], CashCouponInfo.fromJson),
+      totalCount: asInt(json['totalcount']),
+      hasMore: asBool(json['hasmore']),
+      dataTag: json['datatag'] as String?,
     );
   }
 }
@@ -138,38 +134,7 @@ class CashCouponDetailResult {
   const CashCouponDetailResult({this.detail, this.dataTag});
 
   factory CashCouponDetailResult.fromJson(Map<String, dynamic> json) {
-    final rawDetail = json['detail'];
-    return CashCouponDetailResult(
-      detail: rawDetail is Map ? CashCouponInfo.fromJson(Map<String, dynamic>.from(rawDetail)) : null,
-      dataTag: json['datatag']?.toString(),
-    );
+    final rawDetail = json['detail'] as Map<String, dynamic>?;
+    return CashCouponDetailResult(detail: rawDetail == null ? null : CashCouponInfo.fromJson(rawDetail), dataTag: json['datatag'] as String?);
   }
-}
-
-String _asString(dynamic value) => value?.toString() ?? '';
-
-int _asInt(dynamic value) {
-  if (value == null) return 0;
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  return int.tryParse(value.toString()) ?? 0;
-}
-
-bool _asBool(dynamic value) {
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value?.toString().toLowerCase();
-  return text == 'true' || text == '1';
-}
-
-Decimal _asDecimal(dynamic value) {
-  if (value is Decimal) return value;
-  if (value == null) return Decimal.zero;
-  return Decimal.tryParse(value.toString()) ?? Decimal.zero;
-}
-
-DateTime? _asDateTime(dynamic value) {
-  if (value is DateTime) return value;
-  final text = value?.toString().trim() ?? '';
-  return text.isEmpty ? null : DateTime.tryParse(text);
 }

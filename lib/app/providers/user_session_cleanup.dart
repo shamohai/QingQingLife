@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers/session_provider.dart';
 import '../../features/cart/presentation/providers/cart_page_provider.dart';
+import '../../features/home/presentation/pages/home_page.dart';
 import '../../features/home/presentation/providers/home_static_data_provider.dart';
 import '../../features/member/presentation/providers/coupon_list_provider.dart';
 import '../../features/member/presentation/providers/integrated_coupon_list_provider.dart';
@@ -33,13 +34,45 @@ import '../../features/service/presentation/providers/service_provider.dart';
 /// 只在 `authenticated → unauthenticated` 时触发：
 /// 冷启动恢复会话（loading → unauthenticated）不应该产生额外的清理动作。
 ///
+/// 注意：主动退出登录会经过 `loading`（`SessionNotifier.logout` 先置为 loading），
+/// 因此这里不能直接用 Riverpod 的 `previous`（会变成 loading → unauthenticated），
+/// 而是记录“最近一次稳定状态”（忽略 loading）再做判断。
+///
+/// 同时在 `unauthenticated → authenticated`（重新登录）时刷新首页数据，
+/// 让首页“每月权益”等与账号相关的模块按新账号重新加载。
+///
 /// 使用方式：在 `App` 根部 `ref.watch(userSessionCleanupProvider)` 保持其存活。
 final userSessionCleanupProvider = Provider<void>((ref) {
-  ref.listen<SessionState>(sessionProvider, (previous, next) {
+  // null 表示尚未经历过稳定状态（冷启动恢复中），此时不做任何动作。
+  SessionState? lastSettled;
+
+  ref.listen<SessionState>(sessionProvider, (_, next) {
+    if (next == SessionState.loading) return;
+
+    final previous = lastSettled;
+    lastSettled = next;
+    if (previous == null) return;
+
     final sessionEnded = previous == SessionState.authenticated && next == SessionState.unauthenticated;
-    if (sessionEnded) _invalidateUserScopedProviders(ref);
+    final sessionStarted = previous == SessionState.unauthenticated && next == SessionState.authenticated;
+
+    if (sessionEnded) {
+      _invalidateUserScopedProviders(ref);
+    } else if (sessionStarted) {
+      _invalidateHomeUserBenefits(ref);
+    }
   });
 });
+
+/// 首页与账号相关的状态：每月权益数据 + 当月领取状态。
+///
+/// 退出登录 / 登录成功时都需要重置，避免残留上一个账号的 userServiceId。
+void _invalidateHomeUserBenefits(Ref ref) {
+  ref
+    ..invalidate(homeStaticDataProvider)
+    ..invalidate(homeClaimingIdsProvider)
+    ..invalidate(homeActiveUserServiceIdProvider);
+}
 
 /// 账号维度缓存清单。
 ///
@@ -72,8 +105,10 @@ void _invalidateUserScopedProviders(Ref ref) {
     ..invalidate(myReservationListProvider)
     ..invalidate(myOfflineActivityRecordProvider)
     ..invalidate(serviceCartProvider)
-    // 购物车 / 通知 / 首页（首页每月权益与账号相关）
+    // 购物车 / 通知
     ..invalidate(cartPageProvider)
-    ..invalidate(notificationListProvider)
-    ..invalidate(homeStaticDataProvider);
+    ..invalidate(notificationListProvider);
+
+  // 首页（每月权益等与账号相关，退出后重新请求 gethomeinfo）
+  _invalidateHomeUserBenefits(ref);
 }

@@ -6,6 +6,7 @@ import '../../../app/theme/app_colors.dart';
 import '../../widgets/app_page_header.dart';
 import '../../share/activity_share_message.dart';
 import '../../webview/app_webview_user_agent.dart';
+import '../../webview/app_webview_widget.dart';
 import '../../widgets/app_share_sheet.dart';
 
 /// App 内 H5 页面。
@@ -116,7 +117,7 @@ class _WebViewPageState extends State<WebViewPage> {
         bottom: true,
         child: Stack(
           children: [
-            if (_errorMessage == null) WebViewWidget(controller: _controller),
+            if (_errorMessage == null) buildAppWebViewWidget(_controller),
             if (_errorMessage != null)
               Center(
                 child: Column(

@@ -1,3 +1,5 @@
+import '../../../../core/utils/json_value.dart';
+
 /// 预约服务详情模型
 ///
 /// 对应接口：POST /api/sys/app/getreservationservicedetail
@@ -34,8 +36,8 @@ class ReservationServiceDetail {
   /// 用户自身的预约信息（后端尚未提供，当前为 null）
   final Map<String, dynamic>? myReservationInfo;
 
-  /// 日历（后端尚未提供，当前为 null）
-  final dynamic calendar;
+  /// 预约日历：detail.calendar[]，每项为 {date, timeslots[]}
+  final List<Map<String, dynamic>> calendar;
 
   const ReservationServiceDetail({
     required this.serviceId,
@@ -48,7 +50,7 @@ class ReservationServiceDetail {
     required this.reservationRemark,
     required this.bannerImages,
     this.myReservationInfo,
-    this.calendar,
+    this.calendar = const <Map<String, dynamic>>[],
   });
 
   /// 从扁平行数据（已剔除 result/descr/datatag）中解析
@@ -56,7 +58,7 @@ class ReservationServiceDetail {
     final detail = json['detail'] as Map<String, dynamic>? ?? const <String, dynamic>{};
     final myReservationInfo = json['myreservationinfo'] as Map<String, dynamic>?;
     // calendar 在 detail 对象中
-    final calendar = detail['calendar'];
+    final calendar = asMapList(detail['calendar']);
 
     return ReservationServiceDetail(
       serviceId: (detail['serviceid'] as num?)?.toInt() ?? 0,

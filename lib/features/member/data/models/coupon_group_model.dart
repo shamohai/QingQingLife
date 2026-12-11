@@ -1,5 +1,7 @@
 import 'package:decimal/decimal.dart';
 
+import '../../../../core/utils/json_value.dart';
+
 /// 我的优惠券状态。
 ///
 /// 对齐接口文档 POST /api/promotion/getcoupongrouplist：
@@ -64,23 +66,23 @@ class CouponGroupInfo {
 
   factory CouponGroupInfo.fromJson(Map<String, dynamic> json) {
     return CouponGroupInfo(
-      couponName: _asString(json['couponname']),
-      couponTypeId: _asInt(json['coupontypeid']),
-      storeId: _asInt(json['storeid']),
-      storeName: _asString(json['storename']),
-      discount: _asInt(json['discount']),
-      money: _asDecimal(json['money']),
-      limitLowAmount: _asDecimal(json['limitlowamount']),
-      limitProduct: _asBool(json['limitproduct']),
-      productIdList: _asIntList(json['productidlist']),
-      startTime: _asDateTime(json['starttime']),
-      endTime: _asDateTime(json['endtime']),
-      status: CouponGroupStatus.fromApiValue(_asInt(json['status'])),
-      available: _asBool(json['available']),
-      zjCoupon: _asBool(json['zjcoupon']),
-      count: _asInt(json['count']),
-      shareGroup: _asString(json['sharegroup']),
-      canTransfer: _asBool(json['cantransfer']),
+      couponName: asString(json['couponname']),
+      couponTypeId: asInt(json['coupontypeid']),
+      storeId: asInt(json['storeid']),
+      storeName: asString(json['storename']),
+      discount: asInt(json['discount']),
+      money: asDecimal(json['money']),
+      limitLowAmount: asDecimal(json['limitlowamount']),
+      limitProduct: asBool(json['limitproduct']),
+      productIdList: asIntList(json['productidlist']),
+      startTime: asDateTime(json['starttime']),
+      endTime: asDateTime(json['endtime']),
+      status: CouponGroupStatus.fromApiValue(asInt(json['status'])),
+      available: asBool(json['available']),
+      zjCoupon: asBool(json['zjcoupon']),
+      count: asInt(json['count']),
+      shareGroup: asString(json['sharegroup']),
+      canTransfer: asBool(json['cantransfer']),
     );
   }
 }
@@ -94,44 +96,10 @@ class CouponGroupListResult {
   const CouponGroupListResult({required this.coupons, required this.totalCount, this.dataTag});
 
   factory CouponGroupListResult.fromJson(Map<String, dynamic> json) {
-    final rawCoupons = json['coupons'];
-    final coupons = rawCoupons is List
-        ? rawCoupons.whereType<Map>().map((item) => CouponGroupInfo.fromJson(Map<String, dynamic>.from(item))).toList(growable: false)
-        : const <CouponGroupInfo>[];
-
-    return CouponGroupListResult(coupons: coupons, totalCount: _asInt(json['totalcount']), dataTag: json['datatag']?.toString());
+    return CouponGroupListResult(
+      coupons: asList(json['coupons'], CouponGroupInfo.fromJson),
+      totalCount: asInt(json['totalcount']),
+      dataTag: json['datatag'] as String?,
+    );
   }
-}
-
-String _asString(dynamic value) => value?.toString() ?? '';
-
-int _asInt(dynamic value) {
-  if (value == null) return 0;
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  return int.tryParse(value.toString()) ?? 0;
-}
-
-bool _asBool(dynamic value) {
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value?.toString().toLowerCase();
-  return text == 'true' || text == '1';
-}
-
-Decimal _asDecimal(dynamic value) {
-  if (value is Decimal) return value;
-  if (value == null) return Decimal.zero;
-  return Decimal.tryParse(value.toString()) ?? Decimal.zero;
-}
-
-List<int> _asIntList(dynamic value) {
-  if (value is! List) return const [];
-  return value.map(_asInt).where((item) => item != 0).toList(growable: false);
-}
-
-DateTime? _asDateTime(dynamic value) {
-  if (value is DateTime) return value;
-  final text = value?.toString().trim() ?? '';
-  return text.isEmpty ? null : DateTime.tryParse(text);
 }

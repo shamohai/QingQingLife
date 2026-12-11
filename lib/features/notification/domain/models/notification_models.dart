@@ -8,6 +8,8 @@
 /// 客户端不维护本地类型清单；接口新增或调整类型时端上无需改动。
 library;
 
+import '../../../../core/utils/json_value.dart';
+
 /// 通知类型统计项（顶部类型入口）
 ///
 /// 对应 getnotificationtypestat 响应 list 中的元素。
@@ -43,11 +45,11 @@ class NotificationTypeStat {
 
   factory NotificationTypeStat.fromJson(Map<String, dynamic> json) {
     return NotificationTypeStat(
-      typeName: json['typename']?.toString() ?? '',
-      count: _asInt(json['count']),
-      icon: _asString(json['icon']),
-      typeValue: _asInt(json['type']),
-      unreadCount: _asInt(json['unreadcount']),
+      typeName: asString(json['typename']),
+      count: asInt(json['count']),
+      icon: asString(json['icon']),
+      typeValue: asInt(json['type']),
+      unreadCount: asInt(json['unreadcount']),
     );
   }
 
@@ -95,28 +97,12 @@ class NotificationMessage {
 
   factory NotificationMessage.fromJson(Map<String, dynamic> json) {
     return NotificationMessage(
-      id: _asInt(json['notificationid']),
-      typeValue: _asInt(json['type']),
-      title: _asString(json['title']),
-      content: _asString(json['content']),
-      createTime: _asString(json['createtime']),
-      isRead: _asBool(json['read']),
+      id: asInt(json['notificationid']),
+      typeValue: asInt(json['type']),
+      title: asString(json['title']),
+      content: asString(json['content']),
+      createTime: asString(json['createtime']),
+      isRead: asBool(json['read']),
     );
   }
-}
-
-String _asString(dynamic value) => value?.toString() ?? '';
-
-int _asInt(dynamic value) {
-  if (value == null) return 0;
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  return int.tryParse(value.toString()) ?? 0;
-}
-
-bool _asBool(dynamic value) {
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final text = value?.toString().toLowerCase().trim() ?? '';
-  return text == 'true' || text == '1';
 }
