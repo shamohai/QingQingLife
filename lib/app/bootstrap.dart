@@ -19,18 +19,18 @@ Future<void> bootstrap() async {
   // 确保 Flutter 框架绑定已初始化，这对于调用原生插件是必须的
   WidgetsFlutterBinding.ensureInitialized();
 
-  // 日志缓冲区：仅调试构建启用，写入应用目录（外部存储优先），便于真机导出排查问题。
-  // 正式版不写日志文件；初始化失败不影响启动。
-  if (kDebugMode) {
-    try {
-      final buffer = LogBuffer();
-      await buffer.init();
-      AppLogger.init(buffer: buffer);
-      AppLogger.info('日志缓冲区已启用: ${buffer.localFilePath}', module: 'bootstrap');
-    } catch (e) {
-      AppLogger.warning('日志缓冲区初始化失败（不影响启动）', module: 'bootstrap', error: e);
-    }
-  }
+  // // 日志缓冲区：仅调试构建启用，写入应用目录（外部存储优先），便于真机导出排查问题。
+  // // 正式版不写日志文件；初始化失败不影响启动。
+  // if (kDebugMode) {
+  //   try {
+  //     final buffer = LogBuffer();
+  //     await buffer.init();
+  //     AppLogger.init(buffer: buffer);
+  //     AppLogger.info('日志缓冲区已启用: ${buffer.localFilePath}', module: 'bootstrap');
+  //   } catch (e) {
+  //     AppLogger.warning('日志缓冲区初始化失败（不影响启动）', module: 'bootstrap', error: e);
+  //   }
+  // }
 
   // 微信 SDK 注册：放入后台异步执行，避免阻塞首帧渲染
   // registerApi 在真机上可能耗时较长（特别是微信未安装时），不应阻塞 UI 启动
@@ -53,8 +53,5 @@ Future<void> bootstrap() async {
 
 // 异步注册微信 SDK，不阻塞启动流程
 Future<void> _registerWeChatAsync() async {
-  await fluwx.Fluwx().registerApi(
-    appId: AppConfig.wechatAppId,
-    universalLink: AppConfig.wechatUniversalLink,
-  );
+  await fluwx.Fluwx().registerApi(appId: AppConfig.wechatAppId, universalLink: AppConfig.wechatUniversalLink);
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/repository_providers.dart';
 import '../../../points/mall/data/models/get_recommend_product_list_model.dart';
 import '../../../product/domain/repositories/product_repository.dart' as repo;
+import '../widgets/home_hot_products.dart';
 
 /// 首页静态数据 Provider（金刚区、热门兑换、每月权益、活动模块）
 ///
@@ -23,6 +24,7 @@ final homeStaticDataProvider = FutureProvider<HomeStaticData>((ref) async {
     monthlyBenefits: data.monthlyBenefits,
     hotProducts: data.hotProducts,
     recommendProducts: data.recommendProducts,
+    exchangeRecords: data.exchangeRecords,
     hotSearchKeywords: data.hotSearchKeywords,
     topicActivities: data.topicActivities,
     activityBlocks: data.activityBlocks,
@@ -37,6 +39,7 @@ class HomeStaticData {
   final List<repo.HomeMonthlyBenefit> monthlyBenefits;
   final List<repo.ProductCard> hotProducts;
   final List<CreditMallProduct> recommendProducts;
+  final List<ExchangeRecord> exchangeRecords;
   final List<String> hotSearchKeywords;
   final Map<String, String> topicActivities;
   final List<repo.HomeActivityBlock> activityBlocks;
@@ -48,6 +51,7 @@ class HomeStaticData {
     required this.monthlyBenefits,
     required this.hotProducts,
     this.recommendProducts = const <CreditMallProduct>[],
+    this.exchangeRecords = const <ExchangeRecord>[],
     required this.hotSearchKeywords,
     required this.topicActivities,
     required this.activityBlocks,

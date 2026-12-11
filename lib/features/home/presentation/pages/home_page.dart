@@ -76,11 +76,16 @@ class HomePage extends ConsumerWidget {
                     //   sliver: SliverToBoxAdapter(child: HomeKingKongGrid(items: staticData.kingKongItems)),
                     // ),
 
-                    // 热门兑换 (recommendproducts)
+                    // 热门兑换 (recommendproducts & creditlogs)
                     if (staticData.recommendProducts.isNotEmpty)
                       SliverPadding(
                         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin, vertical: AppSpacing.xs),
-                        sliver: SliverToBoxAdapter(child: HomeHotProducts(items: staticData.recommendProducts)),
+                        sliver: SliverToBoxAdapter(
+                          child: HomeHotProducts(
+                            items: staticData.recommendProducts,
+                            exchangeRecords: staticData.exchangeRecords.isNotEmpty ? staticData.exchangeRecords : null,
+                          ),
+                        ),
                       ),
 
                     // 每月权益（monthlyserviceinfo 为 null 或无权益商品时不展示）

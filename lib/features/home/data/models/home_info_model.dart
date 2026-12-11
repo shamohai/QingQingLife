@@ -2,6 +2,7 @@
 library;
 
 import 'package:qingqinglife/core/utils/json_value.dart';
+import 'package:qingqinglife/features/home/presentation/widgets/home_hot_products.dart';
 import 'package:qingqinglife/features/points/mall/data/models/get_recommend_product_list_model.dart';
 import 'package:qingqinglife/features/product/domain/repositories/product_repository.dart';
 
@@ -14,6 +15,7 @@ class HomeInfoModel {
   final HomeOnlineActivityInfoModel? onlineActivityInfo;
   final HomeOfflineActivityInfoModel? offlineActivityInfo;
   final List<CreditMallProduct> recommendProducts;
+  final List<HomeCreditLogModel> creditLogs;
 
   const HomeInfoModel({
     required this.navList,
@@ -21,6 +23,7 @@ class HomeInfoModel {
     this.onlineActivityInfo,
     this.offlineActivityInfo,
     this.recommendProducts = const <CreditMallProduct>[],
+    this.creditLogs = const <HomeCreditLogModel>[],
   });
 
   factory HomeInfoModel.fromJson(Map<String, dynamic> json) {
@@ -47,12 +50,16 @@ class HomeInfoModel {
     // 5. recommendproducts (热门兑换 / 热门商品)
     final recommendProducts = asList(json['recommendproducts'], CreditMallProduct.fromJson);
 
+    // 6. creditlogs (兑换记录)
+    final creditLogs = asList(json['creditlogs'], HomeCreditLogModel.fromJson);
+
     return HomeInfoModel(
       navList: navList,
       monthlyServiceInfo: monthlyServiceInfo,
       onlineActivityInfo: onlineActivityInfo,
       offlineActivityInfo: offlineActivityInfo,
       recommendProducts: recommendProducts,
+      creditLogs: creditLogs,
     );
   }
 
@@ -70,6 +77,48 @@ class HomeInfoModel {
 
   List<HomeTopicActivityBlock> toTopicActivityBlocks() {
     return offlineActivityInfo?.toTopicActivityBlocks() ?? [];
+  }
+
+  List<ExchangeRecord> toExchangeRecords() {
+    return creditLogs.map((e) => e.toExchangeRecord()).toList();
+  }
+}
+
+/// 兑换记录模型 (creditlogs)
+class HomeCreditLogModel {
+  final int logId;
+  final String userName;
+  final int payCredits;
+  final String logTime;
+  final String timeAgo;
+  final String actionText;
+
+  const HomeCreditLogModel({
+    this.logId = 0,
+    required this.userName,
+    this.payCredits = 0,
+    this.logTime = '',
+    required this.timeAgo,
+    required this.actionText,
+  });
+
+  factory HomeCreditLogModel.fromJson(Map<String, dynamic> json) {
+    return HomeCreditLogModel(
+      logId: asInt(json['logid']),
+      userName: asString(json['nickname']),
+      payCredits: asInt(json['paycredits']),
+      logTime: asString(json['logtime']),
+      timeAgo: asString(json['friendlytime']),
+      actionText: asString(json['title']),
+    );
+  }
+
+  ExchangeRecord toExchangeRecord() {
+    return ExchangeRecord(
+      userName: userName,
+      timeAgo: timeAgo,
+      actionText: actionText,
+    );
   }
 }
 

@@ -1,5 +1,6 @@
 import '../../../../core/network/api_response.dart';
 import '../../../home/data/models/carousel_model.dart';
+import '../../../home/presentation/widgets/home_hot_products.dart';
 import '../../../points/mall/data/models/get_recommend_product_list_model.dart';
 
 /// 商品仓库接口
@@ -8,7 +9,7 @@ abstract class ProductRepository {
   Future<ApiResponse<List<CarouselBanner>>> getCarouselList({required CarouselType type});
 
   /// 获取首页商品数据（轮播、金刚区、热卖等）
-  Future<ApiResponse<HomeProductData>> getHomeProductData();
+  Future<ApiResponse<HomeProductData>> getHomeProductData({bool forceUpdate = true});
 }
 
 /// 首页商品聚合数据
@@ -18,6 +19,7 @@ class HomeProductData {
   final List<HomeNewUserGift> newUserGifts;
   final List<ProductCard> hotProducts;
   final List<CreditMallProduct> recommendProducts;
+  final List<ExchangeRecord> exchangeRecords;
   final List<String> hotSearchKeywords;
   final Map<String, String> topicActivities;
   final List<HomeMonthlyBenefit> monthlyBenefits;
@@ -30,6 +32,7 @@ class HomeProductData {
     required this.newUserGifts,
     required this.hotProducts,
     this.recommendProducts = const <CreditMallProduct>[],
+    this.exchangeRecords = const <ExchangeRecord>[],
     required this.hotSearchKeywords,
     required this.topicActivities,
     required this.monthlyBenefits,

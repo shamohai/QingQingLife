@@ -29,9 +29,10 @@ class ProductDataSource implements ProductRepository, ProductDetailContentReposi
 
   // ── 首页模块接口 (POST /api/common/app/gethomeinfo) ─────────────────────────
   @override
-  Future<ApiResponse<HomeProductData>> getHomeProductData() async {
+  Future<ApiResponse<HomeProductData>> getHomeProductData({bool forceUpdate = true}) async {
     final response = await _apiClient.post<HomeInfoModel>(
       '/api/common/app/gethomeinfo',
+      data: <String, dynamic>{'forceupdate': forceUpdate},
       fromJson: (dynamic json) => HomeInfoModel.fromJson(json as Map<String, dynamic>),
     );
     if (!response.success) return ApiResponse.error(response.message, code: response.code);
@@ -44,6 +45,7 @@ class ProductDataSource implements ProductRepository, ProductDetailContentReposi
         newUserGifts: const [],
         hotProducts: const [],
         recommendProducts: info.recommendProducts,
+        exchangeRecords: info.toExchangeRecords(),
         hotSearchKeywords: const [],
         topicActivities: const {},
         monthlyBenefits: info.toMonthlyBenefits(),

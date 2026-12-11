@@ -81,12 +81,15 @@ class EncryptInterceptor extends Interceptor {
         ..headers['Content-Type'] = 'application/json; charset=utf-8'
         ..headers['Accept'] = 'application/json';
 
-      // 与 Chrome 保持一致：打印接口请求参数，同时写入日志缓冲区（真机可导出）
-      final requestLog = '${options.path} 接口Request参数：${CommonUtils.safeEncode(options.data)}';
+      // 接口请求参数日志：web 保持原有 debugPrint 输出；真机额外写入日志缓冲区，便于导出
       if (kDebugMode) {
-        debugPrint(requestLog);
+        final requestLog = '${options.path} 接口Request参数：${CommonUtils.safeEncode(options.data)}';
+        if (kIsWeb) {
+          debugPrint(requestLog);
+        } else {
+          AppLogger.info(requestLog, module: 'network', event: 'http_request');
+        }
       }
-      AppLogger.info(requestLog, module: 'network', event: 'http_request');
     } catch (e, st) {
       AppLogger.error('请求签名生成失败', module: 'encrypt_interceptor', error: e, stackTrace: st);
       return handler.reject(

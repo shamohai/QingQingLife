@@ -33,12 +33,15 @@ class AppLoggingInterceptor extends Interceptor {
   void onResponse(Response response, ResponseInterceptorHandler handler) {
     final uri = response.requestOptions.uri;
 
-    // 与 Chrome 保持一致：打印接口响应数据，同时写入日志缓冲区（真机可导出）
-    final responseLog = '${uri.path} 接口Response返回数据：${safeEncode(response.data)}';
+    // 接口响应日志：web 保持原有 debugPrint 输出；真机额外写入日志缓冲区，便于导出
     if (kDebugMode) {
-      debugPrint(responseLog);
+      final responseLog = '${uri.path} 接口Response返回数据：${safeEncode(response.data)}';
+      if (kIsWeb) {
+        debugPrint(responseLog);
+      } else {
+        AppLogger.info(responseLog, module: 'network', event: 'http_response');
+      }
     }
-    AppLogger.info(responseLog, module: 'network', event: 'http_response');
     return handler.next(response);
   }
 
