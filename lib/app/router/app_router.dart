@@ -576,6 +576,9 @@ class MainShell extends StatelessWidget {
             label: _tabLabels[i],
           ),
       ],
+      bottomStyle: const NavigationBarThemeData(
+        height: 64,
+      ),
       // 竖栏存在时，Tab 内容让出右侧竖栏宽度。
       // RightBarInsetPadding 会缩进并移除子树的右侧 padding，页面内的 SafeArea
       // 与 insetOf 因此不会对同一竖栏再让一次。

@@ -248,13 +248,13 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
                     onTap: () => _toggleMonthExpanded(monthKey),
                     borderRadius: BorderRadius.circular(_kMonthCardRadius),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       child: Row(
                         children: [
                           // 月份文本（如：2026年10月）
                           Text(
                             PointsDetailState.formatMonthDisplay(monthKey),
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface, height: 1.0),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.onSurface, height: 1.0),
                           ),
                           const SizedBox(width: 4),
                           // 紧挨着月份文本的折叠/展开箭头

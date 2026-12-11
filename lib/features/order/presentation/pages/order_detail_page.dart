@@ -410,7 +410,7 @@ class _ProductRow extends StatelessWidget {
                   item.productName,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.black, height: 1.25),
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.black, height: 1.25),
                 ),
                 if (tags.isNotEmpty) ...[
                   const SizedBox(height: 5),
@@ -441,15 +441,15 @@ class _ProductRow extends StatelessWidget {
 Widget _productAmount(OrderItem item, bool isCredit) {
   final description = item.priceDescription;
   if (description != null && description.isNotEmpty && !description.startsWith('0')) {
-    return _amountDescriptionText(description, mainFontSize: 16);
+    return _amountDescriptionText(description, mainFontSize: 13);
   }
   if (isCredit) {
-    return _amountDescriptionTextWithColor('${item.totalCents}青稞粒', mainFontSize: 16, color: _OrderDetailTokens.accent);
+    return _amountDescriptionTextWithColor('${item.totalCents}青稞粒', mainFontSize: 13, color: _OrderDetailTokens.accent);
   }
   if (item.totalCents > 0) {
-    return _moneyText(item.totalCents, mainFontSize: 16);
+    return _moneyText(item.totalCents, mainFontSize: 13);
   }
-  return _amountDescriptionTextWithColor('${item.totalCents}青稞粒', mainFontSize: 16, color: _OrderDetailTokens.accent);
+  return _amountDescriptionTextWithColor('${item.totalCents}青稞粒', mainFontSize: 13, color: _OrderDetailTokens.accent);
 }
 
 Widget _amountDescriptionText(String value, {required double mainFontSize}) {
@@ -656,7 +656,7 @@ class _AmountRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Text(label, style: const TextStyle(fontSize: 13, color: _OrderDetailTokens.muted)),
-        _amountDescriptionTextWithColor(value, mainFontSize: 16, color: accent ? _OrderDetailTokens.accent : Colors.black),
+        _amountDescriptionTextWithColor(value, mainFontSize: 13, color: accent ? _OrderDetailTokens.accent : Colors.black),
       ],
     );
   }

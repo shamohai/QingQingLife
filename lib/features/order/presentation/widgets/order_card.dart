@@ -102,7 +102,7 @@ class OrderCard extends StatelessWidget {
             children: [
               Text(
                 product.name ?? '商品名称',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: AppColors.onSurface, height: 1.3),
+                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.onSurface, height: 1.3),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -204,21 +204,21 @@ class OrderCard extends StatelessWidget {
   Widget _buildProductPrice(OrderListProduct product) {
     final payAmountDescription = product.payAmountDescription;
     if (payAmountDescription != null) {
-      return _amountDescriptionText(payAmountDescription, mainFontSize: 16);
+      return _amountDescriptionText(payAmountDescription, mainFontSize: 14);
     }
     if (item.isCreditOrder == true) {
       return Text(
         '${product.creditPrice ?? '—'}积分',
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.onSurface),
       );
     }
     if (product.priceCents == null) {
-      return const Text('—', style: TextStyle(fontSize: 16, color: AppColors.onSurface));
+      return const Text('—', style: TextStyle(fontSize: 14, color: AppColors.onSurface));
     }
     final absolute = product.priceCents!.abs();
     return Text(
       '${product.priceCents! < 0 ? '-' : ''}¥${absolute ~/ 100}.${_pad(absolute % 100)}',
-      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.onSurface),
     );
   }
 
@@ -234,8 +234,8 @@ class OrderCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
-          const Text('总计: ', style: TextStyle(fontSize: 16, color: AppColors.onSurface)),
-          _amountDescriptionText(payAmountDescription, mainFontSize: 20),
+          const Text('总计: ', style: TextStyle(fontSize: 14, color: AppColors.onSurface)),
+          _amountDescriptionText(payAmountDescription, mainFontSize: 14),
         ],
       );
     }
@@ -244,10 +244,10 @@ class OrderCard extends StatelessWidget {
         text: TextSpan(
           style: const TextStyle(color: AppColors.onSurface),
           children: [
-            const TextSpan(text: '总计: ', style: TextStyle(fontSize: 16)),
+            const TextSpan(text: '总计: ', style: TextStyle(fontSize: 14)),
             TextSpan(
               text: '${item.consumedPoints ?? '—'}积分',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ],
         ),
@@ -258,14 +258,14 @@ class OrderCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.baseline,
       textBaseline: TextBaseline.alphabetic,
       children: [
-        const Text('总计: ', style: TextStyle(fontSize: 16, color: AppColors.onSurface)),
-        _moneyText(item.amountCents, mainFontSize: 20),
+        const Text('总计: ', style: TextStyle(fontSize: 14, color: AppColors.onSurface)),
+        _moneyText(item.amountCents, mainFontSize: 14),
       ],
     );
   }
 
   Widget _moneyText(int? cents, {required double mainFontSize}) {
-    if (cents == null) return const Text('—', style: TextStyle(fontSize: 16, color: AppColors.onSurface));
+    if (cents == null) return const Text('—', style: TextStyle(fontSize: 14, color: AppColors.onSurface));
     final absolute = cents.abs();
     final prefix = cents < 0 ? '-¥' : '¥';
     return RichText(
@@ -319,7 +319,11 @@ class OrderCard extends StatelessWidget {
         width: 96,
         decoration: action.isPrimary
             ? BoxDecoration(
-                gradient: const LinearGradient(colors: [AppColors.serviceCtaGradStart, AppColors.primary], begin: Alignment.centerLeft, end: Alignment.centerRight),
+                gradient: const LinearGradient(
+                  colors: [AppColors.serviceCtaGradStart, AppColors.primary],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
                 borderRadius: BorderRadius.circular(999),
               )
             : BoxDecoration(color: AppColors.servicePageBackground, borderRadius: BorderRadius.circular(999)),
