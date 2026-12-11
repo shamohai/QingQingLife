@@ -6,6 +6,8 @@ import '../../../../../core/widgets/app_error.dart';
 import '../../../../../core/widgets/app_loading.dart';
 import '../../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../../app/router/route_names.dart';
+import '../../../../home/presentation/providers/home_monthly_benefit_state_providers.dart';
+import '../../../../home/presentation/providers/home_static_data_provider.dart';
 import '../../../../member/domain/repositories/member_repository.dart';
 import '../../data/models/points_payment_success_data.dart';
 import '../../data/models/pre_credit_order_info_model.dart';
@@ -93,7 +95,11 @@ class ConfirmOrderPage extends ConsumerWidget {
                   flex: 50,
                   child: Container(
                     decoration: const BoxDecoration(
-                      gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.servicePageBackground, Color(0xFFFFFFFF)]),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [AppColors.servicePageBackground, Color(0xFFFFFFFF)],
+                      ),
                       image: DecorationImage(
                         image: AssetImage('assets/images/order/order_bottom_bg.png'),
                         fit: BoxFit.cover,
@@ -201,6 +207,14 @@ class ConfirmOrderPage extends ConsumerWidget {
 
     if (submitResult.success && submitResult.data != null) {
       final res = submitResult.data!;
+      // 权益下单成功后，首页每月权益的领取/核销状态已变化，需要按服务端最新数据重新加载。
+      // 服务券订单（serviceCouponBuyOrder）不涉及 userServiceId，不影响首页每月权益，因此排除。
+      final orderType = ref.read(pointsConfirmOrderProvider(arg)).preOrderInfoAsync.value?.orderType;
+      if (arg.userServiceId > 0 && orderType != OrderType.serviceCouponBuyOrder) {
+        ref
+          ..invalidate(homeStaticDataProvider)
+          ..invalidate(homeActiveUserServiceIdProvider);
+      }
       context.push(
         RouteNames.paymentResult,
         extra: PointsPaymentSuccessData(orderNo: res.orderNo, transactionNo: res.orderId, pointsDeducted: res.pointsDeducted, orderId: res.orderId),

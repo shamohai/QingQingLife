@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/providers/session_provider.dart';
 import '../../features/cart/presentation/providers/cart_page_provider.dart';
-import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/home/presentation/providers/home_monthly_benefit_state_providers.dart';
 import '../../features/home/presentation/providers/home_static_data_provider.dart';
 import '../../features/member/presentation/providers/coupon_list_provider.dart';
 import '../../features/member/presentation/providers/integrated_coupon_list_provider.dart';

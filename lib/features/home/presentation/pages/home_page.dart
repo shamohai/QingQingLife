@@ -22,36 +22,9 @@ import '../widgets/home_bottom_recommend_section.dart';
 import '../../data/providers/home_carousel_provider.dart';
 import '../providers/home_paging_providers.dart';
 import '../providers/home_static_data_provider.dart';
+import '../providers/home_monthly_benefit_state_providers.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../app/theme/app_colors.dart';
-
-class _HomeStringSetNotifier extends Notifier<Set<String>> {
-  @override
-  Set<String> build() => <String>{};
-
-  void add(String id) {
-    state = <String>{...state, id};
-  }
-
-  void remove(String id) {
-    state = <String>{...state}..remove(id);
-  }
-}
-
-class _HomeActiveUserServiceIdNotifier extends Notifier<int> {
-  @override
-  int build() => 0;
-
-  void set(int id) {
-    state = id;
-  }
-}
-
-/// 首页每月权益领取中 ID 集合 Provider
-final homeClaimingIdsProvider = NotifierProvider.autoDispose<_HomeStringSetNotifier, Set<String>>(_HomeStringSetNotifier.new);
-
-/// 首页当月激活的 userServiceId（>0 表示当月已成功领取）
-final homeActiveUserServiceIdProvider = NotifierProvider.autoDispose<_HomeActiveUserServiceIdNotifier, int>(_HomeActiveUserServiceIdNotifier.new);
 
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
