@@ -155,8 +155,6 @@ class _ConfirmOrderProductCardState extends State<ConfirmOrderProductCard> {
                                 fontSize: 20,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.serviceButtonRed,
-                                decoration: widget.isBenefit ? TextDecoration.lineThrough : TextDecoration.none,
-                                decorationColor: AppColors.serviceButtonRed,
                               ),
                             ),
                             Text(
@@ -165,8 +163,6 @@ class _ConfirmOrderProductCardState extends State<ConfirmOrderProductCard> {
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 color: AppColors.serviceButtonRed,
-                                decoration: widget.isBenefit ? TextDecoration.lineThrough : TextDecoration.none,
-                                decorationColor: AppColors.serviceButtonRed,
                               ),
                             ),
                           ],
