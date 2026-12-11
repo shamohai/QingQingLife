@@ -21,68 +21,68 @@ class ShareCartTemplateItem extends StatelessWidget {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // 左侧网络图片 100x100
-            ClipRRect(borderRadius: BorderRadius.circular(AppRadius.sm), child: AppNetworkImage(url: template.headImg, width: 100, height: 100, fit: BoxFit.cover)),
-            const SizedBox(width: AppSpacing.sm),
-            // 中间文字区域：自适应高度，按钮靠底
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      template.templateName,
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black, height: 1.4),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      template.requirements.isNotEmpty ? template.requirements : '',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFF3495E0), height: 1.4),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: AppSpacing.xs),
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: SizedBox(
-                        height: 31,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(minWidth: 78),
-                          child: OutlinedButton(
-                            onPressed: onTap,
-                            style: OutlinedButton.styleFrom(
-                              side: const BorderSide(color: AppColors.serviceButtonRed),
-                              backgroundColor: Colors.transparent,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
-                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            child: const Text(
-                              '立即购买',
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.serviceButtonRed),
-                              softWrap: false,
-                              overflow: TextOverflow.visible,
-                            ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // 左侧网络图片 100x100
+          ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            child: AppNetworkImage(url: template.headImg, width: 100, height: 100, fit: BoxFit.cover),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          // 中间文字区域：自适应高度，按钮靠底
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(top: AppSpacing.sm, bottom: AppSpacing.sm),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    template.templateName,
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black, height: 1.4),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    template.requirements.isNotEmpty ? template.requirements : '',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFF3495E0), height: 1.4),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: SizedBox(
+                      height: 31,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minWidth: 78),
+                        child: OutlinedButton(
+                          onPressed: onTap,
+                          style: OutlinedButton.styleFrom(
+                            side: const BorderSide(color: AppColors.serviceButtonRed),
+                            backgroundColor: Colors.transparent,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
+                            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: const Text(
+                            '立即购买',
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.serviceButtonRed),
+                            softWrap: false,
+                            overflow: TextOverflow.visible,
                           ),
                         ),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 }
-

@@ -20,7 +20,7 @@ class ServiceTabBar extends StatelessWidget {
   const ServiceTabBar({super.key, required this.selectedTab, required this.onTabChanged});
 
   static const _tabKeys = ['fuwu', 'zhiyouhui', 'huodong', 'goujiu'];
-  static const _tabLabels = ['服务预约', '挚友报名会', '活动报名', '购酒享服务'];
+  static const _tabLabels = ['服务预约', '挚友会报名', '活动报名', '购酒享服务'];
 
   @override
   Widget build(BuildContext context) {
