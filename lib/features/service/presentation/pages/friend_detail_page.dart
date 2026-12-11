@@ -151,7 +151,7 @@ class FriendDetailPage extends ConsumerWidget {
                     aspectRatio: 412 / 180,
                   ),
                   Transform.translate(
-                    offset: const Offset(0, -20),
+                    offset: const Offset(0, 8),
                     child: FriendDetailInfoCard(detail: detail),
                   ),
                 ],
