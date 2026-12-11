@@ -571,13 +571,29 @@ class MainShell extends StatelessWidget {
       destinations: [
         for (int i = 0; i < _tabLabels.length; i++)
           DuoDestination(
-            icon: Image.asset(_tabAssets[i].unselected, width: 26, height: 26),
-            selectedIcon: Image.asset(_tabAssets[i].selected, width: 26, height: 26),
+            icon: Image.asset(_tabAssets[i].unselected, width: 22, height: 22),
+            selectedIcon: Image.asset(_tabAssets[i].selected, width: 22, height: 22),
             label: _tabLabels[i],
           ),
       ],
-      bottomStyle: const NavigationBarThemeData(
-        height: 64,
+      bottomStyle: NavigationBarThemeData(
+        height: 54,
+        backgroundColor: Colors.white,
+        indicatorColor: Colors.transparent,
+        labelPadding: EdgeInsets.zero,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          if (states.contains(WidgetState.selected)) {
+            return const TextStyle(
+              fontSize: 12,
+              color: Color(0xFF213775),
+              fontWeight: FontWeight.w500,
+            );
+          }
+          return const TextStyle(
+            fontSize: 12,
+            color: Color(0xFF656565),
+          );
+        }),
       ),
       // 竖栏存在时，Tab 内容让出右侧竖栏宽度。
       // RightBarInsetPadding 会缩进并移除子树的右侧 padding，页面内的 SafeArea
