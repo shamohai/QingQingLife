@@ -83,19 +83,18 @@ class PreCreditOrderInfoModel {
   });
 
   factory PreCreditOrderInfoModel.fromJson(Map<String, dynamic> json) {
-    final order = json['order'] as Map<String, dynamic>?;
     final products = [for (final store in asMapList(json['stores'])) ...asMapList(store['products'])];
-    final firstProduct = products.isNotEmpty ? products.first : json['product'] as Map<String, dynamic>?;
+    final firstProduct = products.isEmpty ? null : products.first;
 
-    final credit = (json['credit'] as num?)?.toInt() ?? 0;
-    final quantity = (firstProduct?['num'] as num?)?.toInt() ?? 0;
-    final creditCount = (firstProduct?['creditcount'] as num?)?.toInt() ?? 0;
-    final totalPoints = (json['totalpoints'] as num?)?.toInt() ?? creditCount * (quantity > 0 ? quantity : 1);
+    final credit = asInt(json['credit']);
+    final quantity = asInt(firstProduct?['num']);
+    final creditCount = asInt(firstProduct?['creditcount']);
 
     final productDetail = firstProduct == null
         ? null
         : ServiceProductDetail.fromJson(<String, dynamic>{
             ...firstProduct,
+            'pid': firstProduct['productid'],
             'name': firstProduct['productname'],
             'carouselimg': firstProduct['imgurl'],
             'stocknum': firstProduct['num'],
@@ -103,12 +102,12 @@ class PreCreditOrderInfoModel {
           });
 
     return PreCreditOrderInfoModel(
-      recvrType: RecvrType.fromValue(asIntOrNull(order?['recvrtype'] ?? json['recvrtype'])),
-      orderType: OrderType.fromValue(asIntOrNull(order?['ordertype'] ?? json['ordertype'])),
-      totalPoints: totalPoints,
+      recvrType: RecvrType.fromValue(asIntOrNull(json['recvrtype'])),
+      orderType: OrderType.fromValue(asIntOrNull(json['ordertype'])),
+      totalPoints: creditCount * (quantity > 0 ? quantity : 1),
       credit: credit,
       redeemableQuantity: quantity,
-      defaultRechargeMobile: json['defaultrechargemobile'] as String? ?? '',
+      defaultRechargeMobile: asString(json['defaultrechargemobile']),
       product: productDetail,
       rawData: json,
     );

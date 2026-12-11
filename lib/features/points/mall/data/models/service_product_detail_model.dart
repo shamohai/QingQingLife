@@ -336,7 +336,7 @@ class ServiceProductDetail {
       authTips: json['authtips'] as String?,
       datatag: json['datatag'] as String?,
       specs: asList(json['parameter'], CommonPara.fromJson),
-      singlePromotion: json['singlepromotion'] == null ? null : PromotionInfo.fromJson(json['singlepromotion'] as Map<String, dynamic>),
+      singlePromotion: asList(json['singlepromotion'], PromotionInfo.fromJson).firstOrNull,
       giftpromotion: asList(json['giftpromotion'], PromotionInfo.fromJson),
       buysendPromotion: asList(json['buysendpromotion'], PromotionInfo.fromJson),
       storePromotion: asList(json['storepromotion'], PromotionInfo.fromJson),
