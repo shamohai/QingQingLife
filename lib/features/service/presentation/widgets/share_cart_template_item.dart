@@ -48,7 +48,7 @@ class ShareCartTemplateItem extends StatelessWidget {
                   Text(
                     template.requirements.isNotEmpty ? template.requirements : '',
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, color: Color(0xFF3495E0), height: 1.4),
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: AppSpacing.xs),
