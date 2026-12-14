@@ -40,7 +40,12 @@ Decimal asDecimal(dynamic value) => value == null ? Decimal.zero : Decimal.tryPa
 DateTime? asDateTime(dynamic value) => value == null ? null : DateTime.tryParse(value.toString());
 
 /// 对象数组字段，保留原始 Map（供需要额外构造参数的模型使用）。
-List<Map<String, dynamic>> asMapList(dynamic value) => (value as List<dynamic>? ?? const <dynamic>[]).cast<Map<String, dynamic>>();
+List<Map<String, dynamic>> asMapList(dynamic value) {
+  if (value is Map) {
+    return [value.cast<String, dynamic>()];
+  }
+  return (value as List<dynamic>? ?? const <dynamic>[]).cast<Map<String, dynamic>>();
+}
 
 /// 对象数组字段。
 List<T> asList<T>(dynamic value, T Function(Map<String, dynamic> json) fromJson) => asMapList(value).map(fromJson).toList();

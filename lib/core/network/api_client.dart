@@ -20,9 +20,14 @@ import '../logging/interceptors/app_logging_interceptor.dart';
 class ApiClient {
   final Dio dio;
   final SecureStorage storage;
+  final UnauthorizedCallback? _onUnauthorized;
+
+  /// 后端业务码：请登录（HTTP 200 + result/code 107，与 HTTP 401 同样表示登录态失效）。
+  static const int loginRequiredCode = 107;
 
   ApiClient({required this.storage, UnauthorizedCallback? onUnauthorized})
-    : dio = Dio(
+    : _onUnauthorized = onUnauthorized,
+      dio = Dio(
         BaseOptions(
           baseUrl: AppConfig.baseUrl,
           connectTimeout: const Duration(seconds: AppConfig.defaultConnectTimeout),
@@ -66,6 +71,13 @@ class ApiClient {
   /// 解析响应为标准 ApiResponse
   ApiResponse<T> _parse<T>(Response<dynamic> response, T Function(dynamic)? fromJson) {
     final body = response.data as Map<String, dynamic>? ?? {};
-    return ApiResponse.fromJson(body, fromJson);
+    final parsed = ApiResponse.fromJson(body, fromJson);
+    // 业务码 107 说明本地 token 已被服务端判定失效：与 401 一样上报会话层，
+    // 清理本地凭证并由路由守卫带回登录页（回跳地址由守卫的 from 参数保存）。
+    // 回调内部自带状态判断与去重，重复上报不会重复清理。
+    if (parsed.code == loginRequiredCode) {
+      _onUnauthorized?.call();
+    }
+    return parsed;
   }
 }
