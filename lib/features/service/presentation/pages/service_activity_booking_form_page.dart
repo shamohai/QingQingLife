@@ -238,7 +238,10 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
       appBar: _buildAppBar(),
       body: SafeArea(
         bottom: false,
-        child: CustomScrollView(
+              child: GestureDetector(
+                onTap: () => FocusScope.of(context).unfocus(),
+                behavior: HitTestBehavior.translucent,
+                child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
@@ -262,7 +265,7 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
                         // Section 2: 表单卡片。用布局留白实现上移 50dp 的重叠，
                         // 不再使用 Transform.translate（它只改绘制位置，会在底部留下 50dp 空白）
                         Padding(
-                          padding: EdgeInsets.only(top: heroHeight - 50),
+                          padding: EdgeInsets.only(top: heroHeight - 20),
                           child: Padding(
                             padding: const EdgeInsets.only(left: AppSpacing.compactPageMargin, right: AppSpacing.compactPageMargin, bottom: 20),
                             child: Container(
@@ -339,6 +342,7 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
           ],
         ),
       ),
+                ), // 闭合 GestureDetector
       // 固定底部提交按钮
       // 键盘弹出时 Home Indicator 已被键盘覆盖，底部不再保留安全区；并用高度因子锁住按钮高度，避免被拉伸
       bottomNavigationBar: SafeArea(

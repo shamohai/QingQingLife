@@ -378,7 +378,10 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
       appBar: _buildAppBar(context, title: detail.serviceName),
       body: SafeArea(
         bottom: false,
-        child: CustomScrollView(
+          child: GestureDetector(
+            onTap: () => FocusScope.of(context).unfocus(),
+            behavior: HitTestBehavior.translucent,
+            child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
@@ -547,6 +550,7 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
           ],
         ),
       ),
+                ), // 闭合 GestureDetector
       // 固定底部提交按钮
       // 键盘弹出时 Home Indicator 已被键盘覆盖，底部不再保留安全区，避免按钮下方多出一段空白
       bottomNavigationBar: SafeArea(

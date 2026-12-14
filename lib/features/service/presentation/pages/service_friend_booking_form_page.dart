@@ -289,78 +289,82 @@ class _ServiceFriendBookingFormPageState extends ConsumerState<ServiceFriendBook
       ),
       body: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                child: AspectRatio(aspectRatio: 412 / 180, child: _buildHeroImage()),
-              ),
-            ),
-            Transform.translate(
-              offset: const Offset(0, -50),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
+          child: GestureDetector(
+            onTap: () => FocusScope.of(context).unfocus(),
+            behavior: HitTestBehavior.translucent,
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
+                  child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    boxShadow: const [BoxShadow(color: Color(0xFFE6E8E9), blurRadius: 7, offset: Offset(0, 2))],
+                    child: AspectRatio(aspectRatio: 412 / 180, child: _buildHeroImage()),
                   ),
-                  padding: const EdgeInsets.fromLTRB(24, 17, 24, 30),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      //_FriendField(
-                      //  label: '报名人数',
-                      //  icon: Icons.groups_outlined,
-                      //  child: _input(_countController, '请输入报名人数', keyboardType: TextInputType.number),
-                      //),
-                      _FriendField(label: '联系人', icon: Icons.person_outline, child: _input(_nameController, '请输入联系人姓名')),
-                      _FriendField(
-                        label: '联系电话',
-                        icon: Icons.phone_in_talk_outlined,
-                        child: _input(_phoneController, '请输入联系人电话', keyboardType: TextInputType.phone),
+              ),
+                Transform.translate(
+                  offset: const Offset(0, -20),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(AppRadius.md),
+                        boxShadow: const [BoxShadow(color: Color(0xFFE6E8E9), blurRadius: 7, offset: Offset(0, 2))],
                       ),
-                      const Text(
-                        '是否携带亲友',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.serviceTabActive),
-                      ),
-                      const SizedBox(height: 10),
-                      Row(
+                      padding: const EdgeInsets.fromLTRB(24, 17, 24, 30),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          _Choice(selected: _bringFriend, label: '是', onTap: _isAlreadyReserved ? null : () => setState(() => _bringFriend = true)),
-                          const SizedBox(width: 54),
-                          _Choice(
-                            selected: !_bringFriend,
-                            label: '否',
-                            onTap: _isAlreadyReserved
-                                ? null
-                                : () => setState(() {
-                                    _bringFriend = false;
-                                    _friendCountController.clear();
-                                  }),
+                          //_FriendField(
+                          //  label: '报名人数',
+                          //  icon: Icons.groups_outlined,
+                          //  child: _input(_countController, '请输入报名人数', keyboardType: TextInputType.number),
+                          //),
+                          _FriendField(label: '联系人', icon: Icons.person_outline, child: _input(_nameController, '请输入联系人姓名')),
+                          _FriendField(
+                            label: '联系电话',
+                            icon: Icons.phone_in_talk_outlined,
+                            child: _input(_phoneController, '请输入联系人电话', keyboardType: TextInputType.phone),
+                          ),
+                          const Text(
+                            '是否携带亲友',
+                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.serviceTabActive),
+                          ),
+                          const SizedBox(height: 10),
+                          Row(
+                            children: [
+                              _Choice(selected: _bringFriend, label: '是', onTap: _isAlreadyReserved ? null : () => setState(() => _bringFriend = true)),
+                              const SizedBox(width: 54),
+                              _Choice(
+                                selected: !_bringFriend,
+                                label: '否',
+                                onTap: _isAlreadyReserved
+                                    ? null
+                                    : () => setState(() {
+                                        _bringFriend = false;
+                                        _friendCountController.clear();
+                                      }),
+                              ),
+                            ],
+                          ),
+                          if (_bringFriend) ...[
+                            const SizedBox(height: 16),
+                            _FriendField(
+                              label: '亲友人数',
+                              icon: Icons.people_outline,
+                              child: _input(_friendCountController, '0人', keyboardType: TextInputType.number),
                           ),
                         ],
-                      ),
-                      if (_bringFriend) ...[
-                        const SizedBox(height: 16),
-                        _FriendField(
-                          label: '亲友人数',
-                          icon: Icons.people_outline,
-                          child: _input(_friendCountController, '0人', keyboardType: TextInputType.number),
-                        ),
                       ],
-                    ],
+                      ),
                   ),
                 ),
               ),
+              ],
             ),
-          ],
+          ), // 闭合 GestureDetector
         ),
-      ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Container(
