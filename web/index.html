@@ -31,6 +31,11 @@
 
   <title>qingqinglife</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Shaka Player: better_player web 端通过它加载网络视频（HLS/DASH/MP4）。
+       本地化到 web/ 目录，避免依赖外网 CDN。
+       必须在 better_player 初始化前加载完成（同步 script，无 async）。 -->
+  <script src="shaka-player.min.js"></script>
 </head>
 <body>
   <!--
