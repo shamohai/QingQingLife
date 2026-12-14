@@ -19,6 +19,15 @@
 4. 只加载当前任务真正需要的规则和参考文件。
 5. 修改已有代码前，先理解相关代码、状态、数据和路由，不得直接重写。
 
+6. 校验当前分支（涉及鸿蒙时强制）：
+
+   鸿蒙（HarmonyOS NEXT）相关改动只允许在 `qingqinglife_ohos` 分支进行。
+   任何写操作（改文件、生成代码、git 操作、提交）前，必须先执行 `git rev-parse --abbrev-ref HEAD`。
+   结果不是 `qingqinglife_ohos` 时立即停止，不得修改任何文件，先确认或切换到正确分支。
+   未提交的改动会随 `git checkout` 迁移到目标分支，切换分支后必须重新校验。
+   合并方向为 `main → qingqinglife_ohos` 单向，禁止 `qingqinglife_ohos → main` 直接合并。
+   鸿蒙专用代码只允许出现在 `ohos/` 与 `lib/core/platform/ohos/`，业务 `features/` 目录不得出现鸿蒙分支判断。
+
 ---
 
 # 2. 核心技术与架构
