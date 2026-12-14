@@ -68,7 +68,8 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
     // - Stack 底层放一个覆盖整个区域的侧边栏背景色 Container（宽度 120px）
     // - 上层叠放真实的 Row（侧边栏 + 商品列表）
     // - 右侧白色 Container 覆盖掉右侧部分的灰色背景，左侧灰色背景自然延伸到底部
-    // 仅 iPhone Duo 展开态（竖栏模式 context.barEdge != null）显示右侧 2 列；其余设备与折叠态保持单列横向卡片
+    // iPhone Duo 展开态与阔直板手机（如 Mate X8 展开，宽高比接近 1:1）显示右侧 2 列；
+    // 普通狭长手机与折叠态保持单列横向卡片。列数需同时考虑阔直板，否则宽屏阔直板会退化成单列
     final isLoggedIn = ref.watch(sessionProvider) == SessionState.authenticated;
     final isDuoExpanded = TwoPane.fits(context);
     final showLoginPrompt = !isLoggedIn && _activeIndex == 0;
@@ -148,8 +149,8 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                               physics: const NeverScrollableScrollPhysics(),
                               enablePullToRefresh: false,
                               emptyWidget: const AppEmpty(message: '暂无商品'),
-                              // 仅 iPhone Duo 展开时右侧 2 列；其余设备保持单列
-                              columns: isDuoExpanded ? 2 : 1,
+                              // iPhone Duo 展开态与阔直板手机均显示 2 列；普通狭长手机保持单列
+                              columns: (isDuoExpanded || isWideSlab) ? 2 : 1,
                               gridAspectRatio: cellWidth / (cardSize + rowGap),
                               itemBuilder: (context, item, index) => _buildProductCard(context, item, cardSize),
                               separatorBuilder: const SizedBox(height: rowGap),
