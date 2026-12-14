@@ -46,11 +46,18 @@ class HomePage extends ConsumerWidget {
             data: (staticData) => FoldableHingeAvoidance(
               child: NotificationListener<ScrollNotification>(
                 onNotification: (notification) {
-                  // 仅监听首页纵向滚动触底，避免每月权益横向滑动误触发积分商品分页请求。
-                  if (notification is ScrollUpdateNotification && notification.metrics.axis == Axis.vertical) {
+                  // 仅监听首页自身外层 CustomScrollView 的纵向滚动触底。
+                  // depth == 0 用于排除嵌套 Scrollable：热门兑换的兑换记录是纵向自动轮播
+                  // PageView，若不排除，它每 3 秒自动翻页产生的纵向通知会冒泡到这里，
+                  // 且其 maxScrollExtent 远小于 200，导致「触底」条件恒成立，
+                  // 从而在用户没有任何操作的情况下持续触发 loadMore。
+                  if (notification is ScrollUpdateNotification && notification.metrics.axis == Axis.vertical && notification.depth == 0) {
                     final metrics = notification.metrics;
                     if (metrics.pixels >= metrics.maxScrollExtent - 200) {
-                      ref.read(homeRecommendCreditProductsProvider.notifier).loadMore();
+                      final pagingData = ref.read(homeRecommendCreditProductsProvider);
+                      if (pagingData.hasMore && !pagingData.isLoading && !pagingData.isError) {
+                        ref.read(homeRecommendCreditProductsProvider.notifier).loadMore();
+                      }
                     }
                   }
                   return false;
