@@ -171,6 +171,7 @@ abstract final class RouteNames {
     reservationServiceDetail,
     friendDetail,
     activityDetail,
+    activityWebView,
     serviceTemplateDetail,
     memberServiceTemplateDetail,
     pointsDetail,

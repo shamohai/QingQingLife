@@ -33,6 +33,18 @@ class ServiceProductDetailPage extends ConsumerWidget {
 
   bool get _isBenefit => (userServiceId ?? 0) > 0;
 
+  /// 将异常转换为面向用户的错误提示，去掉 `Exception:` 前缀等技术细节。
+  String _friendlyErrorMessage(Object error) {
+    final raw = error.toString().replaceFirst(RegExp(r'^Exception:\s*'), '').trim();
+    if (raw.isEmpty || raw.toLowerCase() == 'null') {
+      return '商品加载失败，请稍后重试';
+    }
+    if (raw.contains('商品不存在')) {
+      return '商品不存在或已下架';
+    }
+    return raw;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final productAsync = ref.watch(serviceProductDetailProvider(productId));
@@ -45,7 +57,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
           productAsync.when(
             loading: () => const Center(child: AppLoading()),
             error: (error, stack) => Center(
-              child: AppError(message: '加载失败: $error', onRetry: () => ref.invalidate(serviceProductDetailProvider(productId))),
+              child: AppError(message: _friendlyErrorMessage(error), onRetry: () => ref.invalidate(serviceProductDetailProvider(productId))),
             ),
             data: (product) => _buildContent(context, ref, product),
           ),
@@ -89,7 +101,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
               sliver: SliverToBoxAdapter(
                 child: HeroSection(
                   product: product,
-                  onBack: () => context.pop(),
+                  onBack: () => _handleBack(context),
                   onShare: () => _share(context, product),
                   // 若存在 iPhone Duo 竖栏，返回与分享移入右侧操作列；普通设备（如 Pixel 10 Pro Fold / 普通手机）无竖栏，在 Hero 上显示
                   showNavButtons: !AppBreakpoints.hasRightSidebar(context),
@@ -136,7 +148,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
           start: Center(
             child: HeroSection(
               product: product,
-              onBack: () => context.pop(),
+              onBack: () => _handleBack(context),
               onShare: () => _share(context, product),
               // 双栏时：若存在 iPhone Duo 竖栏，返回与分享由右侧操作列承担；
               // 普通设备（如 Pixel 10 Pro Fold / 平板）没有竖栏，须在 Hero 区域按常规显示返回与分享按钮
@@ -184,6 +196,15 @@ class ServiceProductDetailPage extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  /// 返回上一页；通过分享深链直接进入、没有上一页时回到首页。
+  void _handleBack(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(RouteNames.home);
+    }
   }
 
   void _share(BuildContext context, ServiceProductDetail product) {

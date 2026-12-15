@@ -583,16 +583,9 @@ class MainShell extends StatelessWidget {
         labelPadding: EdgeInsets.zero,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const TextStyle(
-              fontSize: 12,
-              color: Color(0xFF213775),
-              fontWeight: FontWeight.w500,
-            );
+            return const TextStyle(fontSize: 12, color: Color(0xFF213775), fontWeight: FontWeight.w500);
           }
-          return const TextStyle(
-            fontSize: 12,
-            color: Color(0xFF656565),
-          );
+          return const TextStyle(fontSize: 12, color: Color(0xFF656565));
         }),
       ),
       // 竖栏存在时，Tab 内容让出右侧竖栏宽度。
