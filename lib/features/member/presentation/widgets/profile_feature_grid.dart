@@ -22,7 +22,7 @@ class ProfileFeatureGrid extends StatelessWidget {
     _FeatureItem(icon: Icons.phone_outlined, label: '联系客服', route: RouteNames.customerService),
     // 设计稿切图线条比 Material 描边图标细，使用轻度加粗版以匹配宫格视觉重量
     //_FeatureItem(iconAsset: 'assets/images/member/scan_record_icon_bold.png', label: '开瓶记录', route: RouteNames.scanRecord),
-    _FeatureItem(icon: Icons.document_scanner_outlined, label: '开瓶记录', route: RouteNames.scanRecord),
+    _FeatureItem(icon: Icons.qr_code_scanner, label: '开瓶记录', route: RouteNames.scanRecord),
     _FeatureItem(icon: Icons.domain_outlined, label: '关于我们', route: RouteNames.aboutUs),
   ];
 
