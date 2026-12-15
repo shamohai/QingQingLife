@@ -59,7 +59,9 @@ final userSessionCleanupProvider = Provider<void>((ref) {
     if (sessionEnded) {
       _invalidateUserScopedProviders(ref);
     } else if (sessionStarted) {
-      _invalidateHomeUserBenefits(ref);
+      // 登录时也要清理账号维度缓存，确保服务预约、挚友会、线下活动、购酒享服务等
+      // 按新账号重新拉取数据（logout 时已清理，但 keepAlive 的 Provider 可能残留 error/empty 状态）
+      _invalidateUserScopedProviders(ref);
     }
   });
 });
