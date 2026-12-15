@@ -43,6 +43,8 @@ dependencies:
   share_plus: ^13.3.1
   image_picker: ^1.2.4
   video_player: ^2.14.1
+  # 视频控制栏：与 flutter_widget_from_html(->fwfh_chewie) 共用，锁定 1.x 保持 cupertino_icons 1.x 兼容
+  chewie: ^1.17.2
   path_provider: ^2.1.6
   webview_flutter: ^4.14.1
   webview_flutter_android: ^4.14.1
@@ -53,7 +55,6 @@ dependencies:
   fluwx: ^6.0.6
   talker_flutter: ^5.3.0
   iphone_duo: ^0.6.0
-  better_player: ^1.27.0
 dev_dependencies:
   flutter_launcher_icons: ^0.14.4
   flutter_test:
