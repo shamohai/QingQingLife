@@ -2,6 +2,7 @@ import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/router/auth_redirect.dart';
 import '../../../../app/config/app_config.dart';
@@ -18,6 +19,7 @@ import '../../../../core/widgets/duo_bar_inset.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../providers/share_cart_template_detail_provider.dart';
 import '../../domain/models/share_cart_template_detail_model.dart';
+import '../../../../features/points/mall/presentation/utils/butler_mini_program_launcher.dart';
 
 /// 购酒享服务模板详情页面
 ///
@@ -94,7 +96,6 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
     final headImg = detail.headImg;
     final requirements = detail.requirements;
     final descriptionHtml = detail.descriptionHtml;
-    final serviceQrImg = detail.serviceQrImg;
     final contactRemark = detail.contactRemark;
     final contacttPhone = detail.contacttPhone;
 
@@ -171,35 +172,63 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
             ),
           ),
         ),
-        // ── Section C: 客服信息区 ──
-        if (serviceQrImg.isNotEmpty || contacttPhone.isNotEmpty)
+        // ── Section C: 客服信息区（时间/电话左侧 + 联系客服按钮右侧）──
+        if (contactRemark.isNotEmpty || contacttPhone.isNotEmpty || detail.workWxMpPath.isNotEmpty)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.compactPageMargin,
+              AppSpacing.sm,
+              AppSpacing.compactPageMargin,
+              0,
+            ),
             sliver: SliverToBoxAdapter(
               child: Container(
-                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.sm)),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    // 二维码图片
-                    if (serviceQrImg.isNotEmpty) AppNetworkImage(url: serviceQrImg, width: 100, height: 100, fit: BoxFit.contain),
-                    const SizedBox(width: AppSpacing.lg),
-                    // 电话文案
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (contactRemark.isNotEmpty) Text(contactRemark, style: const TextStyle(fontSize: 14, color: Colors.black54, height: 1.4)),
-                          if (contacttPhone.isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              contacttPhone,
-                              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.black),
-                            ),
+                    // 左侧：时间备注 + 电话（蓝色可点击拨号）
+                    if (contactRemark.isNotEmpty || contacttPhone.isNotEmpty)
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (contactRemark.isNotEmpty)
+                              Text(
+                                contactRemark,
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.black54,
+                                  height: 1.4,
+                                ),
+                              ),
+                            if (contacttPhone.isNotEmpty) ...[
+                              const SizedBox(height: 4),
+                              GestureDetector(
+                                onTap: () => _launchPhone(contacttPhone),
+                                child: Text(
+                                  contacttPhone,
+                                  style: TextStyle(
+                                    fontSize: 18,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.serviceTabActive,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
+                    // 右侧：联系客服按钮
+                    if (detail.workWxMpPath.isNotEmpty) ...[
+                      const SizedBox(width: AppSpacing.md),
+                      _ContactCustomerServiceButton(workWxMpPath: detail.workWxMpPath),
+                    ],
                   ],
                 ),
               ),
@@ -319,3 +348,61 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
     );
   }
 }
+
+            /// 右侧「联系客服」按钮：点击跳转微信企业客服小程序
+            class _ContactCustomerServiceButton extends StatefulWidget {
+              final String workWxMpPath;
+
+              const _ContactCustomerServiceButton({required this.workWxMpPath});
+
+              @override
+              State<_ContactCustomerServiceButton> createState() => _ContactCustomerServiceButtonState();
+            }
+
+            class _ContactCustomerServiceButtonState extends State<_ContactCustomerServiceButton> {
+              bool _opening = false;
+
+              Future<void> _onTap() async {
+                if (_opening) return;
+                setState(() => _opening = true);
+                try {
+                  await launchMiniProgramPath(
+                    context,
+                    path: widget.workWxMpPath,
+                    serviceName: '微信客服',
+                  );
+                } finally {
+                  if (mounted) setState(() => _opening = false);
+                }
+              }
+
+              @override
+              Widget build(BuildContext context) {
+                return SizedBox(
+                  child: FilledButton(
+                    onPressed: _opening ? null : _onTap,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.serviceProjectBlue,
+                      foregroundColor: Colors.white,
+                      disabledBackgroundColor: AppColors.serviceProjectBlue,
+                      disabledForegroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
+                    ),
+                    child: _opening
+                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                        : const Text('联系客服'),
+                  ),
+                );
+              }
+            }
+
+            /// 拨打电话
+            Future<void> _launchPhone(String phone) async {
+              final uri = Uri(scheme: 'tel', path: phone.trim());
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri);
+              }
+            }
