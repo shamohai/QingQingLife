@@ -74,3 +74,4 @@ app.*.map.json
 
 # HarmonyOS（ohos 分支专用工程与构建产物），main 主干不跟踪
 /ohos/
+/third_party/
