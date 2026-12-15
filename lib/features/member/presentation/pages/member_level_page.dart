@@ -92,10 +92,12 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
                               padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.xs, AppSpacing.compactPageMargin, 0),
                               child: MemberSummaryCard(level: state.selectedLevel, growthValue: state.growthValue),
                             ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, 0),
-                              child: MemberMonthlyBenefits(coupons: state.monthlyCoupons, onCouponTap: (coupon) => _handleMonthlyCouponTap(context, coupon)),
-                            ),
+                            // 每月权益数据为空时不展示该模块（含其外边距）
+                            if (state.monthlyCoupons.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, 0),
+                                child: MemberMonthlyBenefits(coupons: state.monthlyCoupons, onCouponTap: (coupon) => _handleMonthlyCouponTap(context, coupon)),
+                              ),
                           ] else
                             const SizedBox(height: 120, child: Center(child: AppLoading())),
                           const SizedBox(height: AppSpacing.md),
