@@ -585,10 +585,10 @@ packages:
     dependency: "direct main"
     description:
       name: fluwx
-      sha256: ab2c7353ebff38f5f2e2af863a0f0499a703b58447f8fa897913c5e3db5e1a84
+      sha256: dbf9a187c4d44691a6861ead13b64f765b1e743343eaf3b7bc8e2bbd12be17e3
       url: "https://pub.dev"
     source: hosted
-    version: "6.0.6"
+    version: "6.0.7"
   freezed_annotation:
     dependency: transitive
     description:

@@ -80,6 +80,7 @@ class HomeMonthlyBenefit {
   final bool isReceived; // 当月权益优惠券已领取
   final bool settlemented; // 已发货\已兑换\已核销
   final int serviceId;
+  final int settlmentedPid; // 本月已核销的产品id
 
   const HomeMonthlyBenefit({
     required this.id,
@@ -90,6 +91,7 @@ class HomeMonthlyBenefit {
     this.isReceived = false,
     this.settlemented = false,
     this.serviceId = 0,
+    this.settlmentedPid = 0,
   });
 
   bool get isClaimed => userServiceId > 0 || isReceived;
@@ -103,6 +105,7 @@ class HomeMonthlyBenefit {
     bool? isReceived,
     bool? settlemented,
     int? serviceId,
+    int? settlmentedPid,
   }) {
     return HomeMonthlyBenefit(
       id: id ?? this.id,
@@ -113,6 +116,7 @@ class HomeMonthlyBenefit {
       isReceived: isReceived ?? this.isReceived,
       settlemented: settlemented ?? this.settlemented,
       serviceId: serviceId ?? this.serviceId,
+      settlmentedPid: settlmentedPid ?? this.settlmentedPid,
     );
   }
 }
