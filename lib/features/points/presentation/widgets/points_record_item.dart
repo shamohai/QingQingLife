@@ -35,7 +35,7 @@ class PointsRecordItem extends StatelessWidget {
                   Expanded(
                     child: Text(
                       record.title,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: AppColors.onSurface, height: 1.0),
+                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: AppColors.onSurface, height: 1.0),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -48,7 +48,7 @@ class PointsRecordItem extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 2),
                 child: Text(
                   '发生时间：$timeText',
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Color(0xFF8E8E97), height: 1.43),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w400, color: Color(0xFF8E8E97), height: 1.2),
                 ),
               ),
             ],
@@ -57,7 +57,7 @@ class PointsRecordItem extends StatelessWidget {
         const SizedBox(width: 8),
         Text(
           amountText,
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: amountColor, height: 1.0),
+          style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: amountColor, height: 1.0),
         ),
       ],
     );
