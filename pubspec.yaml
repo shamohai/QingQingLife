@@ -52,7 +52,7 @@ dependencies:
   flutter_widget_from_html: ^0.17.4
   package_info_plus: ^10.2.2
   # Social login
-  fluwx: ^6.0.6
+  fluwx: ^6.0.7
   talker_flutter: ^5.3.0
   iphone_duo: ^0.6.0
 dev_dependencies:

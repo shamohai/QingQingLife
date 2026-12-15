@@ -151,28 +151,45 @@ class _BenefitSlot extends StatelessWidget {
     final imageSize = isExpanded ? 105.0 : (isWideSlab ? 85.0 : 70.0);
     final buttonWidth = isExpanded ? 103.0 : (isWideSlab ? 83.0 : 68.0);
 
-    // 状态 1: !isClaimed (当月未领取) -> 按钮"领取"
-    // 状态 2: isClaimed 且 !isSettlemented (当月已领取未兑换/未核销) -> 按钮"去兑换"
-    // 状态 3: isClaimed 且 isSettlemented (当月已发货/已兑换/已核销) -> 按钮"已兑换"（不可点击）
+    final itemIdInt = int.tryParse(benefit.id) ?? 0;
+
+    // 状态 1: isClaiming -> 按钮"处理中"
+    // 状态 2: isClaimed 且 isSettlemented (当月已核销/已发货/已兑换):
+    //        - 当 itemIdInt == benefit.settlmentedPid: 显示 "已兑换" (浅橙底 + 橙字)
+    //        - 当 itemIdInt != benefit.settlmentedPid: 显示 "下月再来" (浅灰底 + 灰字)
+    // 状态 3: isClaimed (当月已领取未兑换/未核销) -> 按钮"去兑换" (品牌橙)
+    // 状态 4: !isClaimed (当月未领取) -> 按钮"领取" (品牌橙)
     final String buttonText;
     final Color buttonBgColor;
+    final Color buttonTextColor;
     final bool buttonDisabled;
 
     if (isClaiming) {
       buttonText = '处理中';
-      buttonBgColor = const Color(0xFFC9CDD4);
+      buttonBgColor = const Color(0xFFE5E6EB);
+      buttonTextColor = const Color(0xFF86909C);
       buttonDisabled = true;
     } else if (isClaimed && isSettlemented) {
-      buttonText = '已兑换';
-      buttonBgColor = const Color(0xFFC9CDD4);
+      final isRedeemedItem = (itemIdInt == benefit.settlmentedPid);
+      if (isRedeemedItem) {
+        buttonText = '已兑换';
+        buttonBgColor = const Color(0xFFFFF2E8);
+        buttonTextColor = const Color(0xFFFA8C16);
+      } else {
+        buttonText = '下月再来';
+        buttonBgColor = const Color(0xFFF2F3F5);
+        buttonTextColor = const Color(0xFF86909C);
+      }
       buttonDisabled = true;
-    } else if (isClaimed && !isSettlemented) {
+    } else if (isClaimed) {
       buttonText = '去兑换';
       buttonBgColor = const Color(0xFFFB9126);
+      buttonTextColor = Colors.white;
       buttonDisabled = false;
     } else {
       buttonText = '领取';
       buttonBgColor = const Color(0xFFFB9126);
+      buttonTextColor = Colors.white;
       buttonDisabled = false;
     }
 
@@ -209,7 +226,7 @@ class _BenefitSlot extends StatelessWidget {
               child: Center(
                 child: Text(
                   buttonText,
-                  style: const TextStyle(fontSize: 10, color: Colors.white, fontWeight: FontWeight.w500),
+                  style: TextStyle(fontSize: 10, color: buttonTextColor, fontWeight: FontWeight.w500),
                 ),
               ),
             ),

@@ -155,6 +155,7 @@ class HomeMonthlyServiceInfoModel {
   final bool isReceived; // 当月权益优惠券已领取
   final bool settlemented; // 已发货\已兑换\已核销
   final int userServiceId;
+  final int settlmentedPid; // 本月已核销的产品id
   final List<HomeMonthlyProductModel> productList;
 
   const HomeMonthlyServiceInfoModel({
@@ -164,6 +165,7 @@ class HomeMonthlyServiceInfoModel {
     this.isReceived = false,
     this.settlemented = false,
     this.userServiceId = 0,
+    this.settlmentedPid = 0,
     required this.productList,
   });
 
@@ -172,6 +174,7 @@ class HomeMonthlyServiceInfoModel {
     final userServiceId = asInt(json['userserviceid']);
     final isReceived = asBool(json['isreceived']);
     final settlemented = asBool(json['settlemented']);
+    final settlmentedPid = asInt(json['settlmentedpid']);
 
     final productList = <HomeMonthlyProductModel>[
       for (final item in asMapList(json['productlist']))
@@ -181,6 +184,7 @@ class HomeMonthlyServiceInfoModel {
           parentIsReceived: isReceived || userServiceId > 0,
           parentUserServiceId: userServiceId,
           parentSettlemented: settlemented,
+          parentSettlmentedPid: settlmentedPid,
         ),
     ];
 
@@ -191,6 +195,7 @@ class HomeMonthlyServiceInfoModel {
       isReceived: isReceived,
       settlemented: settlemented,
       userServiceId: userServiceId,
+      settlmentedPid: settlmentedPid,
       productList: productList,
     );
   }
@@ -210,6 +215,7 @@ class HomeMonthlyProductModel {
   final bool isReceived; // 当月权益优惠券已领取
   final bool settlemented; // 已发货\已兑换\已核销
   final int serviceId;
+  final int settlmentedPid; // 本月已核销的产品id
 
   const HomeMonthlyProductModel({
     required this.id,
@@ -220,6 +226,7 @@ class HomeMonthlyProductModel {
     this.isReceived = false,
     this.settlemented = false,
     this.serviceId = 0,
+    this.settlmentedPid = 0,
   });
 
   factory HomeMonthlyProductModel.fromJson(
@@ -228,6 +235,7 @@ class HomeMonthlyProductModel {
     required bool parentIsReceived,
     required int parentUserServiceId,
     required bool parentSettlemented,
+    required int parentSettlmentedPid,
   }) {
     return HomeMonthlyProductModel(
       id: (json['pid'] ?? parentServiceId).toString(),
@@ -238,6 +246,7 @@ class HomeMonthlyProductModel {
       isReceived: parentIsReceived,
       settlemented: parentSettlemented,
       serviceId: parentServiceId,
+      settlmentedPid: parentSettlmentedPid,
     );
   }
 
@@ -251,6 +260,7 @@ class HomeMonthlyProductModel {
       isReceived: isReceived,
       settlemented: settlemented,
       serviceId: serviceId,
+      settlmentedPid: settlmentedPid,
     );
   }
 }

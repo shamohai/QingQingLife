@@ -267,7 +267,7 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
                   if (isExpanded) ...[
                     const Divider(height: 1, thickness: 0.5, color: AppColors.serviceDivider),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -291,7 +291,7 @@ class _PointsDetailPageState extends ConsumerState<PointsDetailPage> {
                           ...monthRecords.expand(
                             (record) => [
                               const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 10),
+                                padding: EdgeInsets.symmetric(vertical: 6),
                                 child: Divider(height: 1, thickness: 0.5, color: AppColors.serviceDivider),
                               ),
                               PointsRecordItem(record: record),
