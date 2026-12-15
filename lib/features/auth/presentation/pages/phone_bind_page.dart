@@ -156,15 +156,8 @@ class _PhoneBindPageState extends ConsumerState<PhoneBindPage> {
   Widget build(BuildContext context) {
     ref.listen<AuthStatus>(authProvider, (previous, next) {
       if (next == AuthStatus.authenticated && previous != AuthStatus.authenticated) {
-        if (mounted) {
-          final returnTo = safeReturnTo(GoRouterState.of(context).uri.queryParameters['from']);
-          final strategy = loginReturnStrategy(hasValidReturnTo: returnTo != null, canPop: context.canPop());
-          if (strategy == LoginReturnStrategy.pop) {
-            context.pop();
-          } else {
-            context.go(returnTo ?? RouteNames.profile);
-          }
-        }
+        // 与登录页共用同一套落位规则：普通登录回原栈，深链被拦截时重置到首页再压入目标页。
+        if (mounted) landAfterLogin(context);
       }
     });
 

@@ -141,15 +141,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   /// 登录成功后回到来源页。
   ///
   /// 登录页通常是从其他页面 push 进来的，此时 pop 可以保留原有路由栈（首页 → 详情页），
-  /// 详情页的后退才能回到首页。只有没有可 pop 的页面（如被路由重定向进入）时，
-  /// 才使用 go 跳转到 from 或"我的"页。
+  /// 详情页的后退才能回到首页；被深链 redirect 进来时栈底是首页而不是来源页，
+  /// 由 [landAfterLogin] 重置到首页后再压入目标页。
   void _goAfterLogin() {
-    if (context.canPop()) {
-      context.pop();
-      return;
-    }
-    final returnTo = safeReturnTo(GoRouterState.of(context).uri.queryParameters['from']);
-    context.go(returnTo ?? RouteNames.profile);
+    landAfterLogin(context);
   }
 
   /// Web 测试登录：使用输入的 authtoken + devid 模拟微信授权登录成功后的结果。

@@ -300,17 +300,14 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
 
   @override
   Widget build(BuildContext context) {
-    if (!_isReady || !_showVideoOverlay) return widget.child;
-
     final controller = _controller;
     final shrinkAnim = _shrinkController;
-    if (controller == null || shrinkAnim == null) return widget.child;
+    final showVideo = _isReady && _showVideoOverlay && controller != null && shrinkAnim != null;
 
-    final screenSize = MediaQuery.sizeOf(context);
-    final topPadding = MediaQuery.paddingOf(context).top;
-    final videoWidth = controller.value.size.width;
-    final videoHeight = controller.value.size.height;
-
+    // 树结构必须保持稳定：child 始终位于 Directionality > Stack > RepaintBoundary 下的第 0 位，
+    // 视频层只在需要时作为第 1 个 child 出现/消失。若按「有视频/无视频」返回两种不同的树，
+    // MaterialApp.router 及其 Router 会被整体销毁重建，Router 重新挂载时会按平台初始路由
+    // 重置匹配栈，冷启动时的深链落地结果（以及页面状态、滚动位置）都会被清掉。
     return Directionality(
       textDirection: TextDirection.ltr,
       child: Stack(
@@ -318,111 +315,119 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
         children: [
           // 底层首页：用 RepaintBoundary 隔离，收缩动画不会触发它重绘
           RepaintBoundary(child: widget.child),
-
-          // 收缩过程只重建这一层，不重建首页与整棵组件树
-          AnimatedBuilder(
-            animation: shrinkAnim,
-            builder: (context, _) {
-              final animValue = shrinkAnim.value;
-              // 用线性而非 easeInOutCubic：缓动曲线会把位移挤在中段，前 0.5 秒几乎不动，
-              // 视觉上像“最后 1 秒才开始收”。线性可让整段收缩均匀推进
-              //final curvedAnim = Curves.easeInOutCubic.transform(animValue);
-              final curvedAnim = Curves.linear.transform(animValue);
-
-              // 轮播图 Rect：收缩开始后锁定；未开始时使用当前首页上报值或兜底值
-              final targetRect = _shrinkTarget ?? _resolveTargetRect(screenSize, topPadding);
-
-              // 核心位移逻辑：
-              // 顶部 (currentTop)：从 0.0 微调过渡到 targetRect.top
-              // 底部 (currentBottom)：从 screenSize.height 慢慢往上收升至 targetRect.bottom (视频底部往上收)
-              // 左右 (currentLeft/currentWidth)：从全屏宽度微调缩至轮播图左右边距
-              final currentTop = lerpDouble(0.0, targetRect.top, curvedAnim)!;
-              final currentBottom = lerpDouble(screenSize.height, targetRect.bottom, curvedAnim)!;
-              final currentLeft = lerpDouble(0.0, targetRect.left, curvedAnim)!;
-              final currentWidth = lerpDouble(screenSize.width, targetRect.width, curvedAnim)!;
-              final currentHeight = (currentBottom - currentTop).clamp(1.0, screenSize.height);
-
-              final currentRadius = BorderRadius.circular(AppRadius.md * curvedAnim);
-              final bgOpacity = (1.0 - curvedAnim).clamp(0.0, 1.0);
-
-              // 视频层在收缩末段透明销毁，露出下方原生 HomeBanner
-              final fadeT = ((animValue - _videoFadeStart) / (1.0 - _videoFadeStart)).clamp(0.0, 1.0);
-              final videoOpacity = 1.0 - Curves.easeIn.transform(fadeT);
-
-              return Stack(
-                fit: StackFit.expand,
-                children: [
-                  // 黑色背景过渡遮罩（随画框底部往上收，露出下方首页）
-                  if (bgOpacity > 0.004)
-                    IgnorePointer(
-                      ignoring: animValue > 0.3,
-                      child: ColoredBox(color: Colors.black.withAlpha((bgOpacity * 255).round())),
-                    ),
-
-                  // 底部向上收缩的开屏视频画框
-                  Positioned(
-                    left: currentLeft,
-                    top: currentTop,
-                    width: currentWidth,
-                    height: currentHeight,
-                    child: Opacity(
-                      opacity: videoOpacity,
-                      child: ClipRRect(
-                        borderRadius: currentRadius,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            RepaintBoundary(
-                              child: FittedBox(
-                                fit: BoxFit.cover,
-                                alignment: Alignment.topCenter,
-                                child: SizedBox(
-                                  width: videoWidth > 0 ? videoWidth : screenSize.width,
-                                  height: videoHeight > 0 ? videoHeight : screenSize.height,
-                                  child: VideoPlayer(controller),
-                                ),
-                              ),
-                            ),
-
-                            // 手势拦截（阻断自动播放被挡）
-                            if (_autoplayBlocked)
-                              GestureDetector(
-                                onTap: () {
-                                  setState(() => _autoplayBlocked = false);
-                                  _playController(controller);
-                                },
-                                child: const Center(
-                                  child: DecoratedBox(
-                                    decoration: BoxDecoration(color: Color(0x99000000), borderRadius: BorderRadius.all(Radius.circular(8))),
-                                    child: Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                                      child: Text('点击播放启动视频', style: TextStyle(color: Colors.white, fontSize: 16)),
-                                    ),
-                                  ),
-                                ),
-                              ),
-
-                            // 右上角“跳过”按钮（在收缩过程中顺滑淡出）
-                            if (animValue < 0.8)
-                              Positioned(
-                                top: topPadding + 16,
-                                right: 16,
-                                child: Opacity(
-                                  opacity: (1.0 - curvedAnim).clamp(0.0, 1.0),
-                                  child: _SkipButton(onTap: _onSkipTapped),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
+          if (showVideo) _buildVideoLayer(context, controller, shrinkAnim),
         ],
       ),
+    );
+  }
+
+  Widget _buildVideoLayer(BuildContext context, VideoPlayerController controller, AnimationController shrinkAnim) {
+    final screenSize = MediaQuery.sizeOf(context);
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final videoWidth = controller.value.size.width;
+    final videoHeight = controller.value.size.height;
+
+    return AnimatedBuilder(
+      // 收缩过程只重建这一层，不重建首页与整棵组件树
+      animation: shrinkAnim,
+      builder: (context, _) {
+        final animValue = shrinkAnim.value;
+        // 用线性而非 easeInOutCubic：缓动曲线会把位移挤在中段，前 0.5 秒几乎不动，
+        // 视觉上像“最后 1 秒才开始收”。线性可让整段收缩均匀推进
+        //final curvedAnim = Curves.easeInOutCubic.transform(animValue);
+        final curvedAnim = Curves.linear.transform(animValue);
+
+        // 轮播图 Rect：收缩开始后锁定；未开始时使用当前首页上报值或兜底值
+        final targetRect = _shrinkTarget ?? _resolveTargetRect(screenSize, topPadding);
+
+        // 核心位移逻辑：
+        // 顶部 (currentTop)：从 0.0 微调过渡到 targetRect.top
+        // 底部 (currentBottom)：从 screenSize.height 慢慢往上收升至 targetRect.bottom (视频底部往上收)
+        // 左右 (currentLeft/currentWidth)：从全屏宽度微调缩至轮播图左右边距
+        final currentTop = lerpDouble(0.0, targetRect.top, curvedAnim)!;
+        final currentBottom = lerpDouble(screenSize.height, targetRect.bottom, curvedAnim)!;
+        final currentLeft = lerpDouble(0.0, targetRect.left, curvedAnim)!;
+        final currentWidth = lerpDouble(screenSize.width, targetRect.width, curvedAnim)!;
+        final currentHeight = (currentBottom - currentTop).clamp(1.0, screenSize.height);
+
+        final currentRadius = BorderRadius.circular(AppRadius.md * curvedAnim);
+        final bgOpacity = (1.0 - curvedAnim).clamp(0.0, 1.0);
+
+        // 视频层在收缩末段透明销毁，露出下方原生 HomeBanner
+        final fadeT = ((animValue - _videoFadeStart) / (1.0 - _videoFadeStart)).clamp(0.0, 1.0);
+        final videoOpacity = 1.0 - Curves.easeIn.transform(fadeT);
+
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            // 黑色背景过渡遮罩（随画框底部往上收，露出下方首页）
+            if (bgOpacity > 0.004)
+              IgnorePointer(
+                ignoring: animValue > 0.3,
+                child: ColoredBox(color: Colors.black.withAlpha((bgOpacity * 255).round())),
+              ),
+
+            // 底部向上收缩的开屏视频画框
+            Positioned(
+              left: currentLeft,
+              top: currentTop,
+              width: currentWidth,
+              height: currentHeight,
+              child: Opacity(
+                opacity: videoOpacity,
+                child: ClipRRect(
+                  borderRadius: currentRadius,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      RepaintBoundary(
+                        child: FittedBox(
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
+                          child: SizedBox(
+                            width: videoWidth > 0 ? videoWidth : screenSize.width,
+                            height: videoHeight > 0 ? videoHeight : screenSize.height,
+                            child: VideoPlayer(controller),
+                          ),
+                        ),
+                      ),
+
+                      // 手势拦截（阻断自动播放被挡）
+                      if (_autoplayBlocked)
+                        GestureDetector(
+                          onTap: () {
+                            setState(() => _autoplayBlocked = false);
+                            _playController(controller);
+                          },
+                          child: const Center(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(color: Color(0x99000000), borderRadius: BorderRadius.all(Radius.circular(8))),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                child: Text('点击播放启动视频', style: TextStyle(color: Colors.white, fontSize: 16)),
+                              ),
+                            ),
+                          ),
+                        ),
+
+                      // 右上角“跳过”按钮（在收缩过程中顺滑淡出）
+                      if (animValue < 0.8)
+                        Positioned(
+                          top: topPadding + 16,
+                          right: 16,
+                          child: Opacity(
+                            opacity: (1.0 - curvedAnim).clamp(0.0, 1.0),
+                            child: _SkipButton(onTap: _onSkipTapped),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

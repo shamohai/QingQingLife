@@ -1,5 +1,7 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import 'route_location.dart';
 import 'route_names.dart';
 
 /// 构造登录页地址，并通过 `from` 保存登录后要返回的应用内路由。
@@ -13,14 +15,54 @@ String loginLocationFor(String returnTo) {
   return Uri(path: RouteNames.login, queryParameters: {'from': returnTo}).toString();
 }
 
-/// 选择登录完成后的路由恢复策略。
-///
-/// 当登录页是从公开页面 push 进入时，登录页及可能的手机号绑定页都位于
-/// 原页面之上，因此应 pop 回原栈，避免 go 重建目标页并丢失它的前置页面。
-enum LoginReturnStrategy { pop, navigate }
+/// 登录 / 绑定手机号完成后的落位方式。
+enum LoginLanding {
+  /// 下层就是来源页：出栈回到原页面，保留它的状态与导航栈。
+  pop,
 
-LoginReturnStrategy loginReturnStrategy({required bool hasValidReturnTo, required bool canPop}) {
-  return hasValidReturnTo || canPop ? LoginReturnStrategy.pop : LoginReturnStrategy.navigate;
+  /// 深链被登录拦截：下层不是来源页，重置到首页后把来源页压在上面。
+  /// 既补上了目标页，又让目标页有上一页可退（返回回首页）。
+  resetAndPush,
+
+  /// 没有任何可回退的层级：直接跳到来源页或"我的"。
+  navigate,
+}
+
+/// 选择登录完成后的落位方式。
+///
+/// - 从页面 push 进入登录时，登录页（及绑定手机号页）叠在原页面之上，
+///   下层就是来源页，pop 即可恢复原栈，不重建页面、不丢状态。
+/// - 深链直接落地受保护页面时，路由层会 redirect 到登录页，栈底是首页而不是
+///   来源页；此时若只 pop 会停在首页、目标页永远打不开，所以要先重置到首页
+///   再把来源页压上来，保证目标页可达且返回有去处。
+LoginLanding loginLanding({required bool hasReturnTo, required bool originIsReturnTo, required bool canPop}) {
+  if (hasReturnTo && !originIsReturnTo) return LoginLanding.resetAndPush;
+  if (canPop) return LoginLanding.pop;
+  return LoginLanding.navigate;
+}
+
+/// 登录或绑定手机号成功后落位，登录页与绑定手机号页共用。
+///
+/// 两个页面可能同时收到登录成功通知，本方法按当前路由栈计算落位方式，
+/// 重复执行的结果一致，不依赖调用顺序。
+void landAfterLogin(BuildContext context) {
+  final returnTo = safeReturnTo(GoRouterState.of(context).uri.queryParameters['from']);
+  final landing = loginLanding(
+    hasReturnTo: returnTo != null,
+    originIsReturnTo: RouteLocation.samePage(RouteLocation.originPath(GoRouter.of(context)), returnTo),
+    canPop: context.canPop(),
+  );
+
+  if (landing == LoginLanding.resetAndPush) {
+    context.go(RouteNames.home);
+    if (returnTo != null) context.push(returnTo);
+    return;
+  }
+  if (landing == LoginLanding.pop) {
+    context.pop();
+    return;
+  }
+  context.go(returnTo ?? RouteNames.profile);
 }
 
 /// 校验登录后的回跳地址，只允许应用内的绝对路径。
