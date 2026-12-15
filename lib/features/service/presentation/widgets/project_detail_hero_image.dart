@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:better_player/better_player.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show DeviceOrientation;
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/logging/app_logger.dart';
 import '../../../../core/widgets/app_image.dart';
 
 import 'package:iphone_duo/iphone_duo.dart';
@@ -196,6 +198,10 @@ class _ProjectDetailHeroImageState extends State<ProjectDetailHeroImage> with Wi
 /// 首次点击播放按钮时惰性创建 [BetterPlayerController] 并立即进入全屏播放
 /// （fullScreenByDefault）；退出全屏（hideFullscreen 事件）后销毁播放器，
 /// 恢复为封面 + 播放按钮状态，与旧版交互保持一致。
+///
+/// 移动端加载看门狗：原生播放器（ExoPlayer/AVPlayer）对网络视频需异步
+/// prepare，若 [kLoadTimeout] 内未收到 initialized 事件，则视为加载失败，
+/// 停止无限转圈并展示可重试的失败态；web 端已验证正常，不启用看门狗。
 class _HeroVideoPlayer extends StatefulWidget {
   const _HeroVideoPlayer({required this.videoUrl, required this.coverUrl});
 
@@ -208,22 +214,32 @@ class _HeroVideoPlayer extends StatefulWidget {
 
 class _HeroVideoPlayerState extends State<_HeroVideoPlayer> {
   static const _fallbackAspect = 412 / 180;
+  static const _loadTimeout = Duration(seconds: 15);
 
   BetterPlayerController? _controller;
+  Timer? _loadWatchdog;
+  bool _loadFailed = false;
 
   @override
   void didUpdateWidget(covariant _HeroVideoPlayer oldWidget) {
     super.didUpdateWidget(oldWidget);
     // 视频地址或封面变化时重置播放器，重新回到封面态
     if (oldWidget.videoUrl != widget.videoUrl || oldWidget.coverUrl != widget.coverUrl) {
-      _controller?.dispose();
-      _controller = null;
+      _disposePlayer();
     }
+  }
+
+  void _disposePlayer() {
+    _loadWatchdog?.cancel();
+    _loadWatchdog = null;
+    _controller?.dispose();
+    _controller = null;
+    _loadFailed = false;
   }
 
   @override
   void dispose() {
-    _controller?.dispose();
+    _disposePlayer();
     super.dispose();
   }
 
@@ -246,9 +262,7 @@ class _HeroVideoPlayerState extends State<_HeroVideoPlayer> {
         autoDetectFullscreenDeviceOrientation: true,
         autoDetectFullscreenAspectRatio: true,
         deviceOrientationsAfterFullScreen: const [DeviceOrientation.portraitUp],
-        errorBuilder: (context, message) => const Center(
-          child: Text('视频加载失败', style: TextStyle(color: Colors.white, fontSize: 14)),
-        ),
+        errorBuilder: (context, message) => _buildLoadError(message),
         eventListener: _onPlayerEvent,
         controlsConfiguration: const PlayerControlsConfiguration(
           enablePip: false,
@@ -262,21 +276,104 @@ class _HeroVideoPlayerState extends State<_HeroVideoPlayer> {
           playbackSpeeds: [0.75, 1.0, 1.25, 1.5, 2.0],
         ),
       ),
-      betterPlayerDataSource: PlayerDataSource.network(widget.videoUrl),
+
+      betterPlayerDataSource: PlayerDataSource.network(
+        Uri.parse(widget.videoUrl).toString(),
+        useAsmsTracks: false,
+        useAsmsAudioTracks: false,
+        useAsmsSubtitles: false,
+      ),
     );
-    if (!mounted) {
-      created.dispose();
-      return;
+    // 移动端网络视频需异步 prepare，加看门狗避免无限转圈；web 已验证正常，跳过
+    if (!kIsWeb) {
+      _loadWatchdog?.cancel();
+      _loadWatchdog = Timer(_loadTimeout, _onLoadTimeout);
     }
+
     setState(() => _controller = created);
   }
 
+  void _onLoadTimeout() {
+    final controller = _controller;
+    if (controller == null || !mounted) return;
+    // 仍处于未初始化态（duration 为 0）则判定加载失败，销毁并展示可重试态
+    if (controller.videoPlayerValue?.initialized ?? false) return;
+    AppLogger.warning('视频加载超时（${_loadTimeout.inSeconds}s 未就绪），重置为失败态', module: 'project_detail_video', error: 'load_timeout');
+    _disposePlayer();
+    setState(() => _loadFailed = true);
+  }
+
   void _onPlayerEvent(PlayerEvent event) {
-    // 退出全屏：销毁内联播放器，恢复封面 + 播放按钮状态
-    if (event.betterPlayerEventType == PlayerEventType.hideFullscreen) {
-      if (!mounted || _controller == null) return;
-      setState(() => _controller = null);
+    switch (event.betterPlayerEventType) {
+      case PlayerEventType.initialized:
+        // 原生播放器就绪：取消看门狗
+        _loadWatchdog?.cancel();
+        _loadWatchdog = null;
+        AppLogger.debug('视频加载成功 initialized, url=${widget.videoUrl}', module: 'project_detail_video');
+        break;
+      case PlayerEventType.exception:
+        // 加载/播放异常：记录日志并进入失败态，停止无限转圈
+        final msg = event.parameters?['exception'] as String? ?? '';
+        AppLogger.error('视频加载异常: $msg', module: 'project_detail_video', error: msg);
+        if (!mounted) return;
+        _loadWatchdog?.cancel();
+        _loadWatchdog = null;
+        _disposePlayer();
+        setState(() => _loadFailed = true);
+        break;
+      case PlayerEventType.bufferingStart:
+        AppLogger.debug('视频 bufferingStart, url=${widget.videoUrl}', module: 'project_detail_video');
+        break;
+      case PlayerEventType.setupDataSource:
+        AppLogger.debug('视频 setupDataSource, url=${widget.videoUrl}', module: 'project_detail_video');
+        break;
+      case PlayerEventType.hideFullscreen:
+        // 退出全屏：销毁内联播放器，恢复封面 + 播放按钮状态
+        if (!mounted || _controller == null) break;
+        // 不在事件回调里手动 dispose 引擎：此时 better_player 的全屏路由 pop
+        // 正在重建，同步 dispose 会让 PlayerEngineView 访问已销毁引擎而崩溃。
+        // 只置空引用，让 build 切回封面后 BetterPlayer 从树移除时，由其
+        // autoDispose 安全地销毁引擎。
+        _loadWatchdog?.cancel();
+        _loadWatchdog = null;
+        setState(() => _controller = null);
+        break;
+      default:
+        break;
     }
+  }
+
+  /// 全屏内加载失败时的兜底界面（由 errorBuilder 调用）：提示 + 重试。
+  Widget _buildLoadError(String? message) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.error_outline, color: Colors.white, size: 36),
+          const SizedBox(height: AppSpacing.sm),
+          const Text('视频加载失败', style: TextStyle(color: Colors.white, fontSize: 14)),
+          const SizedBox(height: AppSpacing.md),
+          GestureDetector(
+            onTap: _retryLoad,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.54), borderRadius: BorderRadius.circular(AppRadius.md)),
+              child: const Text('点击重试', style: TextStyle(color: Colors.white, fontSize: 13)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 重试：清理失败态后重新走全屏创建流程（_openFullscreen 内部会重建 controller）。
+  void _retryLoad() {
+    _loadWatchdog?.cancel();
+    _loadWatchdog = null;
+    _controller?.dispose();
+    _controller = null;
+    _loadFailed = false;
+    _openFullscreen();
   }
 
   @override
@@ -288,9 +385,41 @@ class _HeroVideoPlayerState extends State<_HeroVideoPlayer> {
     return _buildCover();
   }
 
-  /// 封面层：静态图 + 正中央播放按钮，点击进入全屏播放。
+  /// 封面层：静态图 + 正中央播放按钮，点击进入全屏播放；
+  /// 加载失败后中央按钮变为"加载失败 + 点击重试"。
   Widget _buildCover() {
     final coverUrl = widget.coverUrl;
+    Widget centerAction;
+    if (_loadFailed) {
+      centerAction = GestureDetector(
+        onTap: _retryLoad,
+        behavior: HitTestBehavior.opaque,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.54), shape: BoxShape.circle),
+              child: const Icon(Icons.error_outline, color: Colors.white, size: 32),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            const Text('视频加载失败，点击重试', style: TextStyle(color: Colors.white, fontSize: 12, height: 1.2)),
+          ],
+        ),
+      );
+    } else {
+      centerAction = GestureDetector(
+        onTap: _openFullscreen,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.54), shape: BoxShape.circle),
+          child: const Icon(Icons.play_arrow, color: Colors.white, size: 40),
+        ),
+      );
+    }
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -300,18 +429,7 @@ class _HeroVideoPlayerState extends State<_HeroVideoPlayer> {
           AppNetworkImage(url: coverUrl, width: double.infinity, fit: BoxFit.cover)
         else
           Image.asset(coverUrl, width: double.infinity, fit: BoxFit.cover),
-        Center(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: _openFullscreen,
-            child: Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.54), shape: BoxShape.circle),
-              child: const Icon(Icons.play_arrow, color: Colors.white, size: 40),
-            ),
-          ),
-        ),
+        Center(child: centerAction),
       ],
     );
   }
