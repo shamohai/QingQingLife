@@ -41,7 +41,7 @@ devtools_options.yaml
 /integration_test/
 /linux/
 /openspec/
-/test/*
+/test/
 /scripts/
 /windows/
 /extracted/
@@ -67,9 +67,10 @@ app.*.map.json
 .env.local
 .hot_reload_cmd
 /.codex/
+/.claude/
 /.workbuddy/
 .lanhu_schema.json
-.vscode/launch.json
+.vscode/
 .workbuddy-ai/
 
 # HarmonyOS（ohos 分支专用工程与构建产物），main 主干不跟踪
