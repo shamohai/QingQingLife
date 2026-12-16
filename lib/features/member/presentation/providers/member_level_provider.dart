@@ -70,6 +70,13 @@ class MemberMonthlyCoupon {
   /// 权益是否已核销（getrankdetail services[].settlemented）
   final bool settlemented;
 
+  /// 已核销的每月权益产品 id（getrankdetail.monthlyservicesettlemented）。
+  /// 无值表示本月权益未使用；有值表示已核销，值为已核销权益的产品 id。
+  final int? settlementedProductId;
+
+  /// 本月权益是否已核销（接口下发了有效产品 id）
+  bool get hasSettlementedProduct => (settlementedProductId ?? 0) > 0;
+
   const MemberMonthlyCoupon({
     required this.serviceId,
     this.serviceCode = '',
@@ -86,6 +93,7 @@ class MemberMonthlyCoupon {
     this.pid = 0,
     this.productImg,
     this.settlemented = false,
+    this.settlementedProductId,
   });
 
   MemberMonthlyCoupon copyWith({bool? isReceived, bool? hasReceived, int? userServiceId}) {
@@ -103,6 +111,7 @@ class MemberMonthlyCoupon {
       userServiceId: userServiceId ?? this.userServiceId,
       bailihuiType: bailihuiType,
       settlemented: settlemented,
+      settlementedProductId: settlementedProductId,
       pid: pid,
       productImg: productImg,
     );
@@ -497,6 +506,7 @@ class MemberLevelNotifier extends Notifier<MemberLevelState> {
               hasOwned: monthlyHasOwned,
               hasReceived: monthlyHasReceived || e.isreceived,
               settlemented: monthlyService?.settlemented ?? false,
+              settlementedProductId: detail.monthlyservicesettlemented,
               instanceType: monthlyInstanceType,
               receivedDate: e.receiveddate,
               productType: e.producttype,
@@ -520,7 +530,9 @@ class MemberLevelNotifier extends Notifier<MemberLevelState> {
             hasOwned: e.hasowned,
             hasReceived: e.hasreceived,
             settlemented: e.settlemented,
+            settlementedProductId: detail.monthlyservicesettlemented,
             instanceType: e.instancetype,
+            pid: _productIdOf(e),
             userServiceId: monthlyUserServiceId ?? e.userserviceid ?? 0,
           ),
         )

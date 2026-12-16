@@ -13,26 +13,16 @@ import '../../../../app/theme/app_colors.dart';
 /// 下方为横向滚动的券面 + 已拥有时的橙色「领取」按钮。
 ///
 /// 数据：来自 getRankDetail（POST /api/sys/app/getrankdetail）的 monthlyproductlist，
-/// 券面绑定 ServiceProductItem 的 productname / servicedescr，领取状态绑定 isreceived。
+/// 券面绑定 ServiceProductItem 的 productimg，领取状态绑定 isreceived。
 /// hasowned=false 时不展示领取按钮，并在券面底部展示锁标识。
 ///
-/// 券面优先使用接口返回的 productimg；缺图时回退原生券面样式。
+/// 券面直接使用接口返回的 productimg（无圆角/底色/遮罩），缺图时留空。
 /// 领取通过 ReceiveUserService 完成。
 class MemberMonthlyBenefits extends ConsumerWidget {
   final List<MemberMonthlyCoupon> coupons;
   final Future<void> Function(MemberMonthlyCoupon coupon) onCouponTap;
 
   const MemberMonthlyBenefits({super.key, required this.coupons, required this.onCouponTap});
-
-  /// 券面示例配色（对齐设计稿券面色调：红/橙/蓝/绿品牌色）
-  static const List<List<Color>> _couponGradients = [
-    [Color(0xFFFF5A4D), Color(0xFFE8352E)],
-    [Color(0xFFFF7A45), Color(0xFFFF3D2E)],
-    [Color(0xFFFF8A3D), Color(0xFFFF5A1F)],
-    [Color(0xFF4D8DFF), Color(0xFF2E6BE8)],
-    [Color(0xFFFFA13F), Color(0xFFFF7A1F)],
-    [Color(0xFF3DBD7D), Color(0xFF2E9E5E)],
-  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -77,7 +67,6 @@ class MemberMonthlyBenefits extends ConsumerWidget {
               itemBuilder: (context, index) {
                 return _CouponItem(
                   coupon: coupons[index],
-                  gradient: _couponGradients[index % _couponGradients.length],
                   receiving: receivingServiceIds.contains(coupons[index].serviceId),
                   onReceive: () => onCouponTap(coupons[index]),
                 );
@@ -93,11 +82,22 @@ class MemberMonthlyBenefits extends ConsumerWidget {
 /// 单张权益券：券面 + 领取按钮
 class _CouponItem extends StatelessWidget {
   final MemberMonthlyCoupon coupon;
-  final List<Color> gradient;
   final bool receiving;
   final VoidCallback? onReceive;
 
-  const _CouponItem({required this.coupon, required this.gradient, required this.receiving, required this.onReceive});
+  const _CouponItem({required this.coupon, required this.receiving, required this.onReceive});
+
+  /// 按钮文案：
+  /// - 已核销（monthlyservicesettlemented 有值）时，本券产品 id 等于已核销产品 id → 「已领取」，
+  ///   否则 → 「下月再领」；
+  /// - 未核销时沿用原有「处理中 / 去使用 / 领取」。
+  String get _buttonText {
+    if (receiving) return '处理中';
+    if (coupon.hasSettlementedProduct) {
+      return coupon.pid == coupon.settlementedProductId ? '已领取' : '下月再领';
+    }
+    return coupon.isReceived ? '去使用' : '领取';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -112,7 +112,7 @@ class _CouponItem extends StatelessWidget {
             clipBehavior: Clip.none,
             alignment: Alignment.center,
             children: [
-              _CouponFace(coupon: coupon, gradient: gradient),
+              _CouponFace(coupon: coupon),
               if (!coupon.hasOwned) const Positioned(bottom: -4, child: MemberBenefitLockBadge()),
             ],
           ),
@@ -131,7 +131,7 @@ class _CouponItem extends StatelessWidget {
                 borderRadius: const BorderRadius.all(Radius.circular(999)),
               ),
               child: Text(
-                receiving ? '处理中' : (coupon.isReceived ? '去使用' : '领取'),
+                _buttonText,
                 style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Colors.white, height: 1.3),
               ),
             ),
@@ -142,78 +142,28 @@ class _CouponItem extends StatelessWidget {
   }
 }
 
-/// 券面：productimg 优先，缺图或加载失败时回退原有渐变券面。
+/// 券面：直接使用接口下发的 productimg，不加圆角、底色与文字遮罩。
 class _CouponFace extends StatelessWidget {
   final MemberMonthlyCoupon coupon;
-  final List<Color> gradient;
 
-  const _CouponFace({required this.coupon, required this.gradient});
+  const _CouponFace({required this.coupon});
 
   @override
   Widget build(BuildContext context) {
     final productImage = coupon.productImg?.trim() ?? '';
-    final backgroundDecoration = BoxDecoration(
-      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: gradient),
-      borderRadius: BorderRadius.circular(8),
-    );
-    final fallbackBackground = Container(width: 92, height: 92, alignment: Alignment.center, decoration: backgroundDecoration);
+    const empty = SizedBox(width: 92, height: 92);
+    if (productImage.isEmpty) return empty;
 
-    if (productImage.isEmpty) {
-      return Container(
-        width: 92,
-        height: 92,
-        alignment: Alignment.center,
-        decoration: backgroundDecoration,
-        child: _CouponDescription(coupon: coupon),
-      );
-    }
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(8),
-      child: SizedBox(
-        width: 92,
-        height: 92,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            AppNetworkImage(
-              url: productImage,
-              fit: BoxFit.cover,
-              memCacheWidth: (92 * MediaQuery.devicePixelRatioOf(context)).round(),
-              memCacheHeight: (92 * MediaQuery.devicePixelRatioOf(context)).round(),
-              errorWidget: fallbackBackground,
-            ),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.transparent, Color(0x99000000)]),
-              ),
-            ),
-            Center(child: _CouponDescription(coupon: coupon)),
-          ],
-        ),
+    return SizedBox(
+      width: 92,
+      height: 92,
+      child: AppNetworkImage(
+        url: productImage,
+        fit: BoxFit.cover,
+        memCacheWidth: (92 * MediaQuery.devicePixelRatioOf(context)).round(),
+        memCacheHeight: (92 * MediaQuery.devicePixelRatioOf(context)).round(),
+        errorWidget: empty,
       ),
-    );
-  }
-}
-
-class _CouponDescription extends StatelessWidget {
-  final MemberMonthlyCoupon coupon;
-
-  const _CouponDescription({required this.coupon});
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(
-          coupon.serviceDescr,
-          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w400, color: Color(0xE6FFFFFF)),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          textAlign: TextAlign.center,
-        ),
-      ],
     );
   }
 }

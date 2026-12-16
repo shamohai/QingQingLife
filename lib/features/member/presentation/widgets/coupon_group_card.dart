@@ -1,8 +1,14 @@
 import 'package:decimal/decimal.dart';
 import 'package:flutter/material.dart';
 
-import '../../data/models/coupon_group_model.dart';
+import '../../../../app/theme/app_radius.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/utils/app_date_format.dart';
+import '../../../../core/widgets/app_image.dart';
+import '../../data/models/coupon_group_model.dart';
+
+/// 两种卡券样式共用宽高比，保证同一列表宽度下高度严格一致。
+const double _couponCardAspectRatio = 4;
 
 /// 单一状态优惠券卡片。
 class CouponGroupCard extends StatelessWidget {
@@ -16,6 +22,11 @@ class CouponGroupCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final coverImage = coupon.coverImage.trim();
+    if (coverImage.isNotEmpty) {
+      return _CouponCoverCard(coupon: coupon, coverImage: coverImage, onTap: onTap);
+    }
+
     final style = _CouponCardStyle.fromStatus(statusOverride ?? coupon.status);
 
     return ClipPath(
@@ -23,8 +34,8 @@ class CouponGroupCard extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: SizedBox(
-          height: 108,
+        child: AspectRatio(
+          aspectRatio: _couponCardAspectRatio,
           child: Stack(
             children: [
               Positioned.fill(
@@ -55,7 +66,7 @@ class CouponGroupCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 13, 0, 13),
+                padding: const EdgeInsets.fromLTRB(14, 8, 0, 8),
                 child: Row(
                   children: [
                     SizedBox(
@@ -160,6 +171,65 @@ class CouponGroupCard extends StatelessWidget {
 
   static String _verticalText(String value) {
     return value.runes.map(String.fromCharCode).where((char) => char.trim().isNotEmpty).join('\n');
+  }
+}
+
+/// 带封面图的卡券卡片：图片铺满卡片，左下角显示有效期，右上角显示剩余张数。
+class _CouponCoverCard extends StatelessWidget {
+  final CouponGroupInfo coupon;
+  final String coverImage;
+  final VoidCallback? onTap;
+
+  const _CouponCoverCard({required this.coupon, required this.coverImage, this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final expiryDate = AppDateFormat.date(coupon.endTime);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(AppRadius.sm),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: AspectRatio(
+          aspectRatio: _couponCardAspectRatio,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: AppNetworkImage(url: coverImage, fit: BoxFit.cover),
+              ),
+              if (expiryDate.isNotEmpty)
+                Positioned(
+                  left: AppSpacing.sm,
+                  bottom: 6,
+                  child: Text(
+                    '有效期至$expiryDate',
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                      height: 1.2,
+                      shadows: [Shadow(offset: Offset(0, 1), blurRadius: 2, color: Color(0x80000000))],
+                    ),
+                  ),
+                ),
+              Positioned(
+                right: AppSpacing.sm,
+                top: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.78), borderRadius: BorderRadius.circular(AppRadius.xs)),
+                  child: Text(
+                    '剩余${coupon.count}张',
+                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w400, color: Color(0xFF5A6B82), height: 1.2),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

@@ -75,6 +75,8 @@ class ServiceCouponUseNotifier extends Notifier<ServiceCouponUseState> {
       final response = await ref
           .read(memberRepositoryProvider)
           .refreshServiceCouponInfoV2(couponTypeId: _couponTypeId, count: state.count, preferCouponSn: _preferCouponSn);
+      // 轮询请求可能在页面退出（autoDispose）后才返回，此时不能再读写 state。
+      if (!ref.mounted) return;
       if (response.success && response.data?.coupon != null) {
         final coupon = response.data!.coupon!;
         final used = coupon.isUsed;
@@ -86,6 +88,7 @@ class ServiceCouponUseNotifier extends Notifier<ServiceCouponUseState> {
       }
     } catch (error) {
       AppLogger.error('refresh error', module: 'service_coupon_use', error: error);
+      if (!ref.mounted) return;
       state = state.copyWith(loading: false, errorMessage: '服务券信息刷新失败，请稍后重试');
     } finally {
       _requesting = false;

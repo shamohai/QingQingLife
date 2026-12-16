@@ -92,13 +92,7 @@ class EncryptInterceptor extends Interceptor {
       }
     } catch (e, st) {
       AppLogger.error('请求签名生成失败', module: 'encrypt_interceptor', error: e, stackTrace: st);
-      return handler.reject(
-        DioException(
-          requestOptions: options,
-          error: Exception('请求签名失败: $e'),
-          type: DioExceptionType.unknown,
-        ),
-      );
+      return handler.reject(DioException(requestOptions: options, error: Exception('请求签名失败: $e'), type: DioExceptionType.unknown));
     }
 
     return handler.next(options);
@@ -123,7 +117,7 @@ class EncryptInterceptor extends Interceptor {
 
   /// 获取 Flutter 运行平台（0=app, 1=小程序, 2=web）
   static int _getFlutterPlatform() {
-    if (kIsWeb) return 1;
+    //if (kIsWeb) return 1;
     return 0;
   }
 

@@ -17,7 +17,14 @@ enum ServiceCouponStatus {
   final String label;
 
   static ServiceCouponStatus fromApiValue(dynamic value) {
-    final apiValue = asInt(value);
+    // 刷新接口的 status 可能为 null，核销后也可能直接下发“已核销”等文本。
+    // 这里只解析数值状态，其余情况回落到默认的未使用状态；
+    // 实际核销文案由 statusText / isUsed 单独判断。
+    final apiValue = switch (value) {
+      num() => value.toInt(),
+      String() => int.tryParse(value.trim()) ?? -1,
+      _ => -1,
+    };
     return ServiceCouponStatus.values.firstWhere((status) => status.apiValue == apiValue, orElse: () => ServiceCouponStatus.valid);
   }
 }

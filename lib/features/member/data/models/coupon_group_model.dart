@@ -43,6 +43,7 @@ class CouponGroupInfo {
   final int count;
   final String shareGroup;
   final bool canTransfer;
+  final String coverImage;
 
   const CouponGroupInfo({
     required this.couponName,
@@ -62,6 +63,7 @@ class CouponGroupInfo {
     this.count = 0,
     this.shareGroup = '',
     this.canTransfer = false,
+    this.coverImage = '',
   });
 
   factory CouponGroupInfo.fromJson(Map<String, dynamic> json) {

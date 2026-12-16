@@ -117,6 +117,7 @@ class IntegratedCouponInfo {
       count: couponCount,
       shareGroup: shareGroup,
       canTransfer: canTransfer,
+      coverImage: coverImage,
     );
   }
 }
