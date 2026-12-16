@@ -1,8 +1,8 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/models/service_coupon_model.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/widgets/app_image.dart';
 
 class ServiceCouponCodeCard extends StatelessWidget {
   final ServiceCouponInfo coupon;
@@ -102,13 +102,15 @@ class _RemoteCodeImage extends StatelessWidget {
   Widget build(BuildContext context) {
     if (url.trim().isEmpty) return _placeholder();
 
-    return CachedNetworkImage(
-      imageUrl: url,
+    // Web 端统一走 Image.network：CachedNetworkImage 在 Web 上解码部分 JPEG
+    // 会抛 ImageCodecException（浏览器 ImageDecoder "Failed to retrieve track metadata"）。
+    return AppNetworkImage(
+      url: url,
       width: width ?? double.infinity,
       height: height,
       fit: BoxFit.contain,
-      placeholder: (_, _) => _placeholder(),
-      errorWidget: (_, _, _) => _placeholder(),
+      placeholder: _placeholder(),
+      errorWidget: _placeholder(),
     );
   }
 

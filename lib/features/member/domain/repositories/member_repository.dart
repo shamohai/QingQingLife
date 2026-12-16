@@ -81,7 +81,9 @@ abstract class MemberRepository {
   Future<ApiResponse<List<MemberArea>>> getAreaList({int parentId = 0, int? level});
 
   /// 新增/编辑收货地址
-  Future<ApiResponse<MemberAddress>> saveAddress(MemberAddress address);
+  ///
+  /// [isDelete] 为 true 时通过同一更新接口（setuseraddress）传 isdelete=true 逻辑删除地址。
+  Future<ApiResponse<MemberAddress>> saveAddress(MemberAddress address, {bool isDelete = false});
 
   /// 删除收货地址
   Future<ApiResponse<void>> deleteAddress(String addressId);

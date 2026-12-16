@@ -139,13 +139,15 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
     );
   }
 
-  /// 设为默认地址
+  /// 设为默认地址（通过地址编辑接口 isdefult=true）
   Future<void> _onSetDefault(MemberAddress address) async {
     final id = address.id;
     if (id == null) return;
-    final response = await ref.read(memberRepositoryProvider).setDefaultAddress(id);
+    // 复用地址编辑接口：isdefult 取自 address.isDefault，故将当前地址标记为默认后提交。
+    final response = await ref.read(memberRepositoryProvider).saveAddress(address.copyWith(isDefault: true));
     if (!mounted) return;
     if (response.success) {
+      // 修改后刷新列表（该 provider 正被本页 watch，invalidate 会立即重新拉取）
       ref.invalidate(memberAddressesProvider);
       AppToast.show(context, '默认地址已更新');
     } else {
@@ -158,15 +160,16 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
     context.push(RouteNames.addressEdit, extra: address);
   }
 
-  /// 删除地址（二次确认后删除）
+  /// 删除地址（二次确认后，通过更新接口 isdelete=true 逻辑删除）
   Future<void> _onDelete(MemberAddress address) async {
     final id = address.id;
     if (id == null) return;
     final confirmed = await AppDialog.show(context: context, title: '删除地址', content: '确定要删除该收货地址吗？');
     if (confirmed != true || !mounted) return;
-    final response = await ref.read(memberRepositoryProvider).deleteAddress(id);
+    final response = await ref.read(memberRepositoryProvider).saveAddress(address, isDelete: true);
     if (!mounted) return;
     if (response.success) {
+      // 删除后刷新列表（该 provider 正被本页 watch，invalidate 会立即重新拉取）
       ref.invalidate(memberAddressesProvider);
       AppToast.show(context, '地址已删除');
     } else {
@@ -178,7 +181,6 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
   void _onAddAddress() {
     context.push(RouteNames.addressAdd);
   }
-
 
   /// 底部固定操作栏（白色，无分割线/阴影）
   Widget _buildBottomBar() {

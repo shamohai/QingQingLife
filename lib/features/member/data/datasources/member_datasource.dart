@@ -96,7 +96,7 @@ class MemberDataSource implements MemberRepository, MemberSignInRepository {
   }
 
   @override
-  Future<ApiResponse<MemberAddress>> saveAddress(MemberAddress address) {
+  Future<ApiResponse<MemberAddress>> saveAddress(MemberAddress address, {bool isDelete = false}) {
     return _post<MemberAddress>(
       '/api/sys/setuseraddress',
       data: <String, dynamic>{
@@ -106,6 +106,7 @@ class MemberDataSource implements MemberRepository, MemberSignInRepository {
         'areaid': address.areaId,
         'address': address.detail,
         'isdefult': address.isDefault,
+        'isdelete': isDelete,
       },
       fromJson: (dynamic json) {
         final map = json as Map<String, dynamic>;
