@@ -142,6 +142,7 @@ bool isProtectedPath(String path) {
     RouteNames.serviceCouponReceive,
     '${RouteNames.coupons}/service/use',
     RouteNames.memberLevel,
+    RouteNames.activityWebView,
   };
 
   return protectedPatterns.any((pattern) {

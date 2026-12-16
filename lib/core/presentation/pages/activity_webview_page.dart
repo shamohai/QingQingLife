@@ -6,6 +6,7 @@ import 'package:webview_flutter/webview_flutter.dart';
 
 import 'package:qingqinglife/core/location/activity_location_service.dart';
 import 'package:qingqinglife/core/location/device_location_service.dart';
+import 'package:qingqinglife/core/location/location_gate.dart';
 import 'package:qingqinglife/features/home/data/models/weimeng_activity_location.dart';
 
 import '../../../core/logging/app_logger.dart';
@@ -41,10 +42,7 @@ class _ActivityWebViewPageState extends ConsumerState<ActivityWebViewPage> with 
   /// 已跳转到系统设置页，等待用户返回后自动重新获取位置。
   bool _awaitingSettings = false;
 
-  bool get _needsLocation {
-    final actType = widget.activityType?.trim().toLowerCase();
-    return actType == 'drinkmapactivity' || actType == 'drinkrankactivity';
-  }
+  bool get _needsLocation => true;
 
   @override
   void initState() {
@@ -52,7 +50,9 @@ class _ActivityWebViewPageState extends ConsumerState<ActivityWebViewPage> with 
     WidgetsBinding.instance.addObserver(this);
     if (kIsWeb) {
       // Web 端 webview_flutter 未实现 JS Channel 等接口，改为拼接后用新窗口打开。
-      _openOnWeb();
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _openOnWeb();
+      });
       return;
     }
     _controller = WebViewController()
@@ -74,7 +74,9 @@ class _ActivityWebViewPageState extends ConsumerState<ActivityWebViewPage> with 
         ),
       );
 
-    _setupUserAgentAndLoad();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _setupUserAgentAndLoad();
+    });
   }
 
   @override
@@ -93,13 +95,21 @@ class _ActivityWebViewPageState extends ConsumerState<ActivityWebViewPage> with 
   }
 
   /// 构造最终 URL（与移动端逻辑一致），Web 端仅打印并在新窗口打开。
-  /// 微盟活动先获取定位，定位失败则不请求 SSO 参数，也不加载 H5。
+  /// 活动 WebView 先获取定位，定位失败则不请求 SSO 参数，也不加载 H5。
   Future<String?> _buildFinalUrl() async {
     var finalUrl = widget.url;
     final actType = widget.activityType?.trim().toLowerCase();
     debugPrint('[线上活动] 原始URL (activityType=$actType): ${widget.url}');
     if (_needsLocation) {
-      final locationResult = await ref.read(deviceLocationServiceProvider).getPosition();
+      final deviceLocation = ref.read(deviceLocationServiceProvider);
+      final ready = await LocationGate.ensure(context: context, service: deviceLocation);
+      if (!ready) {
+        // 用户取消定位引导：不进入活动，直接返回上一页。
+        if (mounted) Navigator.of(context).maybePop();
+        return null;
+      }
+      if (!mounted) return null;
+      final locationResult = await deviceLocation.getPosition();
       if (locationResult case LocationError(failure: final failure)) {
         debugPrint('[线上活动] 定位失败: $failure');
         if (mounted) {
@@ -116,14 +126,13 @@ class _ActivityWebViewPageState extends ConsumerState<ActivityWebViewPage> with 
       final response = await ref.read(activityLocationServiceProvider).getWeimengActivityLocation(position: position);
       if (!response.success || response.data == null) {
         final message = response.message.isNotEmpty ? response.message : '获取活动信息失败，请稍后重试';
-        debugPrint('[线上活动] 获取微盟 SSO 参数失败: code=${response.code}, message=$message');
+        debugPrint('[线上活动] 获取活动位置/SSO 参数失败: code=${response.code}, message=$message');
         if (mounted) setState(() => _errorMessage = message);
         return null;
       }
       final baseUri = Uri.tryParse(widget.url);
       if (baseUri != null) {
-        final isDrinkMap = actType == 'drinkmapactivity';
-        final builtUri = buildWeimengActivityUri(baseUri, response.data!, includeArea: isDrinkMap);
+        final builtUri = buildWeimengActivityUri(baseUri, response.data!, activityType: widget.activityType);
         finalUrl = builtUri.toString();
       }
     }
