@@ -46,16 +46,16 @@ LoginLanding loginLanding({required bool hasReturnTo, required bool originIsRetu
 /// 两个页面可能同时收到登录成功通知，本方法按当前路由栈计算落位方式，
 /// 重复执行的结果一致，不依赖调用顺序。
 void landAfterLogin(BuildContext context) {
+  final router = GoRouter.of(context);
   final returnTo = safeReturnTo(GoRouterState.of(context).uri.queryParameters['from']);
   final landing = loginLanding(
     hasReturnTo: returnTo != null,
-    originIsReturnTo: RouteLocation.samePage(RouteLocation.originPath(GoRouter.of(context)), returnTo),
+    originIsReturnTo: RouteLocation.samePage(RouteLocation.originPath(router), returnTo),
     canPop: context.canPop(),
   );
 
-  if (landing == LoginLanding.resetAndPush) {
-    context.go(RouteNames.home);
-    if (returnTo != null) context.push(returnTo);
+  if (landing == LoginLanding.resetAndPush && returnTo != null) {
+    _resetHomeThenPush(router, returnTo);
     return;
   }
   if (landing == LoginLanding.pop) {
@@ -63,6 +63,42 @@ void landAfterLogin(BuildContext context) {
     return;
   }
   context.go(returnTo ?? RouteNames.profile);
+}
+
+/// 正在等待首页重置生效、之后要压入的目标页，用于并发调用去重。
+String? _pendingResetPushTarget;
+
+/// 先重置到首页，等首页真正生效后再把来源页压上来。
+///
+/// `go` 与 `push` 连续调用时，全局 `redirect`（含异步会话初始化）尚未把 `go`
+/// 应用到路由栈，`push` 会基于仍停在登录页的旧栈压入，导致目标页下层仍是
+/// 登录页、返回又回到登录页。登录页与绑定手机号页可能同时触发落位，这里按
+/// 目标页去重，并在首页生效后只压入一次。
+void _resetHomeThenPush(GoRouter router, String returnTo, {int attempt = 0, bool started = false}) {
+  if (RouteLocation.samePage(RouteLocation.currentLocation(router), returnTo)) return;
+  if (started) {
+    if (_pendingResetPushTarget != returnTo) return;
+  } else {
+    if (_pendingResetPushTarget == returnTo) return;
+    _pendingResetPushTarget = returnTo;
+    router.go(RouteNames.home);
+  }
+
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    final current = RouteLocation.currentLocation(router);
+    if (RouteLocation.samePage(current, returnTo)) {
+      if (_pendingResetPushTarget == returnTo) _pendingResetPushTarget = null;
+      return;
+    }
+    final stillOnAuth =
+        RouteLocation.samePage(current, RouteNames.login) || RouteLocation.samePage(current, RouteNames.phoneBind);
+    if (stillOnAuth && attempt < 10) {
+      _resetHomeThenPush(router, returnTo, attempt: attempt + 1, started: true);
+      return;
+    }
+    if (_pendingResetPushTarget == returnTo) _pendingResetPushTarget = null;
+    router.push(returnTo);
+  });
 }
 
 /// 校验登录后的回跳地址，只允许应用内的绝对路径。
