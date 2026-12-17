@@ -9,15 +9,13 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/startup/startup_video_provider.dart';
 import '../../../../app/theme/app_colors.dart';
-import '../../../../app/theme/app_radius.dart';
-import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../data/models/carousel_model.dart';
 
 /// 首页轮播 Banner（支持自动定时滑动，兼容网络图/本地资源图，自定义指示条样式）
 ///
 /// 点击轮播图时根据 JumpType 执行对应导航行为。
-/// 设计稿：414x220，圆角 14px，带指示点与自动播放
+/// 设计稿：414x220，带指示点与自动播放
 class HomeBanner extends ConsumerStatefulWidget {
   final List<CarouselBanner> banners;
   final Duration autoPlayInterval;
@@ -66,7 +64,7 @@ class _HomeBannerState extends ConsumerState<HomeBanner> {
   void _reportBannerRect() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      // 测量可见轮播图本体（不含外层左右留白 Padding）
+      // 测量可见轮播图本体
       final renderBox = _bannerBoxKey.currentContext?.findRenderObject() as RenderBox?;
       if (renderBox != null && renderBox.hasSize) {
         final position = renderBox.localToGlobal(Offset.zero);
@@ -130,12 +128,11 @@ class _HomeBannerState extends ConsumerState<HomeBanner> {
     }
   }
 
-  /// 展开态高度：按设计稿 414:220 比例换算后的增量取 60%，避免轮播图过高挤占下方内容。
-  double _bannerHeightFor(double screenWidth) {
+  /// 展开态高度：按设计稿 414:220 比例换算后的增量取 75%，避免轮播图过高挤占下方内容。
+  double _bannerHeightFor(double width) {
     const baseHeight = 220.0;
     const expandedScale = 0.75;
-    final contentWidth = screenWidth - AppSpacing.compactPageMargin * 2;
-    final proportionalHeight = contentWidth * baseHeight / 414;
+    final proportionalHeight = width * baseHeight / 414;
     return baseHeight + (proportionalHeight - baseHeight) * expandedScale;
   }
 
@@ -162,15 +159,16 @@ class _HomeBannerState extends ConsumerState<HomeBanner> {
     if (banners.isEmpty) return const SizedBox.shrink();
 
     final isSingle = banners.length <= 1;
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final isWide = screenWidth >= DuoBreakpoints.medium || TwoPane.fits(context);
-    final bannerHeight = isWide ? _bannerHeightFor(screenWidth) : 220.0;
 
-    return Padding(
-      padding: AppSpacing.pageHorizontal,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        child: SizedBox(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // 按父容器实际可用宽度换算：外层已让开竖栏时 MediaQuery.sizeOf 仍是整屏宽，
+        // 首页又受 FoldableHingeAvoidance 最大宽度约束，因此取 LayoutBuilder 的 maxWidth。
+        final contentWidth = constraints.maxWidth;
+        final isWide = contentWidth >= DuoBreakpoints.medium || TwoPane.fits(context);
+        final bannerHeight = isWide ? _bannerHeightFor(contentWidth) : 220.0;
+
+        return SizedBox(
           key: _bannerBoxKey,
           height: bannerHeight,
           width: double.infinity,
@@ -240,8 +238,8 @@ class _HomeBannerState extends ConsumerState<HomeBanner> {
                 ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

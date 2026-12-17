@@ -104,44 +104,47 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                   child: showLoginPrompt
                       ? Center(
                           heightFactor: 1.0,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Image.asset(
-                                  'assets/images/service/icon_empty.png',
-                                  width: 100,
-                                  height: 100,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (_, _, _) => const Icon(Icons.inbox_outlined, size: 48, color: Colors.grey),
-                                ),
-                                const SizedBox(height: 10),
-                                const Text(
-                                  '没有可兑换商品',
-                                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF1D1D1F)),
-                                ),
-                                const SizedBox(height: 3),
-                                const Text('当前积分 0', style: TextStyle(fontSize: 11, color: Color(0xFF8E8E93))),
-                                const SizedBox(height: 14),
-                                ElevatedButton(
-                                  onPressed: () => context.push(RouteNames.login),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: AppColors.primary,
-                                    foregroundColor: Colors.white,
-                                    elevation: 0,
-                                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 6),
-                                    shape: const StadiumBorder(),
-                                    minimumSize: const Size(90, 32),
-                                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          child: SingleChildScrollView(
+                            physics: const ClampingScrollPhysics(),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Image.asset(
+                                    'assets/images/service/icon_empty.png',
+                                    width: 72,
+                                    height: 72,
+                                    fit: BoxFit.contain,
+                                    errorBuilder: (_, _, _) => const Icon(Icons.inbox_outlined, size: 48, color: Colors.grey),
                                   ),
-                                  child: const Text(
-                                    '登录',
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+                                  const SizedBox(height: 4),
+                                  const Text(
+                                    '没有可兑换商品',
+                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF1D1D1F)),
                                   ),
-                                ),
-                              ],
+                                  const SizedBox(height: 2),
+                                  const Text('当前积分 0', style: TextStyle(fontSize: 11, color: Color(0xFF8E8E93))),
+                                  const SizedBox(height: 6),
+                                  ElevatedButton(
+                                    onPressed: () => context.push(RouteNames.login),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppColors.primary,
+                                      foregroundColor: Colors.white,
+                                      elevation: 0,
+                                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 6),
+                                      shape: const StadiumBorder(),
+                                      minimumSize: const Size(80, 30),
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                    ),
+                                    child: const Text(
+                                      '登录',
+                                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Colors.white),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         )

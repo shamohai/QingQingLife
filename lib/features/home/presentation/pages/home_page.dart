@@ -65,9 +65,9 @@ class HomePage extends ConsumerWidget {
                 child: CustomScrollView(
                   physics: const ClampingScrollPhysics(),
                   slivers: [
-                    // Banner（轮播图，真实 API 数据）
+                    // Banner（轮播图，真实 API 数据，嵌入顶部状态栏、无左右边距、无圆角）
                     SliverPadding(
-                      padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top + AppSpacing.sm, bottom: AppSpacing.xs),
+                      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                       sliver: SliverToBoxAdapter(
                         child: carouselAsync.when(
                           data: (banners) => home_widgets.HomeBanner(banners: banners),
