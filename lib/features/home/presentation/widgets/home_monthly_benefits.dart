@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:iphone_duo/iphone_duo.dart';
 
@@ -80,31 +81,44 @@ class HomeMonthlyBenefits extends StatelessWidget {
           else
             SizedBox(
               height: listHeight,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                itemCount: benefits.length,
-                separatorBuilder: (context, index) => const SizedBox(width: 12),
-                itemBuilder: (context, index) {
-                  final benefit = benefits[index];
-                  // 判断每个 item 的有效 userServiceId、isClaimed 和 isSettlemented 状态
-                  final effectiveUserServiceId = activeUserServiceId > 0 ? activeUserServiceId : benefit.userServiceId;
-                  final effectiveIsClaimed = effectiveUserServiceId > 0 || isReceived || benefit.isReceived;
-                  final effectiveSettlemented = settlemented || benefit.settlemented;
-                  final isClaiming = claimingIds.contains(benefit.id);
+              // 桌面端 / Web 用鼠标拖拽也需要能横向滑动：
+              // ScrollBehavior 默认 dragDevices 不含 mouse，按住拖动不会滚动列表。
+              child: ScrollConfiguration(
+                behavior: ScrollConfiguration.of(context).copyWith(
+                  dragDevices: const {
+                    PointerDeviceKind.touch,
+                    PointerDeviceKind.mouse,
+                    PointerDeviceKind.stylus,
+                    PointerDeviceKind.invertedStylus,
+                    PointerDeviceKind.trackpad,
+                  },
+                ),
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: benefits.length,
+                  separatorBuilder: (context, index) => const SizedBox(width: 12),
+                  itemBuilder: (context, index) {
+                    final benefit = benefits[index];
+                    // 判断每个 item 的有效 userServiceId、isClaimed 和 isSettlemented 状态
+                    final effectiveUserServiceId = activeUserServiceId > 0 ? activeUserServiceId : benefit.userServiceId;
+                    final effectiveIsClaimed = effectiveUserServiceId > 0 || isReceived || benefit.isReceived;
+                    final effectiveSettlemented = settlemented || benefit.settlemented;
+                    final isClaiming = claimingIds.contains(benefit.id);
 
-                  return _BenefitSlot(
-                    benefit: benefit,
-                    index: index,
-                    userServiceId: effectiveUserServiceId,
-                    isClaimed: effectiveIsClaimed,
-                    isSettlemented: effectiveSettlemented,
-                    isClaiming: isClaiming,
-                    isExpanded: isExpanded,
-                    onImageTap: onImageTap,
-                    onClaimTap: onClaimTap,
-                  );
-                },
+                    return _BenefitSlot(
+                      benefit: benefit,
+                      index: index,
+                      userServiceId: effectiveUserServiceId,
+                      isClaimed: effectiveIsClaimed,
+                      isSettlemented: effectiveSettlemented,
+                      isClaiming: isClaiming,
+                      isExpanded: isExpanded,
+                      onImageTap: onImageTap,
+                      onClaimTap: onClaimTap,
+                    );
+                  },
+                ),
               ),
             ),
         ],

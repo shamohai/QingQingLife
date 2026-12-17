@@ -4,15 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qingqinglife/app/theme/app_spacing.dart';
 import 'package:qingqinglife/core/widgets/foldable_hinge_avoidance.dart';
 import 'package:qingqinglife/features/points/mall/presentation/widgets/points_floating_buttons.dart';
-import 'package:qingqinglife/features/points/mall/presentation/widgets/tips_dialog.dart';
 
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_error.dart';
 
-import 'package:go_router/go_router.dart';
-
-import '../../../../core/providers/repository_providers.dart';
-import '../../../../app/router/route_names.dart';
 import '../widgets/home_banner.dart' as home_widgets;
 import '../widgets/home_monthly_benefits.dart';
 import '../widgets/home_hot_products.dart';
@@ -23,7 +18,7 @@ import '../../data/providers/home_carousel_provider.dart';
 import '../providers/home_paging_providers.dart';
 import '../providers/home_static_data_provider.dart';
 import '../providers/home_monthly_benefit_state_providers.dart';
-import '../../../../core/widgets/app_toast.dart';
+import '../providers/monthly_benefit_actions_provider.dart';
 import '../../../../app/theme/app_colors.dart';
 
 class HomePage extends ConsumerWidget {
@@ -109,83 +104,8 @@ class HomePage extends ConsumerWidget {
                                 benefits: staticData.monthlyBenefits,
                                 claimingIds: claimingIds,
                                 activeUserServiceId: activeUserServiceId,
-                                onImageTap: (benefit) {
-                                  final effectiveUserServiceId = activeUserServiceId > 0 ? activeUserServiceId : benefit.userServiceId;
-                                  final effectiveIsClaimed = effectiveUserServiceId > 0 || benefit.isReceived;
-                                  final effectiveSettlemented = benefit.settlemented;
-
-                                  if (effectiveIsClaimed && !effectiveSettlemented) {
-                                    final path = '${RouteNames.confirmOrder.replaceFirst(':id', benefit.id)}?userServiceId=$effectiveUserServiceId';
-                                    GoRouter.of(context).push(path);
-                                  } else if (effectiveIsClaimed && effectiveSettlemented) {
-                                    showDialog<void>(
-                                      context: context,
-                                      builder: (dialogContext) => const TipsDialog(title: '提示', content: '一个月只能领取一次哦，您可以下月再次领取', confirmText: '关闭'),
-                                    );
-                                  } else {
-                                    final path = RouteNames.serviceProductDetailPath(productId: benefit.id);
-                                    GoRouter.of(context).push(path);
-                                  }
-                                },
-                                onClaimTap: (benefit) async {
-                                  final effectiveUserServiceId = activeUserServiceId > 0 ? activeUserServiceId : benefit.userServiceId;
-                                  final effectiveIsClaimed = effectiveUserServiceId > 0 || benefit.isReceived;
-                                  final effectiveSettlemented = benefit.settlemented;
-
-                                  if (effectiveIsClaimed && !effectiveSettlemented) {
-                                    final path = '${RouteNames.confirmOrder.replaceFirst(':id', benefit.id)}?userServiceId=$effectiveUserServiceId';
-                                    GoRouter.of(context).push(path);
-                                    return;
-                                  }
-
-                                  if (effectiveIsClaimed && effectiveSettlemented) {
-                                    return;
-                                  }
-
-                                  final serviceIdInt = benefit.serviceId > 0 ? benefit.serviceId : (int.tryParse(benefit.id) ?? 0);
-                                  if (serviceIdInt <= 0) {
-                                    if (!context.mounted) return;
-                                    AppToast.show(context, '无效的权益ID');
-                                    return;
-                                  }
-
-                                  final claimingNotifier = ref.read(homeClaimingIdsProvider.notifier);
-                                  final claiming = ref.read(homeClaimingIdsProvider);
-                                  if (claiming.contains(benefit.id)) return;
-
-                                  claimingNotifier.add(benefit.id);
-                                  try {
-                                    final response = await ref.read(memberRepositoryProvider).receiveUserService(serviceId: serviceIdInt);
-                                    if (!context.mounted) return;
-                                    if (response.code == 107 || response.message.contains('请登录')) {
-                                      AppToast.show(context, '请先登录');
-                                      GoRouter.of(context).push(RouteNames.login);
-                                      return;
-                                    }
-                                    if (!response.success || response.data == null) {
-                                      AppToast.show(context, response.message.isNotEmpty ? response.message : '领取失败，请稍后重试');
-                                      return;
-                                    }
-
-                                    final result = response.data!;
-                                    final newUserServiceId = result.userServiceId;
-
-                                    if (newUserServiceId > 0) {
-                                      ref.read(homeActiveUserServiceIdProvider.notifier).set(newUserServiceId);
-                                      AppToast.show(context, '领取成功');
-
-                                      final confirmPath = '${RouteNames.confirmOrder.replaceFirst(':id', benefit.id)}?userServiceId=$newUserServiceId';
-                                      GoRouter.of(context).push(confirmPath);
-                                    } else {
-                                      AppToast.show(context, result.isDuplicate ? '该权益当月已领取' : '领取失败，未获取到有效权益');
-                                    }
-                                  } catch (e) {
-                                    if (!context.mounted) return;
-                                    AppToast.show(context, '领取异常: $e');
-                                  } finally {
-                                    claimingNotifier.remove(benefit.id);
-                                  }
-                                },
+                                onImageTap: (benefit) => ref.read(monthlyBenefitActionsProvider).onImageTap(context, benefit),
+                                onClaimTap: (benefit) => ref.read(monthlyBenefitActionsProvider).onClaimTap(context, benefit),
                               );
                             },
                           ),

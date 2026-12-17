@@ -4,6 +4,7 @@ import 'package:qingqinglife/core/logging/app_logger.dart';
 
 import '../../../../core/network/exceptions/exceptions.dart';
 import '../../../../core/providers/repository_providers.dart';
+import '../../../product/domain/repositories/product_repository.dart' as product;
 import '../../data/models/member_rank_models.dart';
 import '../../data/models/member_authority_model.dart';
 import 'user_profile_provider.dart';
@@ -184,6 +185,25 @@ class MemberLevelState {
 
   /// 每月权益券列表
   final List<MemberMonthlyCoupon> monthlyCoupons;
+
+  /// getrankdetail 的每月权益券 → 首页每月权益模型。
+  /// 会员详情页直接复用首页组件，样式与点击行为与首页保持一致。
+  List<product.HomeMonthlyBenefit> get homeMonthlyBenefits {
+    return monthlyCoupons.map((coupon) {
+      final imageUrl = coupon.productImg?.trim();
+      return product.HomeMonthlyBenefit(
+        id: coupon.pid.toString(),
+        title: coupon.productName,
+        imageUrl: (imageUrl == null || imageUrl.isEmpty) ? null : imageUrl,
+        userServiceId: coupon.userServiceId,
+        isReceived: coupon.isReceived,
+        // 已核销的权威字段是 monthlyservicesettlementedpid，对应首页的 settlmentedPid。
+        settlemented: coupon.hasSettlementedProduct,
+        serviceId: coupon.serviceId,
+        settlmentedPid: coupon.settlementedProductId ?? 0,
+      );
+    }).toList();
+  }
 
   /// 正在提交领取请求的权益 id，用于防止重复点击。
   final Set<int> receivingServiceIds;

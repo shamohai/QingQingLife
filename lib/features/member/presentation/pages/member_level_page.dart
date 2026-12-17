@@ -15,9 +15,11 @@ import '../../../../core/widgets/app_page_header.dart';
 import '../../data/models/member_rank_models.dart';
 import '../providers/cash_coupon_share_provider.dart';
 import '../providers/member_level_provider.dart';
+import '../../../home/presentation/widgets/home_monthly_benefits.dart';
+import '../../../home/presentation/providers/home_monthly_benefit_state_providers.dart';
+import '../../../home/presentation/providers/monthly_benefit_actions_provider.dart';
 import '../widgets/member_benefit_grid.dart';
 import '../widgets/member_level_tabs.dart';
-import '../widgets/member_monthly_benefits.dart';
 import '../widgets/member_summary_card.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -50,6 +52,9 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
   Widget build(BuildContext context) {
     final state = ref.watch(memberLevelProvider);
     final isDuo = context.barEdge != null;
+    // 每月权益复用首页组件与首页的领取状态，保证样式、事件跨页面一致
+    final claimingIds = ref.watch(homeClaimingIdsProvider);
+    final activeUserServiceId = ref.watch(homeActiveUserServiceIdProvider);
     // 等级列表由 getRankList 异步返回，首次加载完成前为空
     final hasLevels = state.levels.isNotEmpty;
 
@@ -93,10 +98,16 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
                               child: MemberSummaryCard(level: state.selectedLevel, growthValue: state.growthValue),
                             ),
                             // 每月权益数据为空时不展示该模块（含其外边距）
-                            if (state.monthlyCoupons.isNotEmpty)
+                            if (state.homeMonthlyBenefits.isNotEmpty)
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, 0),
-                                child: MemberMonthlyBenefits(coupons: state.monthlyCoupons, onCouponTap: (coupon) => _handleMonthlyCouponTap(context, coupon)),
+                                child: HomeMonthlyBenefits(
+                                  benefits: state.homeMonthlyBenefits,
+                                  claimingIds: claimingIds,
+                                  activeUserServiceId: activeUserServiceId,
+                                  onImageTap: (benefit) => ref.read(monthlyBenefitActionsProvider).onImageTap(context, benefit),
+                                  onClaimTap: (benefit) => ref.read(monthlyBenefitActionsProvider).onClaimTap(context, benefit),
+                                ),
                               ),
                           ] else
                             const SizedBox(height: 120, child: Center(child: AppLoading())),
@@ -177,18 +188,6 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
 
   Future<void> _handleBenefitTap(BuildContext context, MemberBenefitItem item) async {
     final result = await ref.read(memberLevelProvider.notifier).useBenefit(item);
-    if (!context.mounted) return;
-    await _handleBenefitResult(context, result);
-  }
-
-  Future<void> _handleMonthlyCouponTap(BuildContext context, MemberMonthlyCoupon coupon) async {
-    // 已领取且已核销：仅提示，不做跳转
-    if (coupon.hasReceived && coupon.settlemented) {
-      _showMessage(context, '本月权益已领取');
-      return;
-    }
-
-    final result = await ref.read(memberLevelProvider.notifier).useMonthlyCoupon(coupon);
     if (!context.mounted) return;
     await _handleBenefitResult(context, result);
   }
