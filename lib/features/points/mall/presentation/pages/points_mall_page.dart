@@ -34,7 +34,7 @@ const _kPointsBannerAssets = [
 /// 高度 = 260 + (等比例高度 − 260) × 0.6；Banner 为全宽，不留左右边距
 double _pointsBannerHeightFor(double screenWidth) {
   const baseHeight = 260.0;
-  const expandedScale = 0.6;
+  const expandedScale = 0.75;
   final proportionalHeight = screenWidth * baseHeight / 414;
   return baseHeight + (proportionalHeight - baseHeight) * expandedScale;
 }
@@ -124,10 +124,12 @@ class _PointsMallPageState extends ConsumerState<PointsMallPage> {
                   SliverToBoxAdapter(
                     child: Builder(
                       builder: (context) {
-                        // 非展开态固定 260；iPhone Duo 展开时按设计稿 414:260 换算后的增量取 60%，与首页轮播图一致
-                        final bannerHeight = TwoPane.fits(context) ? _pointsBannerHeightFor(MediaQuery.sizeOf(context).width) : 260.0;
+                        final screenWidth = MediaQuery.sizeOf(context).width;
+                        final isExpanded = screenWidth >= DuoBreakpoints.medium || TwoPane.fits(context);
+                        // 非展开态固定 260；iPhone Duo 展开 / 旋转 90 度 / 阔屏时按设计稿 414:260 换算后的增量取 60%，与首页轮播图一致
+                        final bannerHeight = isExpanded ? _pointsBannerHeightFor(screenWidth) : 260.0;
                         // 卡片顶部相对轮播图顶部的偏移：非展开态 207（≈ 260 的 4/5），展开态按同一比例换算
-                        final cardOffset = TwoPane.fits(context) ? bannerHeight * 207 / 260 : 207.0;
+                        final cardOffset = isExpanded ? bannerHeight * 207 / 260 : 207.0;
                         return Stack(
                           // 该 sliver 的实测高度就是分类条开始吸顶时的滚动偏移
                           key: _bannerSliverKey,
