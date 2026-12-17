@@ -128,7 +128,9 @@ class _ProjectDetailHeroImageState extends State<ProjectDetailHeroImage> with Wi
       return Image.asset('assets/images/service/service_project_hero.png', width: double.infinity, fit: BoxFit.cover);
     }
     if (imageUrl.startsWith('http')) {
-      return AppNetworkImage(url: imageUrl, width: double.infinity, fit: BoxFit.cover);
+      // 限制解码尺寸：显示区仅约 412×180，3 倍屏 1200 宽足够，
+      // 避免超大原图（如 17009×8505）按原尺寸解码耗尽内存导致闪退。
+      return AppNetworkImage(url: imageUrl, width: double.infinity, fit: BoxFit.cover, memCacheWidth: 1200);
     }
     return Image.asset(imageUrl, width: double.infinity, fit: BoxFit.cover);
   }
@@ -225,7 +227,7 @@ class _HeroVideoPlayer extends StatelessWidget {
           if (coverUrl.isEmpty)
             Image.asset('assets/images/service/service_project_hero.png', width: double.infinity, fit: BoxFit.cover)
           else if (coverUrl.startsWith('http'))
-            AppNetworkImage(url: coverUrl, width: double.infinity, fit: BoxFit.cover)
+            AppNetworkImage(url: coverUrl, width: double.infinity, fit: BoxFit.cover, memCacheWidth: 1200)
           else
             Image.asset(coverUrl, width: double.infinity, fit: BoxFit.cover),
           Center(

@@ -133,7 +133,7 @@ class _HomeBannerState extends ConsumerState<HomeBanner> {
   /// 展开态高度：按设计稿 414:220 比例换算后的增量取 60%，避免轮播图过高挤占下方内容。
   double _bannerHeightFor(double screenWidth) {
     const baseHeight = 220.0;
-    const expandedScale = 0.6;
+    const expandedScale = 0.75;
     final contentWidth = screenWidth - AppSpacing.compactPageMargin * 2;
     final proportionalHeight = contentWidth * baseHeight / 414;
     return baseHeight + (proportionalHeight - baseHeight) * expandedScale;
@@ -162,7 +162,9 @@ class _HomeBannerState extends ConsumerState<HomeBanner> {
     if (banners.isEmpty) return const SizedBox.shrink();
 
     final isSingle = banners.length <= 1;
-    final bannerHeight = TwoPane.fits(context) ? _bannerHeightFor(MediaQuery.sizeOf(context).width) : 220.0;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final isWide = screenWidth >= DuoBreakpoints.medium || TwoPane.fits(context);
+    final bannerHeight = isWide ? _bannerHeightFor(screenWidth) : 220.0;
 
     return Padding(
       padding: AppSpacing.pageHorizontal,

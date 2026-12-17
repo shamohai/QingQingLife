@@ -6,6 +6,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../app/config/app_config.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../domain/models/offline_activity_detail_model.dart';
+import 'memsafe_cached_image_factory.dart';
 
 /// 挚友报名会详情内容卡片，独立于普通服务预约详情。
 ///
@@ -59,6 +60,8 @@ class FriendDetailInfoCard extends StatelessWidget {
               HtmlWidget(
                 _removeTableFixedHeights(detail!.contentHtml),
                 baseUrl: Uri.parse(AppConfig.baseUrl),
+                // 用自定义工厂限制富文本图片解码尺寸，避免超大原图撑爆内存导致闪退
+                factoryBuilder: () => MemSafeCachedImageFactory(),
                 textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.black, height: 1.5),
                 // 兜底：通过 customStylesBuilder 再次确保单元格高度自适应
                 customStylesBuilder: (element) {
