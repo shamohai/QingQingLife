@@ -10,6 +10,23 @@ import '../../data/models/coupon_group_model.dart';
 /// 两种卡券样式共用宽高比，保证同一列表宽度下高度严格一致。
 const double _couponCardAspectRatio = 4;
 
+/// coverImage 为空时的默认票券底图（资源自带票券轮廓、缺口与右侧操作区）。
+const String _fallbackCouponBackground = 'assets/images/member/bg-coupon.png';
+
+/// 灰度矩阵：已使用 / 已过期的卡券对底图去色，保持与现有灰色样式一致，不影响上层文字。
+const List<double> _grayscaleMatrix = <double>[0.299, 0.587, 0.114, 0, 0.10, 0.299, 0.587, 0.114, 0, 0.10, 0.299, 0.587, 0.114, 0, 0.10, 0, 0, 0, 1, 0];
+
+/// 以下比例来自 bg-coupon.png 实测（650x160）：竖虚线约在 26.6%，右侧操作区自 84.9% 起。
+/// 文字按卡片宽度比例定位，缩放时与底图保持同步。
+const double _couponDashFraction = 0.266;
+const double _couponActionFraction = 0.849;
+
+/// 虚线两侧留白（占卡片宽度比例），使虚线居中于左右两组文字之间。
+const double _couponDashGapFraction = 0.055;
+
+/// 卡片最左侧安全内边距（占卡片宽度比例）。
+const double _couponSidePadFraction = 0.02;
+
 /// 单一状态优惠券卡片。
 class CouponGroupCard extends StatelessWidget {
   final CouponGroupInfo coupon;
@@ -27,128 +44,116 @@ class CouponGroupCard extends StatelessWidget {
       return _CouponCoverCard(coupon: coupon, coverImage: coverImage, onTap: onTap);
     }
 
-    final style = _CouponCardStyle.fromStatus(statusOverride ?? coupon.status);
+    final status = statusOverride ?? coupon.status;
+    final style = _CouponCardStyle.fromStatus(status);
 
-    return ClipPath(
-      clipper: const _CouponCardClipper(),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: AspectRatio(
-          aspectRatio: _couponCardAspectRatio,
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: style.backgroundColors),
-                        ),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AspectRatio(
+        aspectRatio: _couponCardAspectRatio,
+        // 用卡片实际宽度按比例定位文字，缩放时与底图的虚线 / 操作区同步。
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final sidePad = width * _couponSidePadFraction;
+            final dashX = width * _couponDashFraction;
+            final actionX = width * _couponActionFraction;
+            final gap = width * _couponDashGapFraction;
+
+            return Stack(
+              children: [
+                // coverImage 为空时统一用票券底图铺底；已使用 / 已过期去色成灰色。
+                Positioned.fill(child: _buildFallbackBackground(status)),
+                // 左侧：券类型 + 剩余张数，在左边界与竖虚线之间居中显示。
+                Positioned(
+                  left: sidePad,
+                  top: 0,
+                  bottom: 0,
+                  width: dashX - sidePad,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        typeLabel,
+                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: style.primaryTextColor, height: 1.2),
                       ),
-                    ),
-                    SizedBox(
-                      width: 72,
-                      child: DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: style.actionColors),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: CustomPaint(painter: _CouponBorderPainter(color: style.borderColor)),
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 8, 0, 8),
-                child: Row(
-                  children: [
-                    SizedBox(
-                      width: 82,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            typeLabel,
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: style.primaryTextColor, height: 1.2),
-                          ),
-                          const SizedBox(height: 6),
-                          Text.rich(
-                            TextSpan(
-                              children: [
-                                TextSpan(
-                                  text: '剩余',
-                                  style: TextStyle(color: style.secondaryTextColor),
-                                ),
-                                TextSpan(
-                                  text: '${coupon.count}',
-                                  style: TextStyle(color: style.remainingCountColor, fontWeight: FontWeight.w600),
-                                ),
-                                TextSpan(
-                                  text: '张',
-                                  style: TextStyle(color: style.secondaryTextColor),
-                                ),
-                              ],
-                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w400, height: 1.2),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
+                      const SizedBox(height: 6),
+                      Text.rich(
+                        TextSpan(
                           children: [
-                            Text(
-                              coupon.couponName.isEmpty ? '优惠券' : coupon.couponName,
-                              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: style.primaryTextColor, height: 1.2),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            TextSpan(
+                              text: '剩余',
+                              style: TextStyle(color: style.secondaryTextColor),
                             ),
-                            const SizedBox(height: 5),
-                            Text(
-                              _amountText(coupon),
-                              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: style.amountColor, height: 1.15),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            TextSpan(
+                              text: '${coupon.count}',
+                              style: TextStyle(color: style.remainingCountColor, fontWeight: FontWeight.w600),
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              _validityText(coupon),
-                              style: TextStyle(fontSize: 10, fontWeight: FontWeight.w400, color: style.secondaryTextColor, height: 1.2),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
+                            TextSpan(
+                              text: '张',
+                              style: TextStyle(color: style.secondaryTextColor),
                             ),
                           ],
+                          style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w400, height: 1.2),
                         ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                    SizedBox(
-                      width: 72,
-                      child: Center(
-                        child: Text(
-                          _verticalText(actionLabelOverride ?? style.actionLabel),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: style.actionTextColor, height: 1.05),
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+                // 右侧信息：券名称 + 金额 + 有效期，左边缘距虚线 gap，向右让开操作区。
+                Positioned(
+                  left: dashX + gap,
+                  top: 0,
+                  bottom: 0,
+                  right: width - actionX + sidePad,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        coupon.couponName.isEmpty ? '优惠券' : coupon.couponName,
+                        style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: style.primaryTextColor, height: 1.2),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 5),
+                      Text(
+                        _amountText(coupon),
+                        style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: style.amountColor, height: 1.15),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        _validityText(coupon),
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w400, color: style.secondaryTextColor, height: 1.2),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                // 右侧操作区：文字在操作区内水平 / 垂直居中。
+                Positioned(
+                  left: actionX,
+                  top: 0,
+                  bottom: 0,
+                  right: 0,
+                  child: Center(
+                    child: Text(
+                      _verticalText(actionLabelOverride ?? style.actionLabel),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: style.actionTextColor, height: 1.05),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
@@ -171,6 +176,16 @@ class CouponGroupCard extends StatelessWidget {
 
   static String _verticalText(String value) {
     return value.runes.map(String.fromCharCode).where((char) => char.trim().isNotEmpty).join('\n');
+  }
+
+  /// coverImage 为空时统一使用票券底图铺满卡片。
+  /// 已使用 / 已过期状态对底图做灰度去色，保持灰色观感，上层文字不受影响。
+  static Widget _buildFallbackBackground(CouponGroupStatus status) {
+    final image = Image.asset(_fallbackCouponBackground, width: double.infinity, height: double.infinity, fit: BoxFit.fill);
+    if (status == CouponGroupStatus.used || status == CouponGroupStatus.expired) {
+      return ColorFiltered(colorFilter: const ColorFilter.matrix(_grayscaleMatrix), child: image);
+    }
+    return image;
   }
 }
 
@@ -234,114 +249,56 @@ class _CouponCoverCard extends StatelessWidget {
 }
 
 class _CouponCardStyle {
-  final List<Color> backgroundColors;
-  final List<Color> actionColors;
   final Color actionTextColor;
   final Color primaryTextColor;
   final Color secondaryTextColor;
   final Color amountColor;
   final Color remainingCountColor;
-  final Color borderColor;
   final String actionLabel;
 
   const _CouponCardStyle({
-    required this.backgroundColors,
-    required this.actionColors,
     required this.actionTextColor,
     required this.primaryTextColor,
     required this.secondaryTextColor,
     required this.amountColor,
     required this.remainingCountColor,
-    required this.borderColor,
     required this.actionLabel,
   });
 
   static _CouponCardStyle fromStatus(CouponGroupStatus status) {
     return switch (status) {
       CouponGroupStatus.valid => const _CouponCardStyle(
-        backgroundColors: [Color(0xFFCFE1FA), Color(0xFFE2ECFF)],
-        actionColors: [Color(0xFF6C9ADB), Color(0xFF5C8FD2)],
         actionTextColor: Colors.white,
         primaryTextColor: Color(0xFF2D5EAB),
         secondaryTextColor: Color(0xFF9AA9BD),
         amountColor: Color(0xFFE13232),
         remainingCountColor: Color(0xFFE13232),
-        borderColor: Color(0xFFC1D6F3),
         actionLabel: '去使用',
       ),
       CouponGroupStatus.transferring => const _CouponCardStyle(
-        backgroundColors: [Color(0xFFC7DDF8), Color(0xFFE0EBFF)],
-        actionColors: [Color(0xFF82ADE7), Color(0xFF9CBEEC)],
         actionTextColor: Colors.white,
         primaryTextColor: Color(0xFF2E5FAE),
         secondaryTextColor: Color(0xFF9AA9BD),
         amountColor: Color(0xFFE13232),
         remainingCountColor: Color(0xFF2E5FAE),
-        borderColor: Color(0xFFBCD1EE),
         actionLabel: '转赠中',
       ),
       CouponGroupStatus.used => const _CouponCardStyle(
-        backgroundColors: [Color(0xFFF0F0F0), Color(0xFFE4E4E4)],
-        actionColors: [Color(0xFFD1D1D1), Color(0xFFC2C2C2)],
         actionTextColor: Color(0xFFF0F0F0),
         primaryTextColor: Color(0xFF999999),
         secondaryTextColor: Color(0xFFB0B0B0),
         amountColor: Color(0xFFB0B0B0),
         remainingCountColor: Color(0xFFB0B0B0),
-        borderColor: Color(0xFFD4D4D4),
         actionLabel: '查看详情',
       ),
       CouponGroupStatus.expired => const _CouponCardStyle(
-        backgroundColors: [Color(0xFFF0F0F0), Color(0xFFE4E4E4)],
-        actionColors: [Color(0xFFD1D1D1), Color(0xFFC2C2C2)],
         actionTextColor: Color(0xFFF0F0F0),
         primaryTextColor: Color(0xFF999999),
         secondaryTextColor: Color(0xFFB0B0B0),
         amountColor: Color(0xFFB0B0B0),
         remainingCountColor: Color(0xFFB0B0B0),
-        borderColor: Color(0xFFD4D4D4),
         actionLabel: '已过期',
       ),
     };
   }
-}
-
-class _CouponCardClipper extends CustomClipper<Path> {
-  const _CouponCardClipper();
-
-  @override
-  Path getClip(Size size) => _buildCouponPath(size);
-
-  @override
-  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
-}
-
-class _CouponBorderPainter extends CustomPainter {
-  final Color color;
-
-  const _CouponBorderPainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    canvas.drawPath(_buildCouponPath(size), paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _CouponBorderPainter oldDelegate) => oldDelegate.color != color;
-}
-
-Path _buildCouponPath(Size size) {
-  const actionWidth = 72.0;
-  const cornerRadius = 8.0;
-  const notchRadius = 7.0;
-  final dividerX = size.width - actionWidth;
-  final outer = Path()..addRRect(RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(cornerRadius)));
-  final notches = Path()
-    ..addOval(Rect.fromCircle(center: Offset(dividerX, 0), radius: notchRadius))
-    ..addOval(Rect.fromCircle(center: Offset(dividerX, size.height), radius: notchRadius));
-  return Path.combine(PathOperation.difference, outer, notches);
 }

@@ -97,8 +97,8 @@ class AccountSecurityCard extends ConsumerWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(phoneMasked, style: _valueStyle),
-          const SizedBox(width: 5),
-          const Icon(Icons.drive_file_rename_outline, size: 16, color: _editIconColor),
+          //const SizedBox(width: 5),
+          //const Icon(Icons.drive_file_rename_outline, size: 16, color: _editIconColor),
         ],
       ),
     );
