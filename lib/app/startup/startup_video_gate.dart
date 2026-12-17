@@ -6,10 +6,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 import 'package:video_player/video_player.dart';
 
-import '../../app/theme/app_radius.dart';
-import '../../app/theme/app_spacing.dart';
 import '../../core/logging/app_logger.dart';
 import '../../core/storage/local_storage.dart';
 import '../../core/update/services/startup_video_update_service_stub.dart' if (dart.library.io) '../../core/update/services/startup_video_update_service.dart';
@@ -165,13 +164,18 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
     );
   }
 
-  /// 读取首页轮播图真实位置；无效（尺寸为空、超出屏幕）时返回默认计算值
-  Rect _resolveTargetRect(Size screenSize, double topPadding) {
+  /// 读取首页轮播图真实位置；无效（尺寸为空、超出屏幕）时返回与 HomeBanner 贴顶全宽、无圆角布局一致的兜底值
+  Rect _resolveTargetRect(Size screenSize) {
     final reported = ref.read(startupVideoProvider).bannerRect;
     final isValid = reported != null && reported.width >= 40 && reported.height >= 40 && reported.top >= 0 && reported.bottom <= screenSize.height + 1;
     if (isValid) return reported;
 
-    return Rect.fromLTWH(AppSpacing.compactPageMargin, topPadding + AppSpacing.sm, screenSize.width - AppSpacing.compactPageMargin * 2, 220.0);
+    // 与 HomeBanner 保持一致：贴顶全宽，展开态高度按设计稿 414:220 换算后的增量取 75%
+    const baseHeight = 220.0;
+    final isWide = screenSize.width >= DuoBreakpoints.medium || TwoPane.fits(context);
+    final proportionalHeight = screenSize.width * baseHeight / 414;
+    final height = isWide ? baseHeight + (proportionalHeight - baseHeight) * 0.75 : baseHeight;
+    return Rect.fromLTWH(0, 0, screenSize.width, height);
   }
 
   Future<String> _currentVideoMd5() async {
@@ -244,7 +248,7 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
     if (state.phase != StartupVideoPhase.fullScreen) return;
 
     // 收缩开始时锁定目标位置，动画过程中保持不变
-    _shrinkTarget = _resolveTargetRect(MediaQuery.sizeOf(context), MediaQuery.paddingOf(context).top);
+    _shrinkTarget = _resolveTargetRect(MediaQuery.sizeOf(context));
 
     ref.read(startupVideoProvider.notifier).triggerShrink();
     final shrinkAnim = _shrinkController;
@@ -338,7 +342,7 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
         final curvedAnim = Curves.linear.transform(animValue);
 
         // 轮播图 Rect：收缩开始后锁定；未开始时使用当前首页上报值或兜底值
-        final targetRect = _shrinkTarget ?? _resolveTargetRect(screenSize, topPadding);
+        final targetRect = _shrinkTarget ?? _resolveTargetRect(screenSize);
 
         // 核心位移逻辑：
         // 顶部 (currentTop)：从 0.0 微调过渡到 targetRect.top
@@ -350,7 +354,8 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
         final currentWidth = lerpDouble(screenSize.width, targetRect.width, curvedAnim)!;
         final currentHeight = (currentBottom - currentTop).clamp(1.0, screenSize.height);
 
-        final currentRadius = BorderRadius.circular(AppRadius.md * curvedAnim);
+        // 首页轮播图已去掉圆角，收缩后与原生 Banner 保持一致
+        const currentRadius = BorderRadius.zero;
         final bgOpacity = (1.0 - curvedAnim).clamp(0.0, 1.0);
 
         // 视频层在收缩末段透明销毁，露出下方原生 HomeBanner
