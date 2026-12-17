@@ -24,7 +24,14 @@ const double _kDuoColumnGap = 10;
 class CreditProductListPanel extends ConsumerStatefulWidget {
   final int activeCategoryId;
 
-  const CreditProductListPanel({super.key, this.activeCategoryId = 0});
+  /// 是否以嵌入模式使用（PagingListView shrinkWrap + 不滚动）。
+  /// 积分商城主页（NestedScrollView body）传 false：右侧列表独立滚动、侧边栏与分类条一起固定。
+  final bool shrinkWrap;
+
+  /// 点击左侧积分段后的回调（供外层重置滚动位置）
+  final ValueChanged<int>? onRangeTap;
+
+  const CreditProductListPanel({super.key, this.activeCategoryId = 0, this.shrinkWrap = true, this.onRangeTap});
 
   @override
   ConsumerState<CreditProductListPanel> createState() => _CreditProductListPanelState();
@@ -56,11 +63,12 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
   void _onRangeTap(int index) {
     setState(() => _activeIndex = index);
     ref.read(creditProductListProvider.notifier).setFilter(rangeLabel: kPointsRangeLabels[index], categoryId: widget.activeCategoryId);
+    widget.onRangeTap?.call(index);
   }
 
   @override
   Widget build(BuildContext context) {
-    // 注意：此 Widget 嵌套在外层可滚动视图内（PagingListView shrinkWrap + NeverScrollable）。
+    // 注意：shrinkWrap=true 时此 Widget 嵌套在外层可滚动视图内（PagingListView shrinkWrap + NeverScrollable）。
     // IntrinsicHeight 与 ListView/ShrinkWrappingViewport 不兼容，会触发 assertion 崩溃，
     // 原因是 ListView 的 ShrinkWrappingViewport 不支持计算 intrinsic 尺寸。
     //
@@ -68,11 +76,13 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
     // - Stack 底层放一个覆盖整个区域的侧边栏背景色 Container（宽度 120px）
     // - 上层叠放真实的 Row（侧边栏 + 商品列表）
     // - 右侧白色 Container 覆盖掉右侧部分的灰色背景，左侧灰色背景自然延伸到底部
+    // shrinkWrap=false（积分商城主页）时 Row 高度撑满 body，侧边栏随分类横条吸顶保持固定，只滚动右侧商品列表。
     // iPhone Duo 展开态与阔直板手机（如 Mate X8 展开，宽高比接近 1:1）显示右侧 2 列；
     // 普通狭长手机与折叠态保持单列横向卡片。列数需同时考虑阔直板，否则宽屏阔直板会退化成单列
     final isLoggedIn = ref.watch(sessionProvider) == SessionState.authenticated;
     final isDuoExpanded = TwoPane.fits(context);
     final showLoginPrompt = !isLoggedIn && _activeIndex == 0;
+    final scrollController = widget.shrinkWrap ? null : PrimaryScrollController.maybeOf(context);
 
     return Stack(
       children: [
@@ -80,7 +90,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
         Positioned(left: 0, top: 0, bottom: 0, width: 120, child: ColoredBox(color: AppColors.servicePageBackground)),
         // 上层：真实内容 Row
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: widget.shrinkWrap ? CrossAxisAlignment.start : CrossAxisAlignment.stretch,
           children: [
             // 左侧积分段侧边栏
             PointsCategorySidebar(activeIndex: _activeIndex, onCategoryTap: _onRangeTap),
@@ -145,8 +155,9 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                             final cellWidth = (constraints.maxWidth - _kDuoColumnGap) / 2;
                             return PagingListView<CreditProductItem>(
                               provider: creditProductListProvider,
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
+                              controller: scrollController,
+                              shrinkWrap: widget.shrinkWrap,
+                              physics: widget.shrinkWrap ? const NeverScrollableScrollPhysics() : null,
                               enablePullToRefresh: false,
                               emptyWidget: const AppEmpty(message: '暂无商品'),
                               // iPhone Duo 展开态与阔直板手机均显示 2 列；普通狭长手机保持单列
