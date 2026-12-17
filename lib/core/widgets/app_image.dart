@@ -144,6 +144,10 @@ class AppNetworkImage extends StatelessWidget {
         width: width,
         height: height,
         fit: fit,
+        // Web 端同样限制解码尺寸：超大图（如 17009px 宽）在 CanvasKit 下
+        // 会超过纹理上限导致白屏，按显示尺寸解码可避免。
+        cacheWidth: memCacheWidth,
+        cacheHeight: memCacheHeight,
         frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
           if (wasSynchronouslyLoaded || frame != null) return child;
           return defaultPlaceholder;
