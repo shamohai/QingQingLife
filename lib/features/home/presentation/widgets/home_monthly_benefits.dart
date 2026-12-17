@@ -155,48 +155,60 @@ class _BenefitSlot extends StatelessWidget {
 
     // 状态 1: isClaiming -> 按钮"处理中"
     // 状态 2: isClaimed 且 isSettlemented (当月已核销/已发货/已兑换):
-    //        - 当 itemIdInt == benefit.settlmentedPid: 显示 "已兑换" (浅橙底 + 橙字)
-    //        - 当 itemIdInt != benefit.settlmentedPid: 显示 "下月再来" (浅灰底 + 灰字)
+    //        - 当 itemIdInt == benefit.settlmentedPid: 显示 "已兑换" (暖橙渐变底 + 细描边 + 深橙字 + 勾选图标)
+    //        - 当 itemIdInt != benefit.settlmentedPid: 显示 "下月再来" (中性灰渐变底 + 细描边 + 深灰字)
     // 状态 3: isClaimed (当月已领取未兑换/未核销) -> 按钮"去兑换" (品牌橙)
     // 状态 4: !isClaimed (当月未领取) -> 按钮"领取" (品牌橙)
     final String buttonText;
     final Color buttonBgColor;
+    final List<Color>? buttonGradient;
     final Color buttonTextColor;
     final Color buttonBorderColor;
     final bool buttonDisabled;
+    final bool showCheckIcon;
 
     if (isClaiming) {
       buttonText = '处理中';
-      buttonBgColor = const Color(0xFFE5E6EB);
+      buttonBgColor = const Color(0xFFEBEDF0);
+      buttonGradient = null;
       buttonTextColor = const Color(0xFF86909C);
-      buttonBorderColor = Colors.transparent;
+      buttonBorderColor = const Color(0xFFDCDEE3);
       buttonDisabled = true;
+      showCheckIcon = false;
     } else if (isClaimed && isSettlemented) {
       final isRedeemedItem = (itemIdInt == benefit.settlmentedPid);
       if (isRedeemedItem) {
         buttonText = '已兑换';
-        buttonBgColor = const Color(0xFFFFE9C2);
-        buttonTextColor = const Color(0xFFD46B08);
-        buttonBorderColor = const Color(0xFFFFC978);
+        buttonBgColor = const Color(0xFFFFEBCB);
+        buttonGradient = const [Color(0xFFFFF6E5), Color(0xFFFFE8C2)];
+        buttonTextColor = const Color(0xFFB85C00);
+        buttonBorderColor = const Color(0xFFFFD08A);
+        showCheckIcon = true;
       } else {
         buttonText = '下月再来';
-        buttonBgColor = const Color(0xFFE5E6EB);
-        buttonTextColor = const Color(0xFF4E5969);
-        buttonBorderColor = const Color(0xFFD0D3DA);
+        buttonBgColor = const Color(0xFFEBEDF0);
+        buttonGradient = const [Color(0xFFF3F4F6), Color(0xFFE8EAEE)];
+        buttonTextColor = const Color(0xFF5C6370);
+        buttonBorderColor = const Color(0xFFDCDEE3);
+        showCheckIcon = false;
       }
       buttonDisabled = true;
     } else if (isClaimed) {
       buttonText = '去兑换';
       buttonBgColor = const Color(0xFFFB9126);
+      buttonGradient = null;
       buttonTextColor = Colors.white;
       buttonBorderColor = Colors.transparent;
       buttonDisabled = false;
+      showCheckIcon = false;
     } else {
       buttonText = '领取';
       buttonBgColor = const Color(0xFFFB9126);
+      buttonGradient = null;
       buttonTextColor = Colors.white;
       buttonBorderColor = Colors.transparent;
       buttonDisabled = false;
+      showCheckIcon = false;
     }
 
     return SizedBox(
@@ -229,14 +241,27 @@ class _BenefitSlot extends StatelessWidget {
               width: buttonWidth,
               height: 24,
               decoration: BoxDecoration(
-                color: buttonBgColor,
+                color: buttonGradient == null ? buttonBgColor : null,
+                gradient: buttonGradient == null ? null : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: buttonGradient),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: buttonBorderColor, width: 0.5),
+                border: Border.all(color: buttonBorderColor, width: buttonGradient == null ? 0 : 0.8),
               ),
               child: Center(
-                child: Text(
-                  buttonText,
-                  style: TextStyle(fontSize: 10, color: buttonTextColor, fontWeight: FontWeight.w600, height: 1.2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (showCheckIcon) ...[Icon(Icons.check_circle_rounded, size: 10, color: buttonTextColor), const SizedBox(width: 2)],
+                    Text(
+                      buttonText,
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: buttonTextColor,
+                        fontWeight: showCheckIcon ? FontWeight.w600 : FontWeight.w500,
+                        height: 1.1,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
