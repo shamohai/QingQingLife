@@ -349,60 +349,60 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
   }
 }
 
-            /// 右侧「联系客服」按钮：点击跳转微信企业客服小程序
-            class _ContactCustomerServiceButton extends StatefulWidget {
-              final String workWxMpPath;
+/// 右侧「联系客服」按钮：点击跳转微信企业客服小程序
+class _ContactCustomerServiceButton extends StatefulWidget {
+  final String workWxMpPath;
 
-              const _ContactCustomerServiceButton({required this.workWxMpPath});
+  const _ContactCustomerServiceButton({required this.workWxMpPath});
 
-              @override
-              State<_ContactCustomerServiceButton> createState() => _ContactCustomerServiceButtonState();
-            }
+  @override
+  State<_ContactCustomerServiceButton> createState() => _ContactCustomerServiceButtonState();
+}
 
-            class _ContactCustomerServiceButtonState extends State<_ContactCustomerServiceButton> {
-              bool _opening = false;
+class _ContactCustomerServiceButtonState extends State<_ContactCustomerServiceButton> {
+  bool _opening = false;
 
-              Future<void> _onTap() async {
-                if (_opening) return;
-                setState(() => _opening = true);
-                try {
-                  await launchMiniProgramPath(
-                    context,
-                    path: widget.workWxMpPath,
-                    serviceName: '微信客服',
-                  );
-                } finally {
-                  if (mounted) setState(() => _opening = false);
-                }
-              }
+  Future<void> _onTap() async {
+    if (_opening) return;
+    setState(() => _opening = true);
+    try {
+      await launchMiniProgramPath(
+        context,
+        path: widget.workWxMpPath,
+        serviceName: '微信客服',
+      );
+    } finally {
+      if (mounted) setState(() => _opening = false);
+    }
+  }
 
-              @override
-              Widget build(BuildContext context) {
-                return SizedBox(
-                  child: FilledButton(
-                    onPressed: _opening ? null : _onTap,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppColors.serviceProjectBlue,
-                      foregroundColor: Colors.white,
-                      disabledBackgroundColor: AppColors.serviceProjectBlue,
-                      disabledForegroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
-                    ),
-                    child: _opening
-                        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : const Text('联系客服'),
-                  ),
-                );
-              }
-            }
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      child: FilledButton(
+        onPressed: _opening ? null : _onTap,
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.serviceProjectBlue,
+          foregroundColor: Colors.white,
+          disabledBackgroundColor: AppColors.serviceProjectBlue,
+          disabledForegroundColor: Colors.white,
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+          minimumSize: Size.zero,
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
+        ),
+        child: _opening
+            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+            : const Text('联系客服'),
+      ),
+    );
+  }
+}
 
-            /// 拨打电话
-            Future<void> _launchPhone(String phone) async {
-              final uri = Uri(scheme: 'tel', path: phone.trim());
-              if (await canLaunchUrl(uri)) {
-                await launchUrl(uri);
-              }
-            }
+/// 拨打电话
+Future<void> _launchPhone(String phone) async {
+  final uri = Uri(scheme: 'tel', path: phone.trim());
+  if (await canLaunchUrl(uri)) {
+    await launchUrl(uri);
+  }
+}

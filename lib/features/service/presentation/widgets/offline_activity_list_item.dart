@@ -97,7 +97,7 @@ class OfflineActivityListItem extends StatelessWidget {
                   Row(
                     children: [
                       const Icon(Icons.access_time, size: 18, color: Colors.black),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 5),
                       Expanded(
                         child: Text(
                           item.dateRangeDisplay,
@@ -113,7 +113,7 @@ class OfflineActivityListItem extends StatelessWidget {
                   Row(
                     children: [
                       const Icon(Icons.account_circle_outlined, size: 18, color: Colors.black),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 5),
                       Expanded(
                         child: Text(
                           item.limitations,
@@ -128,12 +128,12 @@ class OfflineActivityListItem extends StatelessWidget {
                 // 状态行：状态 + 右侧报名按钮
                 Row(
                   children: [
-                    const Icon(Icons.flag_outlined, size: 18, color: Colors.black),
-                    const SizedBox(width: 10),
-                    Text(
-                      _getStatusText(),
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: _getStatusColor(), height: 1.43),
-                    ),
+                    // const Icon(Icons.flag_outlined, size: 18, color: Colors.black),
+                    // const SizedBox(width: 5),
+                    // Text(
+                    //   _getStatusText(),
+                    //   style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: _getStatusColor(), height: 1.43),
+                    // ),
                     const Spacer(),
                     // 报名按钮：固定 78x31，红色描边
                     SizedBox(

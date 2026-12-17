@@ -31,6 +31,9 @@ class OfflineActivityItem {
   /// 头图 URL
   final String postUrl;
 
+  /// 已报名人数
+  final int signupUserCount;
+
   const OfflineActivityItem({
     required this.activityId,
     required this.title,
@@ -41,6 +44,7 @@ class OfflineActivityItem {
     required this.status,
     required this.isSignup,
     required this.postUrl,
+    required this.signupUserCount,
   });
 
   factory OfflineActivityItem.fromJson(Map<String, dynamic> json) {
@@ -54,6 +58,7 @@ class OfflineActivityItem {
       status: (json['status'] as num?)?.toInt() ?? 0,
       isSignup: json['issignup'] as bool? ?? false,
       postUrl: json['posturl'] as String? ?? '',
+      signupUserCount: (json['signupusercount'] as num?)?.toInt() ?? 0,
     );
   }
 
