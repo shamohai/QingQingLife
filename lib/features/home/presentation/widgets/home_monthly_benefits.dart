@@ -162,34 +162,40 @@ class _BenefitSlot extends StatelessWidget {
     final String buttonText;
     final Color buttonBgColor;
     final Color buttonTextColor;
+    final Color buttonBorderColor;
     final bool buttonDisabled;
 
     if (isClaiming) {
       buttonText = '处理中';
       buttonBgColor = const Color(0xFFE5E6EB);
       buttonTextColor = const Color(0xFF86909C);
+      buttonBorderColor = Colors.transparent;
       buttonDisabled = true;
     } else if (isClaimed && isSettlemented) {
       final isRedeemedItem = (itemIdInt == benefit.settlmentedPid);
       if (isRedeemedItem) {
         buttonText = '已兑换';
-        buttonBgColor = const Color(0xFFFFF2E8);
-        buttonTextColor = const Color(0xFFFA8C16);
+        buttonBgColor = const Color(0xFFFFE9C2);
+        buttonTextColor = const Color(0xFFD46B08);
+        buttonBorderColor = const Color(0xFFFFC978);
       } else {
         buttonText = '下月再来';
-        buttonBgColor = const Color(0xFFF2F3F5);
-        buttonTextColor = const Color(0xFF86909C);
+        buttonBgColor = const Color(0xFFE5E6EB);
+        buttonTextColor = const Color(0xFF4E5969);
+        buttonBorderColor = const Color(0xFFD0D3DA);
       }
       buttonDisabled = true;
     } else if (isClaimed) {
       buttonText = '去兑换';
       buttonBgColor = const Color(0xFFFB9126);
       buttonTextColor = Colors.white;
+      buttonBorderColor = Colors.transparent;
       buttonDisabled = false;
     } else {
       buttonText = '领取';
       buttonBgColor = const Color(0xFFFB9126);
       buttonTextColor = Colors.white;
+      buttonBorderColor = Colors.transparent;
       buttonDisabled = false;
     }
 
@@ -222,11 +228,15 @@ class _BenefitSlot extends StatelessWidget {
             child: Container(
               width: buttonWidth,
               height: 24,
-              decoration: BoxDecoration(color: buttonBgColor, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(
+                color: buttonBgColor,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: buttonBorderColor, width: 0.5),
+              ),
               child: Center(
                 child: Text(
                   buttonText,
-                  style: TextStyle(fontSize: 10, color: buttonTextColor, fontWeight: FontWeight.w500),
+                  style: TextStyle(fontSize: 10, color: buttonTextColor, fontWeight: FontWeight.w600, height: 1.2),
                 ),
               ),
             ),
