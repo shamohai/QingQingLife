@@ -33,6 +33,21 @@ class CheckUpdateClient {
     return request;
   }
 
+  /// 从 CheckUpdate 响应中提取服务端下发的热更新构建号（`hotfixversion.buildnumber`）
+  ///
+  /// 仅当 `hotfixversion.ishotfix == true` 且 `buildnumber > 0` 时返回，否则返回 null。
+  static int? hotfixBuildNumber(Map<String, dynamic>? data) {
+    final hotfix = data?['hotfixversion'];
+    if (hotfix is! Map || hotfix['ishotfix'] != true) return null;
+    final buildNumber = (hotfix['buildnumber'] as num?)?.toInt() ?? 0;
+    return buildNumber > 0 ? buildNumber : null;
+  }
+
+  /// 记录本地已应用的热更新构建号，下一次请求作为 `hotfixversion` 上报
+  static Future<void> saveHotfixVersion(LocalStorage storage, int buildNumber) {
+    return storage.putString(hotfixVersionKey, '$buildNumber');
+  }
+
   static Future<Map<String, dynamic>?> _request(ApiClient apiClient, LocalStorage storage) async {
     try {
       final localHotfixVersion = int.tryParse(await storage.getString(hotfixVersionKey) ?? '') ?? 0;
