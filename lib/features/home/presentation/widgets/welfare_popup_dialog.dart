@@ -21,12 +21,10 @@ class WelfarePopupDialog extends StatelessWidget {
   const WelfarePopupDialog({super.key, required this.welfareList});
 
   void _onItemTap(BuildContext context, WelfareItem item) {
+    // 先取到 router 再关闭弹窗：pop 后弹窗 context 会被移除，不能再依赖它查找路由
+    final router = GoRouter.of(context);
     Navigator.of(context).pop();
-    if (item.welfareType == 2) {
-      context.push(RouteNames.pointsDetail);
-    } else {
-      context.push(RouteNames.coupons);
-    }
+    router.push(item.welfareType == 2 ? RouteNames.pointsDetail : RouteNames.coupons);
   }
 
   @override
@@ -44,13 +42,7 @@ class WelfarePopupDialog extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.15), blurRadius: 16, offset: const Offset(0, 8))],
             ),
             clipBehavior: Clip.antiAlias,
             child: Column(
@@ -63,10 +55,7 @@ class WelfarePopupDialog extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(
-                      minHeight: 140,
-                      maxHeight: 280,
-                    ),
+                    constraints: const BoxConstraints(minHeight: 140, maxHeight: 280),
                     child: welfareList.isEmpty
                         ? const SizedBox.shrink()
                         : ListView.separated(
@@ -97,11 +86,7 @@ class WelfarePopupDialog extends StatelessWidget {
                 color: Colors.white.withValues(alpha: 0.9),
                 border: Border.all(color: Colors.white, width: 1.5),
               ),
-              child: const Icon(
-                Icons.close_rounded,
-                size: 20,
-                color: AppColors.onSurface,
-              ),
+              child: const Icon(Icons.close_rounded, size: 20, color: AppColors.onSurface),
             ),
           ),
         ],
@@ -115,14 +100,7 @@ class WelfarePopupDialog extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF1E52E8),
-            Color(0xFF3B72FF),
-          ],
-        ),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1E52E8), Color(0xFF3B72FF)]),
       ),
       child: Stack(
         alignment: Alignment.center,
@@ -133,31 +111,19 @@ class WelfarePopupDialog extends StatelessWidget {
             child: Container(
               width: 80,
               height: 80,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.1),
-              ),
+              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.1)),
             ),
           ),
           Column(
             children: const [
               Text(
                 '您的权益  我的心意',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: 1.2,
-                ),
+                style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold, letterSpacing: 1.2),
               ),
               SizedBox(height: 4),
               Text(
                 '— 恭喜获得专属福利 —',
-                style: TextStyle(
-                  color: Color(0xFFFFE3B3),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: TextStyle(color: Color(0xFFFFE3B3), fontSize: 13, fontWeight: FontWeight.w500),
               ),
             ],
           ),
@@ -190,11 +156,7 @@ class WelfarePopupDialog extends StatelessWidget {
                     ? AppNetworkImage(url: item.imgUrl!, fit: BoxFit.cover)
                     : Container(
                         color: AppColors.primary.withValues(alpha: 0.1),
-                        child: Icon(
-                          item.welfareType == 2 ? Icons.stars_rounded : Icons.card_giftcard_rounded,
-                          color: AppColors.primary,
-                          size: 26,
-                        ),
+                        child: Icon(item.welfareType == 2 ? Icons.stars_rounded : Icons.card_giftcard_rounded, color: AppColors.primary, size: 26),
                       ),
               ),
             ),
@@ -206,11 +168,7 @@ class WelfarePopupDialog extends StatelessWidget {
                 children: [
                   Text(
                     item.welfareName.isEmpty ? (item.welfareType == 2 ? '积分奖励' : '福利卡券') : item.welfareName,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.onSurface,
-                    ),
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.onSurface),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -218,10 +176,7 @@ class WelfarePopupDialog extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       item.desc!,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.onSurfaceVariant,
-                      ),
+                      style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -234,25 +189,14 @@ class WelfarePopupDialog extends StatelessWidget {
             if (item.count > 0)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: AppColors.secondary.withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
+                decoration: BoxDecoration(color: AppColors.secondary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(10)),
                 child: Text(
                   'x${item.count}',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.secondary,
-                  ),
+                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.secondary),
                 ),
               ),
             const SizedBox(width: 4),
-            const Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: AppColors.onSurfaceVariant,
-            ),
+            const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.onSurfaceVariant),
           ],
         ),
       ),

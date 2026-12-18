@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/network/providers.dart';
 import '../../core/providers/session_provider.dart';
 import '../../features/cart/presentation/providers/cart_page_provider.dart';
 import '../../features/home/presentation/providers/home_monthly_benefit_state_providers.dart';
 import '../../features/home/presentation/providers/home_static_data_provider.dart';
+import '../../features/home/presentation/providers/home_welfare_provider.dart';
 import '../../features/member/presentation/providers/coupon_list_provider.dart';
 import '../../features/member/presentation/providers/integrated_coupon_list_provider.dart';
 import '../../features/member/presentation/providers/locked_red_packet_provider.dart';
@@ -58,13 +62,24 @@ final userSessionCleanupProvider = Provider<void>((ref) {
 
     if (sessionEnded) {
       _invalidateUserScopedProviders(ref);
+      unawaited(_clearHomeWelfareFetchDate(ref));
     } else if (sessionStarted) {
       // 登录时也要清理账号维度缓存，确保服务预约、挚友会、线下活动、购酒享服务等
       // 按新账号重新拉取数据（logout 时已清理，但 keepAlive 的 Provider 可能残留 error/empty 状态）
-      _invalidateUserScopedProviders(ref);
+      // 福利拉取时间必须先清掉再刷新首页接口（首页接口会触发福利检查），否则新账号会带上旧账号的 lastfetchdate
+      unawaited(_resetForNewSession(ref));
     }
   });
 });
+
+Future<void> _clearHomeWelfareFetchDate(Ref ref) {
+  return ref.read(localStorageProvider).remove(welfareLastFetchDateStorageKey);
+}
+
+Future<void> _resetForNewSession(Ref ref) async {
+  await _clearHomeWelfareFetchDate(ref);
+  _invalidateUserScopedProviders(ref);
+}
 
 /// 首页与账号相关的状态：每月权益数据 + 当月领取状态。
 ///
@@ -113,4 +128,5 @@ void _invalidateUserScopedProviders(Ref ref) {
 
   // 首页（每月权益等与账号相关，退出后重新请求 gethomeinfo）
   _invalidateHomeUserBenefits(ref);
+  ref.invalidate(homeWelfarePopupProvider);
 }

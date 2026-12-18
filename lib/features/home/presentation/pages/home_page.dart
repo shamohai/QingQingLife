@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:qingqinglife/app/router/route_location.dart';
+import 'package:qingqinglife/app/router/route_names.dart';
 import 'package:qingqinglife/app/theme/app_spacing.dart';
 import 'package:qingqinglife/core/widgets/foldable_hinge_avoidance.dart';
 import 'package:qingqinglife/features/points/mall/presentation/widgets/points_floating_buttons.dart';
@@ -18,23 +21,51 @@ import '../../data/providers/home_carousel_provider.dart';
 import '../providers/home_paging_providers.dart';
 import '../providers/home_static_data_provider.dart';
 import '../providers/home_welfare_provider.dart';
+import '../widgets/welfare_popup_dialog.dart';
 import '../providers/home_monthly_benefit_state_providers.dart';
 import '../providers/monthly_benefit_actions_provider.dart';
 import '../../../../app/theme/app_colors.dart';
 
-class HomePage extends ConsumerWidget {
+class HomePage extends ConsumerStatefulWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.listen<AsyncValue<HomeStaticData>>(
-      homeStaticDataProvider,
-      (previous, next) {
-        if (next is AsyncData && next.value != null) {
-          ref.read(homeWelfareServiceProvider).checkWelfareOnHomeLoaded(context);
-        }
-      },
-    );
+  ConsumerState<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends ConsumerState<HomePage> {
+  bool _welfareDialogShowing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _showPendingWelfareIfHome());
+  }
+
+  /// 仅在当前确实停留在首页时展示福利弹窗。
+  ///
+  /// HomePage 在 Tab 壳层中常驻，切到其他 Tab 或从首页进入二级页面后仍然 mounted，
+  /// 因此不能只看 mounted；也不满足首页条件时直接丢弃，避免离开后延迟弹出。
+  Future<void> _showPendingWelfareIfHome() async {
+    if (!mounted) return;
+    final pending = ref.read(homeWelfarePopupProvider.notifier).takePending();
+    if (pending.isEmpty || _welfareDialogShowing) return;
+    if (RouteLocation.currentLocation(GoRouter.of(context)) != RouteNames.home) return;
+
+    _welfareDialogShowing = true;
+    try {
+      await showWelfarePopupDialog(context, pending);
+    } finally {
+      _welfareDialogShowing = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(homeWelfarePopupProvider, (previous, next) {
+      if (next.isEmpty) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _showPendingWelfareIfHome());
+    });
 
     final staticDataAsync = ref.watch(homeStaticDataProvider);
     final carouselAsync = ref.watch(homeCarouselProvider);
