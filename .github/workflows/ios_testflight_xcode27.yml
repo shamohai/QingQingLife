@@ -41,10 +41,18 @@ jobs:
           cd ios
           pod install --repo-update
 
-      - name: Select Xcode 27.2
-        # xcode-27 镜像预装 Xcode 27.0/27.1/27.2（iOS 27 SDK），显式指定 27.2
+      - name: Select Xcode 27
+        # xcode-27 镜像预装多个 Xcode 27.x（iOS 27 SDK），镜像更新会轮换版本
+        # 自动选择已安装的最新 Xcode 27.x，避免写死路径在版本被移除后失效
         run: |
-          sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+          XCODE_APP=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | grep -E '/Xcode_27(\.[0-9]+)*\.app$' | sort -V | tail -n 1)
+          if [ -z "$XCODE_APP" ]; then
+            echo "::error::xcode-27 镜像中未找到 Xcode 27，已安装版本："
+            ls -d /Applications/Xcode*.app || true
+            exit 1
+          fi
+          echo "Using $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP/Contents/Developer"
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
