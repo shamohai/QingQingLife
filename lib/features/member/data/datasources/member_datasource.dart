@@ -18,6 +18,7 @@ import '../models/member_authority_model.dart';
 import '../models/member_rank_models.dart';
 import '../models/member_sign_in_models.dart';
 import '../models/service_coupon_model.dart';
+import '../models/welfare_list_model.dart';
 
 /// 统一会员数据源（实现 MemberRepository 与 MemberSignInRepository 接口）
 /// 接口请求结果原样返回；尚未提供后端接口的方法返回 [ApiResponse.error]。
@@ -175,6 +176,18 @@ class MemberDataSource implements MemberRepository, MemberSignInRepository {
       '/api/promotion/availablewelfarelist',
       data: <String, dynamic>{'cardonly': cardOnly},
       fromJson: (dynamic json) => AvailableWelfareListResult.fromJson(json as Map<String, dynamic>),
+    );
+  }
+
+  @override
+  Future<ApiResponse<WelfareListResult>> getWelfareList({int status = 1, String? lastFetchDate}) {
+    return _post<WelfareListResult>(
+      '/api/promotion/getwelfarelist',
+      data: <String, dynamic>{
+        'status': status,
+        'lastfetchdate': lastFetchDate ?? '',
+      },
+      fromJson: (dynamic json) => WelfareListResult.fromJson(json as Map<String, dynamic>),
     );
   }
 

@@ -17,6 +17,7 @@ import '../widgets/home_bottom_recommend_section.dart';
 import '../../data/providers/home_carousel_provider.dart';
 import '../providers/home_paging_providers.dart';
 import '../providers/home_static_data_provider.dart';
+import '../providers/home_welfare_provider.dart';
 import '../providers/home_monthly_benefit_state_providers.dart';
 import '../providers/monthly_benefit_actions_provider.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -26,6 +27,15 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen<AsyncValue<HomeStaticData>>(
+      homeStaticDataProvider,
+      (previous, next) {
+        if (next is AsyncData && next.value != null) {
+          ref.read(homeWelfareServiceProvider).checkWelfareOnHomeLoaded(context);
+        }
+      },
+    );
+
     final staticDataAsync = ref.watch(homeStaticDataProvider);
     final carouselAsync = ref.watch(homeCarouselProvider);
 

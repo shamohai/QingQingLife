@@ -9,6 +9,7 @@ import '../../data/models/coupon_group_model.dart';
 import '../../data/models/integrated_coupon_model.dart';
 import '../../data/models/service_coupon_model.dart';
 import '../../data/models/member_rank_models.dart';
+import '../../data/models/welfare_list_model.dart';
 import '../../../../core/network/api_response.dart';
 
 /// 会员仓库接口
@@ -50,6 +51,9 @@ abstract class MemberRepository {
 
   /// 获取可用福利列表（真实接口：POST /api/promotion/availablewelfarelist）
   Future<ApiResponse<AvailableWelfareListResult>> getAvailableWelfareList({required bool cardOnly});
+
+  /// 一键领取福利列表（真实接口：POST /api/promotion/getwelfarelist）
+  Future<ApiResponse<WelfareListResult>> getWelfareList({int status = 1, String? lastFetchDate});
 
   /// 发起会员待解锁红包分享（真实接口：POST /api/promotion/cashcoupons/begincashcouponshare）。
   Future<ApiResponse<BeginCashCouponShareResult>> beginCashCouponShare({required int userServiceId, required int cashCouponConfigId});
