@@ -51,16 +51,9 @@ class ApiClient {
   }
 
   /// 发起 POST 请求
-  Future<ApiResponse<T>> post<T>(
-    String path, {
-    dynamic data,
-    Map<String, dynamic>? queryParameters,
-    T Function(dynamic)? fromJson,
-    Options? options,
-    bool includeDataTag = false,
-  }) async {
+  Future<ApiResponse<T>> post<T>(String path, {dynamic data, Map<String, dynamic>? queryParameters, T Function(dynamic)? fromJson, Options? options}) async {
     final response = await dio.post(path, data: data, queryParameters: queryParameters, options: options);
-    return _parse<T>(response, fromJson, includeDataTag: includeDataTag);
+    return _parse<T>(response, fromJson);
   }
 
   /// 发起 PUT 请求
@@ -76,9 +69,9 @@ class ApiClient {
   }
 
   /// 解析响应为标准 ApiResponse
-  ApiResponse<T> _parse<T>(Response<dynamic> response, T Function(dynamic)? fromJson, {bool includeDataTag = false}) {
+  ApiResponse<T> _parse<T>(Response<dynamic> response, T Function(dynamic)? fromJson) {
     final body = response.data as Map<String, dynamic>? ?? {};
-    final parsed = ApiResponse.fromJson(body, fromJson, includeDataTag: includeDataTag);
+    final parsed = ApiResponse.fromJson(body, fromJson);
     // 业务码 107 说明本地 token 已被服务端判定失效：与 401 一样上报会话层，
     // 清理本地凭证并由路由守卫带回登录页（回跳地址由守卫的 from 参数保存）。
     // 回调内部自带状态判断与去重，重复上报不会重复清理。

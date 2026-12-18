@@ -27,8 +27,8 @@ class MemberDataSource implements MemberRepository, MemberSignInRepository {
 
   MemberDataSource({required this.apiClient});
 
-  Future<ApiResponse<T>> _post<T>(String path, {dynamic data, T Function(dynamic)? fromJson, bool includeDataTag = false}) {
-    return apiClient.post<T>(path, data: data, fromJson: fromJson, includeDataTag: includeDataTag);
+  Future<ApiResponse<T>> _post<T>(String path, {dynamic data, T Function(dynamic)? fromJson}) {
+    return apiClient.post<T>(path, data: data, fromJson: fromJson);
   }
 
   // ── 会员等级 ──────────────────────────────────────────────────────────────
@@ -188,7 +188,6 @@ class MemberDataSource implements MemberRepository, MemberSignInRepository {
         // 首次没有本地记录时传 null（接口约定）
         'lastfetchdate': lastFetchDate,
       },
-      includeDataTag: true,
       fromJson: (dynamic json) => WelfareListResult.fromJson(json as Map<String, dynamic>),
     );
   }

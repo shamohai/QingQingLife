@@ -20,11 +20,7 @@ class ApiResponse<T> {
   const ApiResponse({required this.code, required this.message, this.data, required this.success});
 
   /// 从后端 JSON 构建，自动适配两种响应格式
-  ///
-  /// [includeDataTag] 为 true 时，扁平响应中的 `datatag` 会保留在传给 [fromJsonT]
-  /// 的数据中。默认剔除，避免只含 `datatag` 的空响应被误判为有业务数据；
-  /// 需要把 `datatag` 作为接口参数回传的接口（如 getwelfarelist）可显式开启。
-  factory ApiResponse.fromJson(Map<String, dynamic> json, T Function(dynamic)? fromJsonT, {bool includeDataTag = false}) {
+  factory ApiResponse.fromJson(Map<String, dynamic> json, T Function(dynamic)? fromJsonT) {
     // 优先检查标准格式：code / message
     final intCode = json['code'] as int?;
     final intResult = json['result'] as int?;
@@ -44,9 +40,6 @@ class ApiResponse<T> {
       final dataFields = json.entries
           .where((e) => e.key != 'result' && e.key != 'descr' && e.key != 'datatag' && e.key != 'code' && e.key != 'message')
           .fold(<String, dynamic>{}, (map, e) => map..[e.key] = e.value);
-      if (includeDataTag && json.containsKey('datatag')) {
-        dataFields['datatag'] = json['datatag'];
-      }
       if (dataFields.isNotEmpty) {
         data = fromJsonT(dataFields);
       }

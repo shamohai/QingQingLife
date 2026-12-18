@@ -29,15 +29,10 @@ class WelfareItem {
 class WelfareListResult {
   final List<WelfareItem> welfareList;
   final int totalCount;
-  final String? dataTag;
 
-  const WelfareListResult({required this.welfareList, this.totalCount = 0, this.dataTag});
+  const WelfareListResult({required this.welfareList, this.totalCount = 0});
 
   factory WelfareListResult.fromJson(Map<String, dynamic> json) {
-    return WelfareListResult(
-      welfareList: asList(json['welfarelist'], WelfareItem.fromJson),
-      totalCount: asInt(json['totalcount']),
-      dataTag: json['datatag'] as String?,
-    );
+    return WelfareListResult(welfareList: asList(json['welfarelist'], WelfareItem.fromJson), totalCount: asInt(json['totalcount']));
   }
 }

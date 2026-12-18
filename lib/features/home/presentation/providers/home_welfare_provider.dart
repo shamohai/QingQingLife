@@ -1,9 +1,9 @@
-import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/providers.dart';
 import '../../../../core/providers/repository_providers.dart';
 import '../../../../core/providers/session_provider.dart';
+import '../../../../core/utils/app_date_format.dart';
 import '../../../member/data/models/welfare_list_model.dart';
 
 /// 上次拉取福利列表的时间（接口字段 lastfetchdate）在本地存储中的 key。
@@ -76,6 +76,8 @@ class HomeWelfareService {
 
     // 首次没有本地记录时传 null，由接口按全量处理
     final lastFetchDate = await localStorage.getString(welfareLastFetchDateStorageKey);
+    // 记录本次拉取时间：下次请求作为 lastfetchdate 回传，避免每次全量查询
+    final fetchTime = DateTime.now();
     final response = await memberRepository.getWelfareList(status: 1, lastFetchDate: lastFetchDate);
 
     // 请求期间可能已退出登录，此时不能再写入账号维度的拉取时间或弹窗
@@ -83,10 +85,8 @@ class HomeWelfareService {
     if (!response.success || response.data == null) return;
 
     final result = response.data!;
-    // 无数据时接口返回 datatag 为空串，保留本地已有记录
-    if (result.dataTag != null && result.dataTag!.isNotEmpty) {
-      await localStorage.putString(welfareLastFetchDateStorageKey, result.dataTag!);
-    }
+    // 无论本次是否返回福利数据都要保存拉取时间；web 端由 LocalStorage(SharedPreferences) 持久化到浏览器 localStorage
+    await localStorage.putString(welfareLastFetchDateStorageKey, AppDateFormat.dateTimeSeconds(fetchTime));
     if (result.welfareList.isNotEmpty) {
       ref.read(homeWelfarePopupProvider.notifier).publish(result.welfareList);
     }
