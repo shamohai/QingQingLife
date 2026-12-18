@@ -119,7 +119,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                                     fit: BoxFit.contain,
                                     errorBuilder: (_, _, _) => const Icon(Icons.inbox_outlined, size: 48, color: Colors.grey),
                                   ),
-                                  const SizedBox(height: 4),
+                                  //const SizedBox(height: 4),
                                   const Text(
                                     '没有可兑换商品',
                                     style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF1D1D1F)),
