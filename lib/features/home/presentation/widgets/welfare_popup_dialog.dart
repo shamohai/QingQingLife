@@ -21,10 +21,8 @@ class WelfarePopupDialog extends StatelessWidget {
   const WelfarePopupDialog({super.key, required this.welfareList});
 
   void _onItemTap(BuildContext context, WelfareItem item) {
-    // 先取到 router 再关闭弹窗：pop 后弹窗 context 会被移除，不能再依赖它查找路由
-    final router = GoRouter.of(context);
-    Navigator.of(context).pop();
-    router.push(item.welfareType == 2 ? RouteNames.pointsDetail : RouteNames.coupons);
+    // 只跳转、不关闭弹窗：与淘宝 88VIP 一致，从目标页返回首页后弹窗仍在，可继续点击或手动关闭
+    GoRouter.of(context).push(item.welfareType == 2 ? RouteNames.pointsDetail : RouteNames.coupons);
   }
 
   @override
