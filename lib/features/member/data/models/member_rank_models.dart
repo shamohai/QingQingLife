@@ -361,16 +361,6 @@ class SysServiceItem {
   }
 }
 
-/// 已核销的月度权益产品 id 来自接口字段 monthlyservicesettlementedpid。
-///
-/// 兼容历史/异常下发：若 id 直接放在 monthlyservicesettlemented 上也按 id 读取；
-/// 该字段在未核销时是布尔 false，一律按「无值」处理，
-/// 避免 asIntOrNull 对 bool 的强转报错。
-int? _settlementedProductIdFromJson(dynamic value) {
-  if (value is bool) return null;
-  return asIntOrNull(value);
-}
-
 /// 获取等级对应权益明细 响应
 ///
 /// 接口：POST /api/sys/app/getrankdetail
@@ -381,8 +371,7 @@ class GetRankDetailResp {
   /// 用户已领取的月度权益 id；未领取时为 null
   final int? monthlyuserserviceid;
 
-  /// 已核销的月度权益产品 id。
-  /// 来自接口字段 monthlyservicesettlementedpid（兼容旧字段 monthlyservicesettlemented）。
+  /// 已核销的月度权益产品 id，来自接口字段 monthlyservicesettlementedpid。
   /// 无值时代表本月权益未使用；有值时代表已核销，值为已核销权益的产品 id。
   final int? monthlyservicesettlemented;
 
@@ -412,7 +401,12 @@ class GetRankDetailResp {
     return GetRankDetailResp(
       monthlyserviceid: asIntOrNull(json['monthlyserviceid']),
       monthlyuserserviceid: asIntOrNull(json['monthlyuserserviceid']),
-      monthlyservicesettlemented: _settlementedProductIdFromJson(json['monthlyservicesettlementedpid'] ?? json['monthlyservicesettlemented']),
+      // 接口在未核销时 monthlyservicesettlementedpid 会下发布尔 false，按「无值」处理，
+      // 避免 asIntOrNull 对 bool 强转抛错导致整条等级明细解析失败。
+      monthlyservicesettlemented: switch (json['monthlyservicesettlementedpid']) {
+        final value? when value is! bool => asIntOrNull(value),
+        _ => null,
+      },
       monthlyproductlist: asList(json['monthlyproductlist'], ServiceProductItem.fromJson),
       rankbaseinfo: json['rankbaseinfo'] == null ? null : RankBaseInfo.fromJson(json['rankbaseinfo'] as Map<String, dynamic>),
       services: asList(json['services'], SysServiceItem.fromJson),

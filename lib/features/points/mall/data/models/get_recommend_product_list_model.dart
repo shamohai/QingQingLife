@@ -4,6 +4,8 @@
 /// 用于积分商城热门兑换商品加载。
 library;
 
+import '../../../../../core/utils/json_value.dart';
+
 /// 商品类型，对应后端 BrnMall.Core.ProductType 枚举。
 ///
 /// 来源：http://10.1.1.52:8082/doc/ApiDocumentation.aspx?enum=1&id=BrnMall.Core.ProductType
@@ -50,9 +52,9 @@ enum CreditProductType {
   const CreditProductType(this.value);
   final int value;
 
-  /// 从 JSON 字符串/整数解析，未知值返回 null
+  /// 从 JSON 整数解析，未知值回落到 [ordinary]。
   factory CreditProductType.fromJson(dynamic json) {
-    final int? v = json is int ? json : (json as num?)?.toInt();
+    final v = (json as num?)?.toInt();
     return _byValue[v] ?? CreditProductType.ordinary;
   }
 
@@ -98,20 +100,20 @@ class CreditMallProduct {
 
   factory CreditMallProduct.fromJson(Map<String, dynamic> json) {
     return CreditMallProduct(
-      productId: (json['productid'] as num?)?.toInt() ?? 0,
+      productId: asInt(json['productid']),
       productType: CreditProductType.fromJson(json['producttype']),
-      productName: json['productname'] as String? ?? '',
+      productName: asString(json['productname']),
       productSn: json['productsn'] as String?,
-      imgUrl: json['imgurl'] as String? ?? '',
-      price: (json['price'] as num?)?.toDouble() ?? 0.0,
-      marketPrice: (json['marketprice'] as num?)?.toDouble() ?? 0.0,
-      creditPrice: (json['creditprice'] as num?)?.toInt() ?? 0,
-      prepaidPrice: (json['prepaidprice'] as num?)?.toInt() ?? 0,
+      imgUrl: asString(json['imgurl']),
+      price: asDouble(json['price']),
+      marketPrice: asDouble(json['marketprice']),
+      creditPrice: asInt(json['creditprice']),
+      prepaidPrice: asInt(json['prepaidprice']),
       saleUnit: json['saleunit'] as String?,
-      praise: (json['praise'] as num?)?.toInt() ?? 0,
-      commentCount: (json['commentcount'] as num?)?.toInt() ?? 0,
-      storeId: (json['storeid'] as num?)?.toInt() ?? 0,
-      isCredit: json['iscredit'] == true || json['iscredit'] == 1 || json['iscredit'] == 'true',
+      praise: asInt(json['praise']),
+      commentCount: asInt(json['commentcount']),
+      storeId: asInt(json['storeid']),
+      isCredit: asBool(json['iscredit']),
     );
   }
 }

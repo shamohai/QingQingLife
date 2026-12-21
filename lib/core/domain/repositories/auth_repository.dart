@@ -1,4 +1,5 @@
 import '../../network/api_response.dart';
+import '../../utils/json_value.dart';
 
 /// 短信业务类型，与后端 `SmsType` 枚举值对应。
 enum SmsType {
@@ -110,48 +111,57 @@ class UserInfo {
   });
 
   factory UserInfo.fromJson(Map<String, dynamic> json) {
-    final baseProfile = _map(json['baseprofile']);
-    final rankInfo = _map(json['rankinfo']);
-    final source = baseProfile.isNotEmpty || rankInfo.isNotEmpty ? baseProfile : json;
-    final rankSource = rankInfo.isNotEmpty ? rankInfo : json;
-    // address 位于 getmyprofile 响应顶层，baseprofile 内没有该字段
-    final address = _string(json['address'] ?? source['address']).trim();
+    final baseProfile = json['baseprofile'] as Map<String, dynamic>?;
+    final rankInfo = json['rankinfo'] as Map<String, dynamic>?;
+    // getmyprofile 返回 baseprofile / rankinfo 嵌套结构；登录接口返回扁平字段。
+    if ((baseProfile?.isNotEmpty ?? false) || (rankInfo?.isNotEmpty ?? false)) {
+      return UserInfo._fromProfileJson(json, baseProfile ?? const <String, dynamic>{}, (rankInfo?.isNotEmpty ?? false) ? rankInfo! : json);
+    }
+    return UserInfo._fromLoginJson(json);
+  }
 
+  /// 登录接口（/api/sys/user/login、/api/sys/app/login）的扁平响应。
+  factory UserInfo._fromLoginJson(Map<String, dynamic> json) {
+    final address = asString(json['address']).trim();
     return UserInfo(
-      id: _string(source['userrid'] ?? json['userrid']),
-      nickname: _string(source['nickname'] ?? source['username']),
-      avatarUrl: _cleanAvatarUrl(source['avatar'] as String?),
-      points: _int(source['paycredit'] ?? source['paycredits']),
-      memberLevel: _int(rankSource['userrid'] ?? json['rankcredits'], fallback: 1),
-      phone: source['mobile'] as String?,
-      expiringPoints: _int(source['aboutexpirecredit']),
-      growthValue: _int(rankSource['currentrankstart']),
-      nextLevelStart: _int(rankSource['nextrankstart']),
-      nextLevelEnd: _int(rankSource['nextrankend']),
-      levelName: _string(rankSource['userridname'] ?? rankSource['nextrankname']),
-      levelIconUrl: _string(rankSource['iconurl'] ?? json['iconurl']).trim(),
-      levelExpireDate: _dateTime(rankSource['expiredate']),
-      gender: _int(source['gender']),
-      genderName: _string(source['gendername']),
-      birthday: _dateTime(source['birthday']),
+      id: asString(json['userrid']),
+      nickname: asString(json['username']),
+      avatarUrl: _cleanAvatarUrl(json['avatar'] as String?),
+      points: asInt(json['paycredits']),
+      memberLevel: asIntOrNull(json['rankcredits']) ?? 1,
+      phone: json['mobile'] as String?,
+      expiringPoints: asInt(json['aboutexpirecredit']),
+      gender: asInt(json['gender']),
+      genderName: asString(json['gendername']),
+      birthday: asDateTime(json['birthday']),
       address: address.isEmpty ? null : address,
-      tianyoudeValue: _int(source['apprankcredit']),
+      tianyoudeValue: asInt(json['apprankcredit']),
     );
   }
 
-  static Map<String, dynamic> _map(dynamic value) => value is Map<String, dynamic> ? value : const <String, dynamic>{};
-
-  static String _string(dynamic value) => value?.toString() ?? '';
-
-  static int _int(dynamic value, {int fallback = 0}) {
-    if (value is num) return value.toInt();
-    return int.tryParse(value?.toString() ?? '') ?? fallback;
-  }
-
-  static DateTime? _dateTime(dynamic value) {
-    if (value is DateTime) return value;
-    if (value is String && value.isNotEmpty) return DateTime.tryParse(value);
-    return null;
+  /// getmyprofile 的 baseprofile / rankinfo 嵌套响应。
+  factory UserInfo._fromProfileJson(Map<String, dynamic> json, Map<String, dynamic> baseProfile, Map<String, dynamic> rankInfo) {
+    final address = asString(json['address']).trim();
+    return UserInfo(
+      id: asString(baseProfile['userrid'] ?? json['userrid']),
+      nickname: asString(baseProfile['nickname']),
+      avatarUrl: _cleanAvatarUrl(baseProfile['avatar'] as String?),
+      points: asInt(baseProfile['paycredit']),
+      memberLevel: asIntOrNull(rankInfo['userrid']) ?? 1,
+      phone: baseProfile['mobile'] as String?,
+      expiringPoints: asInt(baseProfile['aboutexpirecredit']),
+      growthValue: asInt(rankInfo['currentrankstart']),
+      nextLevelStart: asInt(rankInfo['nextrankstart']),
+      nextLevelEnd: asInt(rankInfo['nextrankend']),
+      levelName: asString(rankInfo['userridname']),
+      levelIconUrl: asString(rankInfo['iconurl']).trim(),
+      levelExpireDate: asDateTime(rankInfo['expiredate']),
+      gender: asInt(baseProfile['gender']),
+      genderName: asString(baseProfile['gendername']),
+      birthday: asDateTime(baseProfile['birthday']),
+      address: address.isEmpty ? null : address,
+      tianyoudeValue: asInt(baseProfile['apprankcredit']),
+    );
   }
 
   /// 清理 avatar 字段：后端可能返回 [https://...](https://...) 格式的 markdown 链接

@@ -25,26 +25,18 @@ class PointsPaymentSuccessPage extends ConsumerWidget {
 
   /// 从 GoRouter extra 构建页面
   factory PointsPaymentSuccessPage.fromExtra(dynamic extra) {
-    if (extra is PointsPaymentSuccessData) {
-      final effectiveOrderId = (extra.orderId != null && extra.orderId!.isNotEmpty)
-          ? extra.orderId!
-          : (extra.transactionNo.isNotEmpty ? extra.transactionNo : extra.orderNo);
-      return PointsPaymentSuccessPage(
-        orderNo: extra.orderNo,
-        transactionNo: extra.transactionNo,
-        pointsDeducted: extra.pointsDeducted,
-        orderId: effectiveOrderId,
-      );
-    } else if (extra is Map) {
-      final orderNo = extra['orderNo']?.toString() ?? extra['ordersn']?.toString() ?? '';
-      final transactionNo = extra['transactionNo']?.toString() ?? extra['orderid']?.toString() ?? '';
-      final id = extra['orderId']?.toString() ?? extra['orderid']?.toString() ?? transactionNo;
-      final points = int.tryParse(extra['pointsDeducted']?.toString() ?? extra['payintegralcount']?.toString() ?? '0') ?? 0;
-      return PointsPaymentSuccessPage(orderNo: orderNo, transactionNo: transactionNo, pointsDeducted: points, orderId: id);
-    } else if (extra is String) {
-      return PointsPaymentSuccessPage(orderNo: extra, transactionNo: extra, orderId: extra);
+    if (extra is! PointsPaymentSuccessData) {
+      return const PointsPaymentSuccessPage(orderNo: '', transactionNo: '', orderId: '');
     }
-    return const PointsPaymentSuccessPage(orderNo: '', transactionNo: '', orderId: '');
+    final effectiveOrderId = (extra.orderId != null && extra.orderId!.isNotEmpty)
+        ? extra.orderId!
+        : (extra.transactionNo.isNotEmpty ? extra.transactionNo : extra.orderNo);
+    return PointsPaymentSuccessPage(
+      orderNo: extra.orderNo,
+      transactionNo: extra.transactionNo,
+      pointsDeducted: extra.pointsDeducted,
+      orderId: effectiveOrderId,
+    );
   }
 
   /// 跳转订单明细详情页

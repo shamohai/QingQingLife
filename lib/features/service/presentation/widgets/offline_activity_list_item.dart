@@ -20,34 +20,6 @@ class OfflineActivityListItem extends StatelessWidget {
 
   const OfflineActivityListItem({super.key, required this.item, required this.onTap});
 
-  /// 获取状态文案
-  String _getStatusText() {
-    switch (item.status) {
-      case 0:
-        return '未开始';
-      case 1:
-        return '进行中';
-      case 2:
-        return '已结束';
-      default:
-        return '未知';
-    }
-  }
-
-  /// 获取状态颜色
-  Color _getStatusColor() {
-    switch (item.status) {
-      case 0:
-        return AppColors.outline; // 灰色
-      case 1:
-        return AppColors.serviceButtonRed; // 红色
-      case 2:
-        return AppColors.outline; // 灰色
-      default:
-        return AppColors.outline;
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return GestureDetector(

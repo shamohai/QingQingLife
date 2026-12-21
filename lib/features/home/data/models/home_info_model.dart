@@ -175,6 +175,7 @@ class HomeMonthlyServiceInfoModel {
     final isReceived = asBool(json['isreceived']);
     final settlemented = asBool(json['settlemented']);
     final settlmentedPid = asInt(json['settlmentedpid']);
+    final title = asString(json['title']);
 
     final productList = <HomeMonthlyProductModel>[
       for (final item in asMapList(json['productlist']))
@@ -190,7 +191,7 @@ class HomeMonthlyServiceInfoModel {
 
     return HomeMonthlyServiceInfoModel(
       serviceId: serviceId,
-      title: asString(json['title']).isEmpty ? '每月权益' : asString(json['title']),
+      title: title.isEmpty ? '每月权益' : title,
       subtitle: asString(json['subtitle']),
       isReceived: isReceived,
       settlemented: settlemented,
@@ -304,10 +305,8 @@ class HomeOfflineActivityInfoModel {
   const HomeOfflineActivityInfoModel({required this.title, required this.blocks});
 
   factory HomeOfflineActivityInfoModel.fromJson(Map<String, dynamic> json) {
-    return HomeOfflineActivityInfoModel(
-      title: asString(json['title']).isEmpty ? '线下活动' : asString(json['title']),
-      blocks: asList(json['list'], HomeOfflineBlockModel.fromJson),
-    );
+    final title = asString(json['title']);
+    return HomeOfflineActivityInfoModel(title: title.isEmpty ? '线下活动' : title, blocks: asList(json['list'], HomeOfflineBlockModel.fromJson));
   }
 
   List<HomeTopicActivityBlock> toTopicActivityBlocks() {

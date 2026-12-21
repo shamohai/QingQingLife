@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/network/providers.dart';
+import '../../../../core/utils/json_value.dart';
 import '../../domain/models/notification_models.dart';
 import '../../domain/repositories/notification_repository.dart';
 
@@ -25,11 +26,7 @@ class NotificationRemoteDataSource implements NotificationRepository {
     return _apiClient.post<List<NotificationTypeStat>>(
       '/api/common/app/getnotificationtypestat',
       data: <String, dynamic>{},
-      fromJson: (dynamic json) {
-        final source = json as Map<String, dynamic>? ?? const <String, dynamic>{};
-        final listJson = source['list'] as List<dynamic>? ?? const <dynamic>[];
-        return listJson.map((e) => NotificationTypeStat.fromJson(e as Map<String, dynamic>)).toList();
-      },
+      fromJson: (dynamic json) => asList((json as Map<String, dynamic>)['list'], NotificationTypeStat.fromJson),
     );
   }
 
@@ -43,11 +40,7 @@ class NotificationRemoteDataSource implements NotificationRepository {
     return _apiClient.post<List<NotificationMessage>>(
       '/api/common/app/getmynotificationlist',
       data: <String, dynamic>{'notificationtype': typeValue ?? -1, 'pageindex': pageIndex, 'pagesize': pageSize},
-      fromJson: (dynamic json) {
-        final source = json as Map<String, dynamic>? ?? const <String, dynamic>{};
-        final listJson = source['list'] as List<dynamic>? ?? const <dynamic>[];
-        return listJson.map((e) => NotificationMessage.fromJson(e as Map<String, dynamic>)).toList();
-      },
+      fromJson: (dynamic json) => asList((json as Map<String, dynamic>)['list'], NotificationMessage.fromJson),
     );
   }
 
@@ -65,10 +58,7 @@ class NotificationRemoteDataSource implements NotificationRepository {
     return _apiClient.post<int>(
       '/api/common/app/marknotificationasread',
       data: data,
-      fromJson: (dynamic json) {
-        final source = json as Map<String, dynamic>? ?? const <String, dynamic>{};
-        return (source['effectcount'] as num?)?.toInt() ?? 0;
-      },
+      fromJson: (dynamic json) => asInt((json as Map<String, dynamic>)['effectcount']),
     );
   }
 }

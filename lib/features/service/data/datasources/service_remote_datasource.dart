@@ -67,7 +67,7 @@ class ServiceRemoteDataSource implements ServiceRepository {
         'usercount': userCount,
         'remark': remark,
       },
-      fromJson: (dynamic json) => (json as Map<String, dynamic>)['reservationid'] as int? ?? 0,
+      fromJson: (dynamic json) => asInt((json as Map<String, dynamic>)['reservationid']),
     );
   }
 
@@ -130,7 +130,7 @@ class ServiceRemoteDataSource implements ServiceRepository {
     return apiClient.post<int>(
       '/api/groupMall/app/createsharecart',
       data: <String, dynamic>{'templateid': templateId},
-      fromJson: (dynamic json) => (json as Map<String, dynamic>)['sharecartid'] as int? ?? 0,
+      fromJson: (dynamic json) => asInt((json as Map<String, dynamic>)['sharecartid']),
     );
   }
 

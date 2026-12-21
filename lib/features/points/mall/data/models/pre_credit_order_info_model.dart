@@ -96,7 +96,7 @@ class PreCreditOrderInfoModel {
             ...firstProduct,
             'pid': firstProduct['productid'],
             'name': firstProduct['productname'],
-            'carouselimg': firstProduct['imgurl'],
+            'carouselimg': firstProduct['imgurl'] == null ? const <String>[] : <String>[firstProduct['imgurl'] as String],
             'stocknum': firstProduct['num'],
             'iscredit': true,
           });

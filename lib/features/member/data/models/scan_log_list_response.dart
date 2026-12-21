@@ -1,3 +1,4 @@
+import '../../../../core/utils/json_value.dart';
 import 'scan_log_item.dart';
 
 /// 扫码记录列表接口响应（扁平结构，public 字段由 ApiResponse 统一解析）。
@@ -13,12 +14,11 @@ class ScanLogListResponse {
   const ScanLogListResponse({required this.scanList, required this.cityCount, required this.totalCount, required this.dataTag});
 
   factory ScanLogListResponse.fromJson(Map<String, dynamic> json) {
-    final listJson = json['scanlist'] as List<dynamic>? ?? const <dynamic>[];
     return ScanLogListResponse(
-      scanList: listJson.whereType<Map<String, dynamic>>().map(ScanLogItem.fromJson).toList(),
-      cityCount: (json['citycount'] as num?)?.toInt() ?? 0,
-      totalCount: (json['totalcount'] as num?)?.toInt() ?? 0,
-      dataTag: json['datatag'] as String? ?? '',
+      scanList: asList(json['scanlist'], ScanLogItem.fromJson),
+      cityCount: asInt(json['citycount']),
+      totalCount: asInt(json['totalcount']),
+      dataTag: asString(json['datatag']),
     );
   }
 }
