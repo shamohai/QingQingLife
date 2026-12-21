@@ -185,6 +185,7 @@ class _OrderDetailTokens {
 
 class _OrderDetailBody extends StatelessWidget {
   final OrderDetail detail;
+
   const _OrderDetailBody({required this.detail});
 
   @override
@@ -274,50 +275,54 @@ class _AddressCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final region = [address.province, address.city, address.district].where((value) => value.isNotEmpty).join(' ');
     final detailText = address.detail.isNotEmpty ? address.detail : address.fullAddress;
+    final contactText = [address.name, address.phone].where((value) => value.isNotEmpty).join('   ');
+    // 地址内容样式与确认订单页 ConfirmOrderHeader 保持一致。
     return _CardShell(
       margin: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 0, AppSpacing.compactPageMargin, 8),
-      padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactCardPadding, vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          if (region.isNotEmpty) ...[
+            Row(
               children: [
-                if (region.isNotEmpty)
-                  Row(
-                    children: [
-                      const Icon(Icons.location_on_outlined, size: 18, color: _OrderDetailTokens.navy),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          region,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 13, color: _OrderDetailTokens.muted, height: 1.3),
-                        ),
-                      ),
-                    ],
-                  ),
-                if (detailText.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    detailText,
-                    maxLines: 2,
+                Image.asset(
+                  'assets/images/points/confirm_order_location.png',
+                  key: const ValueKey('order_detail_address_icon'),
+                  width: 18,
+                  height: 21,
+                  errorBuilder: (context, error, stackTrace) => const Icon(Icons.location_on, size: 18, color: _OrderDetailTokens.navy),
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    region,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black, height: 1.3),
+                    style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: _OrderDetailTokens.muted),
                   ),
-                ],
-                if (address.name.isNotEmpty || address.phone.isNotEmpty) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    [address.name, address.phone].where((value) => value.isNotEmpty).join('   '),
-                    style: const TextStyle(fontSize: 13, color: _OrderDetailTokens.muted),
-                  ),
-                ],
+                ),
               ],
             ),
+            const SizedBox(height: 6),
+          ],
+          Text(
+            detailText,
+            key: const ValueKey('order_detail_address_detail'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Color(0xFF1F2024)),
           ),
+          if (contactText.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              contactText,
+              key: const ValueKey('order_detail_address_contact'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: Color(0xFF1F2024)),
+            ),
+          ],
         ],
       ),
     );
@@ -689,4 +694,3 @@ class _MetaRow extends StatelessWidget {
     );
   }
 }
-

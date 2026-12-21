@@ -140,7 +140,7 @@ class ConfirmOrderHeader extends StatelessWidget {
                 Expanded(
                   child: Text(
                     detailText,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Color(0xFF1F2024)),
+                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Color(0xFF1F2024)),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),

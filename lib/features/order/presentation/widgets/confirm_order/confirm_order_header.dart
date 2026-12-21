@@ -78,7 +78,7 @@ class MallConfirmOrderHeader extends StatelessWidget {
                       current?.detail ?? '',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 18, height: 1.5, fontWeight: FontWeight.w500, color: Colors.black),
+                      style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w500, color: Colors.black),
                     ),
                   ),
                   GestureDetector(

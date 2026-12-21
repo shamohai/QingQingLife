@@ -218,7 +218,7 @@ class _ServiceCouponAddressCard extends StatelessWidget {
                   hasAddress ? address!.address : '暂无默认地址',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 18, height: 1.4, fontWeight: FontWeight.w500, color: Color(0xFF1F2024)),
+                  style: const TextStyle(fontSize: 16, height: 1.4, fontWeight: FontWeight.w500, color: Color(0xFF1F2024)),
                 ),
               ),
               const SizedBox(width: 12),
