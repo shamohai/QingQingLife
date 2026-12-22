@@ -1,7 +1,7 @@
 name: qingqinglife
-description: 青轻生活 - 会员制电商 Flutter App
+description: 青轻生活 - 品质会员制电商APP
 publish_to: "none"
-version: 1.0.1+7
+version: 1.0.1+8
 environment:
   sdk: ^3.14.3
 dependencies:

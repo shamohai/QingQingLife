@@ -68,6 +68,8 @@
 	<string>用于拍摄并更换个人头像</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>用于从相册选择并更换个人头像</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>用于将分享海报保存到相册</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
