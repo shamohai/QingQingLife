@@ -235,7 +235,7 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
             ),
           ),
         // 底部留白，确保最后一项内容不被底部栏遮挡
-        SliverToBoxAdapter(child: SizedBox(height: 88 + bottomInset)),
+        SliverToBoxAdapter(child: SizedBox(height: 5 + bottomInset)),
       ],
     );
   }
