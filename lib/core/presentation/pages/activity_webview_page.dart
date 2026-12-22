@@ -10,10 +10,10 @@ import 'package:qingqinglife/core/location/location_gate.dart';
 import 'package:qingqinglife/features/home/data/models/weimeng_activity_location.dart';
 
 import '../../../core/logging/app_logger.dart';
-import '../../share/activity_share_message.dart';
+import '../../share/image_save_provider.dart';
 import '../../webview/app_webview_user_agent.dart';
 import '../../webview/app_webview_widget.dart';
-import '../../widgets/app_share_sheet.dart';
+import '../../webview/h5_bridge_handler.dart';
 
 /// 活动定位失败时的提示文案（沿用原文案）。
 const String _locationErrorMessage = '无法获取当前位置，请开启定位权限后重试';
@@ -32,9 +32,9 @@ class ActivityWebViewPage extends ConsumerStatefulWidget {
 
 class _ActivityWebViewPageState extends ConsumerState<ActivityWebViewPage> with WidgetsBindingObserver {
   WebViewController? _controller;
+  late final H5BridgeHandler _bridgeHandler;
   int _loadingProgress = 0;
   String? _errorMessage;
-  bool _isShareSheetOpen = false;
 
   /// 定位失败原因；非空且可打开设置时，错误区域按钮变为「打开定位设置」。
   LocationFailure? _locationFailure;
@@ -48,6 +48,11 @@ class _ActivityWebViewPageState extends ConsumerState<ActivityWebViewPage> with 
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _bridgeHandler = H5BridgeHandler(
+      fallbackTitle: widget.title,
+      readCurrentUrl: () async => _controller?.currentUrl(),
+      imageSaveService: ref.read(imageSaveServiceProvider),
+    );
     if (kIsWeb) {
       // Web 端 webview_flutter 未实现 JS Channel 等接口，改为拼接后用新窗口打开。
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -57,7 +62,7 @@ class _ActivityWebViewPageState extends ConsumerState<ActivityWebViewPage> with 
     }
     _controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..addJavaScriptChannel('AppShare', onMessageReceived: (message) => _handleShareMessage(message.message))
+      ..addJavaScriptChannel('AppShare', onMessageReceived: (message) => _bridgeHandler.handleMessage(context, message.message))
       ..setNavigationDelegate(
         NavigationDelegate(
           onProgress: (progress) {
@@ -156,23 +161,6 @@ class _ActivityWebViewPageState extends ConsumerState<ActivityWebViewPage> with 
     await applyAppUserAgent(controller);
     if (mounted) {
       await controller.loadRequest(Uri.parse(finalUrl));
-    }
-  }
-
-  Future<void> _handleShareMessage(String message) async {
-    final controller = _controller;
-    if (!mounted || _isShareSheetOpen || controller == null) return;
-    final shareMessage = ActivityShareMessage.tryParse(message);
-    if (shareMessage == null) return;
-
-    _isShareSheetOpen = true;
-    try {
-      final currentUrl = await controller.currentUrl();
-      if (!mounted) return;
-      final payload = shareMessage.toSharePayload(fallbackTitle: widget.title, fallbackUrl: currentUrl);
-      await AppShareSheet.show(context: context, payload: payload);
-    } finally {
-      _isShareSheetOpen = false;
     }
   }
 

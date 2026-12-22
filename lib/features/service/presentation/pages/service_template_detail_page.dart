@@ -175,18 +175,10 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
         // ── Section C: 客服信息区（时间/电话左侧 + 联系客服按钮右侧）──
         if (contactRemark.isNotEmpty || contacttPhone.isNotEmpty || detail.workWxMpPath.isNotEmpty)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.compactPageMargin,
-              AppSpacing.sm,
-              AppSpacing.compactPageMargin,
-              0,
-            ),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.sm, AppSpacing.compactPageMargin, 0),
             sliver: SliverToBoxAdapter(
               child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(AppRadius.sm),
-                ),
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(AppRadius.sm)),
                 padding: const EdgeInsets.all(AppSpacing.lg),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
@@ -198,26 +190,14 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (contactRemark.isNotEmpty)
-                              Text(
-                                contactRemark,
-                                style: const TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.black54,
-                                  height: 1.4,
-                                ),
-                              ),
+                            if (contactRemark.isNotEmpty) Text(contactRemark, style: const TextStyle(fontSize: 14, color: Colors.black54, height: 1.4)),
                             if (contacttPhone.isNotEmpty) ...[
                               const SizedBox(height: 4),
                               GestureDetector(
                                 onTap: () => _launchPhone(contacttPhone),
                                 child: Text(
                                   contacttPhone,
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.serviceTabActive,
-                                  ),
+                                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.serviceTabActive),
                                 ),
                               ),
                             ],
@@ -366,11 +346,7 @@ class _ContactCustomerServiceButtonState extends State<_ContactCustomerServiceBu
     if (_opening) return;
     setState(() => _opening = true);
     try {
-      await launchMiniProgramPath(
-        context,
-        path: widget.workWxMpPath,
-        serviceName: '微信客服',
-      );
+      await launchMiniProgramPath(context, path: widget.workWxMpPath, serviceName: '微信客服');
     } finally {
       if (mounted) setState(() => _opening = false);
     }
@@ -386,14 +362,12 @@ class _ContactCustomerServiceButtonState extends State<_ContactCustomerServiceBu
           foregroundColor: Colors.white,
           disabledBackgroundColor: AppColors.serviceProjectBlue,
           disabledForegroundColor: Colors.white,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 10),
           minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
         ),
-        child: _opening
-            ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-            : const Text('联系客服'),
+        child: _opening ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Text('联系客服'),
       ),
     );
   }
