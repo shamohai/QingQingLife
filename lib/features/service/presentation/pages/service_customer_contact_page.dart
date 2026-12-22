@@ -375,7 +375,7 @@ class _QrCodeCardState extends State<_QrCodeCard> {
                 foregroundColor: Colors.white,
                 disabledBackgroundColor: AppColors.serviceProjectBlue,
                 disabledForegroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.lg),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.sm),
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
               ),
