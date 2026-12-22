@@ -456,14 +456,14 @@ class CustomerServiceInfo {
   const CustomerServiceInfo({this.vip, this.defaultConfig, this.datatag = ''});
 
   factory CustomerServiceInfo.fromJson(Map<String, dynamic> json) {
-    final info = json['info'] as Map<String, dynamic>? ?? json;
+    final info = json['info'] as Map<String, dynamic>? ?? const <String, dynamic>{};
     final vip = info['vip'] as Map<String, dynamic>?;
     final defaultConfig = info['default'] as Map<String, dynamic>?;
 
     return CustomerServiceInfo(
       vip: vip == null ? null : CustomerServiceVip.fromJson(vip),
       defaultConfig: defaultConfig == null ? null : CustomerServiceDefault.fromJson(defaultConfig),
-      datatag: json['datatag'] as String? ?? info['datatag'] as String? ?? '',
+      datatag: asString(json['datatag']),
     );
   }
 }

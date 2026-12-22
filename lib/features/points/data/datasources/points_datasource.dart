@@ -1,5 +1,6 @@
 import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_response.dart';
+import '../../../../core/utils/json_value.dart';
 import '../../domain/repositories/points_repository.dart';
 import '../models/points_credit_detail_models.dart';
 import '../../mall/data/models/credit_product_category_model.dart';
@@ -23,11 +24,7 @@ class PointsDataSource implements PointsRepository {
     return apiClient.post<List<CreditMallProduct>>(
       '/api/product/getrecommendproductlist',
       data: <String, dynamic>{'positioncode': positionCode, 'topn': 20},
-      fromJson: (dynamic json) {
-        final map = json as Map<String, dynamic>;
-        final productsJson = map['products'] as List<dynamic>? ?? [];
-        return productsJson.map((e) => CreditMallProduct.fromJson(e as Map<String, dynamic>)).toList();
-      },
+      fromJson: (dynamic json) => asList((json as Map<String, dynamic>)['products'], CreditMallProduct.fromJson),
     );
   }
 

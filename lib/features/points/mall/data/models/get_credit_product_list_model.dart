@@ -3,6 +3,7 @@
 /// 接口：POST /api/product/getcreditproductlist
 library;
 
+import '../../../../../core/utils/json_value.dart';
 import 'get_recommend_product_list_model.dart';
 
 /// 青稞粒商品列表项
@@ -46,18 +47,18 @@ class CreditProductItem {
 
   factory CreditProductItem.fromJson(Map<String, dynamic> json) {
     return CreditProductItem(
-      productId: (json['productid'] as num?)?.toInt() ?? 0,
+      productId: asInt(json['productid']),
       productType: CreditProductType.fromJson(json['producttype']),
-      productName: json['productname'] as String? ?? '',
-      imgUrl: json['imgurl'] as String? ?? '',
-      creditPrice: (json['creditcount'] as num?)?.toInt() ?? (json['creditprice'] as num?)?.toInt() ?? 0,
-      marketPrice: (json['marketprice'] as num?)?.toDouble() ?? 0,
-      stock: json['stock'] != null ? (json['stock'] as num).toInt() : null,
-      praise: (json['praise'] as num?)?.toInt() ?? 0,
-      commentCount: (json['commentcount'] as num?)?.toInt() ?? 0,
-      storeId: (json['storeid'] as num?)?.toInt() ?? 0,
+      productName: asString(json['productname']),
+      imgUrl: asString(json['imgurl']),
+      creditPrice: asInt(json['creditcount']),
+      marketPrice: asDouble(json['marketprice']),
+      stock: asIntOrNull(json['stock']),
+      praise: asInt(json['praise']),
+      commentCount: asInt(json['commentcount']),
+      storeId: asInt(json['storeid']),
       warning: json['warning'] as String?,
-      isCredit: json['iscredit'] == true || json['iscredit'] == 1 || json['iscredit'] == 'true',
+      isCredit: asBool(json['iscredit']),
     );
   }
 }
@@ -78,12 +79,12 @@ class CreditProductListData {
   }
 
   factory CreditProductListData.fromJson(Map<String, dynamic> json) {
-    final productsJson = json['products'] as List<dynamic>? ?? [];
+    final products = asList(json['products'], CreditProductItem.fromJson);
     return CreditProductListData(
-      products: productsJson.map((e) => CreditProductItem.fromJson(e as Map<String, dynamic>)).toList(),
-      total: (json['totalcount'] as num?)?.toInt() ?? productsJson.length,
-      page: (json['page'] as num?)?.toInt() ?? 1,
-      pageSize: (json['pagesize'] as num?)?.toInt() ?? productsJson.length,
+      products: products,
+      total: asIntOrNull(json['totalcount']) ?? products.length,
+      page: asIntOrNull(json['page']) ?? 1,
+      pageSize: asIntOrNull(json['pagesize']) ?? products.length,
     );
   }
 }

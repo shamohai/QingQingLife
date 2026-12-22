@@ -24,32 +24,27 @@ class OrderDetailResponse {
         typeCode == BackendOrderType.credit.code || typeCode == BackendOrderType.fuluIntegral.code || typeCode == BackendOrderType.baiLiHuiIntegral.code;
     final addressJson = _map(json['addressinfo']);
 
-    int pointsValue = 0;
-    if (isCredit) {
-      for (final key in const ['payintegralcount', 'integralcount', 'creditamount', 'credit', 'integralamount', 'orderamount']) {
-        final val = _int(json[key]) ?? Decimal.tryParse(json[key]?.toString() ?? '')?.round().toBigInt().toInt();
-        if (val != null && val > 0) {
-          pointsValue = val;
-          break;
-        }
-      }
-    }
+    // 积分订单消耗的青稞粒数取 payintegralcount（接口文档：Int32，青稞粒数量）。
+    final payIntegralCount = isCredit ? (_int(json['payintegralcount']) ?? 0) : 0;
 
     final products = _list(json['products']).map((p) => _product(p, isCredit)).toList(growable: false);
 
+    var pointsValue = payIntegralCount;
     if (isCredit && pointsValue == 0) {
+      // 接口未下发 payintegralcount 时，按商品应付小计（积分）汇总。
       for (final p in products) {
         if (p.totalCents > 0) {
-          pointsValue += p.totalCents * (p.quantity > 0 ? p.quantity : 1);
+          pointsValue += p.totalCents;
         }
       }
     }
 
-    final productTotal = isCredit ? (pointsValue > 0 ? pointsValue : 0) : (_cents(json['orderamount']) ?? 0);
-    final payAmount = isCredit ? (pointsValue > 0 ? pointsValue : 0) : (_cents(json['payamount']) ?? 0);
-    final pointsCostValue = pointsValue > 0 ? pointsValue : (_int(json['payintegralcount']) ?? _int(json['integralcount']) ?? _int(json['creditamount']));
+    final productTotal = isCredit ? pointsValue : (_cents(json['orderamount']) ?? 0);
+    final payAmount = isCredit ? pointsValue : (_cents(json['payamount']) ?? 0);
+    final pointsCostValue = isCredit ? pointsValue : _int(json['payintegralcount']);
 
     final shipInfo = _map(json['shipinfo']);
+    final packInfo = _map(json['packinfo']);
     final traces = _list(shipInfo['traces']);
     final timeline = traces.map(_timeline).whereType<OrderTimeline>().toList(growable: false);
     final orderType = _legacyOrderType(typeCode, isCredit);
@@ -88,7 +83,7 @@ class OrderDetailResponse {
       shipTime: _date(json['delivertime']),
       receiveTime: _date(json['receivetime']),
       logisticsCompany: _text(json['shipcompanyname']),
-      logisticsNo: _text(json['shipsn']) ?? _text(shipInfo['mailno']),
+      logisticsNo: _text(json['shipsn']) ?? _text(packInfo['mailno']),
       timeline: timeline,
       orderType: orderType,
       pointsCost: pointsCostValue,
@@ -111,18 +106,10 @@ class OrderDetailResponse {
 
   OrderItem _product(dynamic value, bool isCredit) {
     final product = _map(value);
-    int pPoints = 0;
-    if (isCredit) {
-      for (final key in const ['creditprice', 'creditcount', 'payintegralcount', 'integralcount', 'price']) {
-        final val = _int(product[key]) ?? Decimal.tryParse(product[key]?.toString() ?? '')?.round().toBigInt().toInt();
-        if (val != null && val > 0) {
-          pPoints = val;
-          break;
-        }
-      }
-    }
-    final total = isCredit ? pPoints : (_cents(product['payamount']) ?? (_cents(product['price']) ?? 0));
-    final price = isCredit ? pPoints : (_cents(product['price']) ?? total);
+    final quantity = (_num(product['num']) ?? 1).toInt();
+    // 商品金额单位随订单类型（接口文档：payamount 为应付小计，price 为单价，现金或积分）。
+    final price = isCredit ? (_points(product['price']) ?? 0) : (_cents(product['price']) ?? 0);
+    final total = isCredit ? (_points(product['payamount']) ?? price * quantity) : (_cents(product['payamount']) ?? price);
     return OrderItem(
       id: _text(product['pid']) ?? '',
       productId: _text(product['pid']) ?? '',
@@ -133,7 +120,7 @@ class OrderDetailResponse {
       parameters: _parameters(product['parameter']),
       imageUrl: _text(product['img']) ?? '',
       priceCents: price,
-      quantity: (_num(product['num']) ?? 1).toInt(),
+      quantity: quantity,
       totalCents: total,
       tag: _bool(product['isgift']) == true ? '赠品' : null,
       payAmountDescription: _text(product['payamountdescr']),
@@ -205,6 +192,7 @@ class OrderDetailResponse {
   }
 
   static int? _int(dynamic value) => int.tryParse(value?.toString() ?? '');
+  static int? _points(dynamic value) => Decimal.tryParse(value?.toString() ?? '')?.round().toBigInt().toInt();
   static num? _num(dynamic value) => num.tryParse(value?.toString() ?? '');
   static bool? _bool(dynamic value) {
     if (value is bool) return value;

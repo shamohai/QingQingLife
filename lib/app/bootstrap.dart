@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:fluwx/fluwx.dart' as fluwx;
@@ -8,8 +7,6 @@ import 'package:fluwx/fluwx.dart' as fluwx;
 import 'config/app_config.dart';
 import 'app.dart';
 import '../core/analytics/umeng_analytics.dart';
-import '../core/logging/app_logger.dart';
-import '../core/logging/log_buffer.dart';
 import '../core/update/services/startup_video_update_service_stub.dart' if (dart.library.io) '../core/update/services/startup_video_update_service.dart';
 
 /// 应用启动前的引导初始化过程

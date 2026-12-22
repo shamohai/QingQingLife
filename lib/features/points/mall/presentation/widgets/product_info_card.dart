@@ -103,8 +103,8 @@ class ProductInfoCard extends StatelessWidget {
                                 const TextSpan(text: '市场价:'),
                                 TextSpan(
                                   text: '¥${product.marketPrice.toStringAsFixed(2)}',
-                                  style: TextStyle(
-                                    decoration: isBenefit ? TextDecoration.lineThrough : TextDecoration.none,
+                                  style: const TextStyle(
+                                    decoration: TextDecoration.lineThrough,
                                     decorationColor: AppColors.serviceButtonRed,
                                   ),
                                 ),

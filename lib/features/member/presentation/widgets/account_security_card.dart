@@ -16,7 +16,6 @@ class AccountSecurityCard extends ConsumerWidget {
   static const Color _cardBg = Color(0xFFDFEBFF);
   static const Color _labelColor = Color(0xFF232F43);
   static const Color _valueColor = Color(0xFF8F9BB1);
-  static const Color _editIconColor = Color(0xFF8995AC);
 
   static const TextStyle _labelStyle = TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: _labelColor, height: 1.2);
   static const TextStyle _valueStyle = TextStyle(fontSize: 14, color: _valueColor, height: 1.2);

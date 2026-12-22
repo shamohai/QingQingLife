@@ -108,14 +108,14 @@ class ButlerMiniProgramInfo {
   const ButlerMiniProgramInfo({this.vip, this.defaultConfig, this.datatag = ''});
 
   factory ButlerMiniProgramInfo.fromJson(Map<String, dynamic> json) {
-    final info = json['info'] as Map<String, dynamic>? ?? json;
+    final info = json['info'] as Map<String, dynamic>? ?? const <String, dynamic>{};
     final vip = info['vip'] as Map<String, dynamic>?;
     final defaultConfig = info['default'] as Map<String, dynamic>?;
 
     return ButlerMiniProgramInfo(
       vip: vip == null ? null : ButlerVipInfo.fromJson(vip),
       defaultConfig: defaultConfig == null ? null : ButlerDefaultInfo.fromJson(defaultConfig),
-      datatag: asString(json['datatag'] ?? info['datatag']),
+      datatag: asString(json['datatag']),
     );
   }
 

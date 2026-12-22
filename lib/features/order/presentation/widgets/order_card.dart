@@ -202,15 +202,14 @@ class OrderCard extends StatelessWidget {
   }
 
   Widget _buildProductPrice(OrderListProduct product) {
-    final payAmountDescription = product.payAmountDescription;
-    if (payAmountDescription != null) {
-      return _amountDescriptionText(payAmountDescription, mainFontSize: 14);
-    }
+    // 商品行展示单价：积分订单取 creditprice（积分价格），现金订单取 shopprice/price；
+    // payamountdescr 是应付小计（整行金额），只在总计处展示。
     if (item.isCreditOrder == true) {
-      return Text(
-        '${product.creditPrice ?? '—'}积分',
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.onSurface),
-      );
+      final creditPrice = product.creditPrice;
+      if (creditPrice == null) {
+        return const Text('—', style: TextStyle(fontSize: 14, color: AppColors.onSurface));
+      }
+      return _amountDescriptionText('$creditPrice青稞粒', mainFontSize: 14);
     }
     if (product.priceCents == null) {
       return const Text('—', style: TextStyle(fontSize: 14, color: AppColors.onSurface));

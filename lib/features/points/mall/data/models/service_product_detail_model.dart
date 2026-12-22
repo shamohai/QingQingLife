@@ -345,13 +345,9 @@ class ServiceProductDetail {
     );
   }
 
-  /// 轮播图解析：接口 carouselimg 为数组；预下单场景的 imgurl 为单张图片。
+  /// 轮播图解析：接口 carouselimg 为图片地址数组。
   static List<String> _parseCarouselImages(dynamic value) {
-    final images = switch (value) {
-      null => const <String>[],
-      List<dynamic> list => list.cast<String>(),
-      _ => <String>[value as String],
-    };
+    final images = (value as List<dynamic>? ?? const <dynamic>[]).cast<String>();
     return images
         .map((e) {
           final str = e.trim().replaceAll('&amp;', '&');

@@ -48,20 +48,20 @@ class ServiceCouponPreDealData {
 
   factory ServiceCouponPreDealData.fromJson(Map<String, dynamic> json) {
     return ServiceCouponPreDealData(
-      wallet: _decimal(json['wallet']),
-      credit: _integer(json['credit']),
-      creditMoney: _decimal(json['creditmoney']),
-      shipFee: _decimal(json['shipfee']),
-      totalDiscount: _decimal(json['totaldiscount']),
-      totalAmount: _decimal(json['totalamount']),
-      couponDiscount: _decimal(json['coupondiscount']),
-      maxCouponCount: _integer(json['maxcouponcount']),
-      dontShowAddress: _boolean(json['dontshowaddress']),
-      orderType: _integer(json['ordertype']),
-      payType: _integer(json['paytype']),
-      stores: _mapList(json['stores'], ServiceCouponOrderStore.fromJson),
-      shipAddress: _mapValue(json['shipaddress'], ServiceCouponOrderAddress.fromJson),
-      sendTimes: _mapList(json['sendtime'], ServiceCouponOrderSendTime.fromJson),
+      wallet: asDecimal(json['wallet']),
+      credit: asInt(json['credit']),
+      creditMoney: asDecimal(json['creditmoney']),
+      shipFee: asDecimal(json['shipfee']),
+      totalDiscount: asDecimal(json['totaldiscount']),
+      totalAmount: asDecimal(json['totalamount']),
+      couponDiscount: asDecimal(json['coupondiscount']),
+      maxCouponCount: asInt(json['maxcouponcount']),
+      dontShowAddress: asBool(json['dontshowaddress']),
+      orderType: asInt(json['ordertype']),
+      payType: asInt(json['paytype']),
+      stores: asList(json['stores'], ServiceCouponOrderStore.fromJson),
+      shipAddress: json['shipaddress'] == null ? null : ServiceCouponOrderAddress.fromJson(json['shipaddress'] as Map<String, dynamic>),
+      sendTimes: asList(json['sendtime'], ServiceCouponOrderSendTime.fromJson),
       address: _nullableText(json['address']),
       storePhone: _nullableText(json['storephone']),
       dataTag: _nullableText(json['datatag']),
@@ -90,12 +90,12 @@ class ServiceCouponOrderStore {
 
   factory ServiceCouponOrderStore.fromJson(Map<String, dynamic> json) {
     return ServiceCouponOrderStore(
-      shipFee: _decimal(json['shipfee']),
-      orderAmount: _decimal(json['orderamount']),
-      products: _mapList(json['products'], ServiceCouponOrderProduct.fromJson),
+      shipFee: asDecimal(json['shipfee']),
+      orderAmount: asDecimal(json['orderamount']),
+      products: asList(json['products'], ServiceCouponOrderProduct.fromJson),
       remark: _nullableText(json['remark']),
-      sort: _integer(json['sort']),
-      storeId: _integer(json['storeid']),
+      sort: asInt(json['sort']),
+      storeId: asInt(json['storeid']),
       storeName: _nullableText(json['storename']),
     );
   }
@@ -149,16 +149,16 @@ class ServiceCouponOrderProduct {
 
   factory ServiceCouponOrderProduct.fromJson(Map<String, dynamic> json) {
     return ServiceCouponOrderProduct(
-      productType: _integer(json['producttype']),
-      productId: _integer(json['productid']),
-      storeId: _integer(json['storeid']),
-      quantity: _integer(json['num']),
-      creditCount: _decimal(json['creditcount']),
-      price: _decimal(json['price']),
-      marketPrice: _decimal(json['marketprice']),
-      prepaidPrice: _decimal(json['prepaidprice']),
-      discount: _decimal(json['discount']),
-      isCredit: _boolean(json['iscredit']),
+      productType: asInt(json['producttype']),
+      productId: asInt(json['productid']),
+      storeId: asInt(json['storeid']),
+      quantity: asInt(json['num']),
+      creditCount: asDecimal(json['creditcount']),
+      price: asDecimal(json['price']),
+      marketPrice: asDecimal(json['marketprice']),
+      prepaidPrice: asDecimal(json['prepaidprice']),
+      discount: asDecimal(json['discount']),
+      isCredit: asBool(json['iscredit']),
       productSn: _nullableText(json['productsn']),
       productName: _nullableText(json['productname']),
       imgUrl: _nullableText(json['imgurl']),
@@ -211,17 +211,17 @@ class ServiceCouponOrderAddress {
 
   factory ServiceCouponOrderAddress.fromJson(Map<String, dynamic> json) {
     return ServiceCouponOrderAddress(
-      id: _integer(json['id']),
-      regionId: _integer(json['regionid']),
+      id: asInt(json['id']),
+      regionId: asInt(json['regionid']),
       name: _nullableText(json['consignee']) ?? '',
-      cityId: _integer(json['cityid']),
+      cityId: asInt(json['cityid']),
       cityName: _nullableText(json['cityname']) ?? '',
-      provinceId: _integer(json['provinceid']),
+      provinceId: asInt(json['provinceid']),
       provinceName: _nullableText(json['provincename']) ?? '',
-      districtId: _integer(json['countyid']),
+      districtId: asInt(json['countyid']),
       districtName: _nullableText(json['countyname']) ?? '',
       address: _nullableText(json['address']) ?? '',
-      isDefault: _boolean(json['isdefult']),
+      isDefault: asBool(json['isdefult']),
       phone: _nullableText(json['phone']) ?? '',
       mobile: _nullableText(json['mobile']) ?? '',
       email: _nullableText(json['email']),
@@ -241,7 +241,7 @@ class ServiceCouponOrderSendTime {
     final rawTimeList = json['timelist'] as List<dynamic>? ?? const <dynamic>[];
     return ServiceCouponOrderSendTime(
       sendDate: _nullableText(json['senddate']),
-      date: _dateTime(json['date']),
+      date: asDateTime(json['date']),
       timeList: rawTimeList.map((value) => value as String).toList(growable: false),
     );
   }
@@ -260,8 +260,8 @@ class ServiceCouponOrderSubmitResult {
 
   factory ServiceCouponOrderSubmitResult.fromJson(Map<String, dynamic> json) {
     return ServiceCouponOrderSubmitResult(
-      payableAmount: _decimal(json['surplusmoney']),
-      orderId: _integer(json['orderid']),
+      payableAmount: asDecimal(json['surplusmoney']),
+      orderId: asInt(json['orderid']),
       dataTag: _nullableText(json['datatag']),
       productImage: _nullableText(json['productimg']),
     );
@@ -272,34 +272,3 @@ String? _nullableText(dynamic value) {
   final text = value?.toString().trim();
   return text == null || text.isEmpty ? null : text;
 }
-
-int _integer(dynamic value) {
-  if (value is num) return value.toInt();
-  return int.tryParse(value?.toString() ?? '') ?? 0;
-}
-
-Decimal _decimal(dynamic value) {
-  if (value == null) return Decimal.zero;
-  if (value is Decimal) return value;
-  return Decimal.tryParse(value.toString()) ?? Decimal.zero;
-}
-
-bool _boolean(dynamic value) {
-  if (value is bool) return value;
-  if (value is num) return value != 0;
-  final normalized = value?.toString().trim().toLowerCase();
-  return normalized == 'true' || normalized == '1';
-}
-
-DateTime? _dateTime(dynamic value) {
-  if (value is DateTime) return value;
-  if (value is String) return DateTime.tryParse(value);
-  return null;
-}
-
-T? _mapValue<T>(dynamic value, T Function(Map<String, dynamic>) fromJson) {
-  if (value is! Map) return null;
-  return fromJson(Map<String, dynamic>.from(value));
-}
-
-List<T> _mapList<T>(dynamic value, T Function(Map<String, dynamic>) fromJson) => asMapList(value).map(fromJson).toList(growable: false);

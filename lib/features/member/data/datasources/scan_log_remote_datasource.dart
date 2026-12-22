@@ -17,7 +17,7 @@ class ScanLogRemoteDataSource implements ScanLogRepository {
     return apiClient.post<ScanLogListResponse>(
       '/api/promotion/getscanloglist',
       data: <String, dynamic>{'pageindex': pageIndex, 'pagesize': pageSize},
-      fromJson: (dynamic json) => ScanLogListResponse.fromJson(json as Map<String, dynamic>? ?? const <String, dynamic>{}),
+      fromJson: (dynamic json) => ScanLogListResponse.fromJson(json as Map<String, dynamic>),
     );
   }
 }
