@@ -267,7 +267,7 @@ class _PhoneBindPageState extends ConsumerState<PhoneBindPage> {
                                   text: TextSpan(
                                     style: TextStyle(fontSize: fsAgreement, color: _textGray, height: 1.17),
                                     children: [
-                                      const TextSpan(text: '登录及接受'),
+                                      const TextSpan(text: '登录即接受'),
                                       TextSpan(
                                         text: '《用户服务协议》',
                                         recognizer: _serviceAgreementTap,

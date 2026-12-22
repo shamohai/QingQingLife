@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -189,12 +189,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // ── 背景图（顶部区域）──
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: Image.asset('assets/images/auth/login_bg.png', width: screenW, height: screenW * (896 / 440), fit: BoxFit.cover),
+          // ── 背景图（全屏铺满）──
+          Positioned.fill(
+            child: Image.asset('assets/images/auth/login_bg.png', fit: BoxFit.cover),
           ),
 
           // ── 底部装饰图 ──
@@ -311,8 +308,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       builder: (context, constraints) {
         final double available = constraints.maxHeight - contentHeight;
         final double scale = (available <= 0 || !available.isFinite) ? 0 : math.min(1.0, available / designGap);
-        const double panelHeight = kIsWeb ? webTestPanelHeight : 0;
-        final double heroGap = math.max(0, math.min(470 * scale, available - panelHeight));
+        const double panelHeight = (kIsWeb && !kReleaseMode) ? webTestPanelHeight : 0;
+        // 预留 16 像素安全裕度，防止字体缩放或 subpixel 导致的 1px 溢出
+        final double heroGap = math.max(0, math.min(470 * scale, available - panelHeight - 16));
         final column = Column(
           children: [
             const Center(
@@ -388,20 +386,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 ],
               ),
             ),
-            // Web 环境测试入口：仅 kIsWeb 可见，不使用设计稿色值，低视觉权重
-            // if (kIsWeb)
-            _buildWebTestLoginPanel(),
+            // Web 环境测试入口：仅在 Web 且非 release 状态下可见，不使用设计稿色值，低视觉权重
+            if (kIsWeb && !kReleaseMode)
+              _buildWebTestLoginPanel(),
           ],
         );
 
-        // 允许滚动，避免小视口、键盘弹出或真机系统导航栏占位时溢出；至少撑满可用高度。
-        return SingleChildScrollView(
-          padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom + 24),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight),
-            child: column,
-          ),
-        );
+        return column;
       },
     );
   }
