@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/utils/app_date_format.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../member/data/models/welfare_list_model.dart';
 
@@ -130,8 +131,19 @@ class WelfarePopupDialog extends StatelessWidget {
     );
   }
 
+  /// 有效期文案（来自接口 starttime / endtime；都为空时不展示）
+  String _validityText(WelfareItem item) {
+    final start = AppDateFormat.date(item.startTime);
+    final end = AppDateFormat.date(item.endTime);
+    if (start.isEmpty && end.isEmpty) return '';
+    if (start.isEmpty) return '有效期至$end';
+    if (end.isEmpty) return '有效期$start起';
+    return '有效期$start至$end';
+  }
+
   /// 单个福利条目 Widget
   Widget _buildWelfareTile(BuildContext context, WelfareItem item) {
+    final validity = _validityText(item);
     return InkWell(
       onTap: () => _onItemTap(context, item),
       borderRadius: BorderRadius.circular(12),
@@ -170,10 +182,10 @@ class WelfarePopupDialog extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (item.desc != null && item.desc!.isNotEmpty) ...[
+                  if (validity.isNotEmpty) ...[
                     const SizedBox(height: 2),
                     Text(
-                      item.desc!,
+                      validity,
                       style: const TextStyle(fontSize: 12, color: AppColors.onSurfaceVariant),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

@@ -1,3 +1,5 @@
+import 'package:decimal/decimal.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/providers.dart';
@@ -9,17 +11,32 @@ import '../../../member/data/models/welfare_list_model.dart';
 /// 上次拉取福利列表的时间（接口字段 lastfetchdate）在本地存储中的 key。
 const String welfareLastFetchDateStorageKey = 'welfare_last_fetch_date';
 
-// // TODO(remove-temp-mock): 后台暂无福利数据时用于 Chrome Web 测试弹窗效果的临时假数据，测通后删除本段及引用。
-// List<WelfareItem>? _tempMockWelfareList() {
-//   if (!kDebugMode || !kIsWeb) return null;
-//   return const <WelfareItem>[
-//     WelfareItem(welfareType: 2, welfareId: 1001, welfareName: '会员专属积分', count: 100, desc: '积分已自动到账'),
-//     WelfareItem(welfareType: 1, welfareId: 1002, welfareName: '满199减20优惠券', count: 2, desc: '全场通用，有效期7天'),
-//     WelfareItem(welfareType: 1, welfareId: 1003, welfareName: '满99减10优惠券', count: 1, desc: '新人专享优惠券'),
-//     WelfareItem(welfareType: 2, welfareId: 1004, welfareName: '签到积分奖励', count: 20, desc: '连续签到奖励'),
-//     WelfareItem(welfareType: 1, welfareId: 1005, welfareName: '包邮券', count: 3, desc: '下单免运费'),
-//   ];
-// }
+// TODO(remove-temp-mock): 测试用临时假数据（2 条积分 + 2 条卡券），仅 Chrome Web 调试生效，测通后删除本段及引用。
+List<WelfareItem>? _tempMockWelfareList() {
+  if (!kDebugMode || !kIsWeb) return null;
+  return <WelfareItem>[
+    WelfareItem(welfareType: 2, welfareId: 1001, welfareName: '会员专属积分', count: 100, money: Decimal.zero),
+    WelfareItem(welfareType: 2, welfareId: 1002, welfareName: '签到积分奖励', count: 20, money: Decimal.zero),
+    WelfareItem(
+      welfareType: 3,
+      welfareId: 1003,
+      welfareName: '80元优惠券',
+      count: 3,
+      money: Decimal.fromInt(80),
+      startTime: DateTime(2026, 12, 1),
+      endTime: DateTime(2026, 12, 31, 23, 59, 59),
+    ),
+    WelfareItem(
+      welfareType: 1,
+      welfareId: 1004,
+      welfareName: '满199减20优惠券',
+      count: 2,
+      money: Decimal.fromInt(20),
+      startTime: DateTime(2026, 12, 1),
+      endTime: DateTime(2026, 12, 31, 23, 59, 59),
+    ),
+  ];
+}
 
 /// 待首页展示的福利弹窗数据。
 ///
@@ -71,6 +88,13 @@ class HomeWelfareService {
     await ref.read(sessionProvider.notifier).ensureInitialized();
     if (ref.read(sessionProvider) != SessionState.authenticated) return;
 
+    // TODO(remove-temp-mock): 测试期间每次都直接展示模拟数据，测通后删除本段。
+    final mockWelfareList = _tempMockWelfareList();
+    if (mockWelfareList != null) {
+      ref.read(homeWelfarePopupProvider.notifier).publish(mockWelfareList);
+      return;
+    }
+
     final localStorage = ref.read(localStorageProvider);
     final memberRepository = ref.read(memberRepositoryProvider);
 
@@ -90,11 +114,6 @@ class HomeWelfareService {
     if (result.welfareList.isNotEmpty) {
       ref.read(homeWelfarePopupProvider.notifier).publish(result.welfareList);
     }
-    // // TODO(remove-temp-mock): 临时假数据兜底，测通后删除。
-    // final welfareList = result.welfareList.isNotEmpty ? result.welfareList : (_tempMockWelfareList() ?? const <WelfareItem>[]);
-    // if (welfareList.isNotEmpty) {
-    //   ref.read(homeWelfarePopupProvider.notifier).publish(welfareList);
-    // }
   }
 }
 
