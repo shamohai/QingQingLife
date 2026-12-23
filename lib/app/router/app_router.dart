@@ -551,7 +551,8 @@ Widget _buildServiceTemplateDetailPage(GoRouterState state) {
 class MainShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   const MainShell({super.key, required this.navigationShell});
-  void _goBranch(int index) => navigationShell.goBranch(index, initialLocation: true);
+  // 再次点击当前 Tab 回到该分支首页；切换到其他 Tab 时保留其已保存的导航栈
+  void _goBranch(int index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
 
   static const _tabAssets = [
     (selected: 'assets/icon/tab_home_selected.png', unselected: 'assets/icon/tab_home_unselected.png'),
