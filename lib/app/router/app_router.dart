@@ -551,8 +551,7 @@ Widget _buildServiceTemplateDetailPage(GoRouterState state) {
 class MainShell extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
   const MainShell({super.key, required this.navigationShell});
-  // 再次点击当前 Tab 回到该分支首页；切换到其他 Tab 时保留其已保存的导航栈
-  void _goBranch(int index) => navigationShell.goBranch(index, initialLocation: index == navigationShell.currentIndex);
+  void _goBranch(int index) => navigationShell.goBranch(index, initialLocation: true);
 
   static const _tabAssets = [
     (selected: 'assets/icon/tab_home_selected.png', unselected: 'assets/icon/tab_home_unselected.png'),
@@ -566,8 +565,6 @@ class MainShell extends StatelessWidget {
   Widget build(BuildContext context) {
     final idx = navigationShell.currentIndex;
     // iphone_duo：合上/展开横屏时自动切换为右侧竖栏，其余为底部导航。Tab 页面状态由 navigationShell 保持。
-    // 竖栏模式下没有底部导航，页面需自行处理底部系统安全区。
-    final hasVerticalBar = context.barEdge != null;
     return DuoNavigationShell(
       selectedIndex: idx,
       onDestinationSelected: _goBranch,
@@ -594,9 +591,7 @@ class MainShell extends StatelessWidget {
       // 竖栏存在时，Tab 内容让出右侧竖栏宽度。
       // RightBarInsetPadding 会缩进并移除子树的右侧 padding，页面内的 SafeArea
       // 与 insetOf 因此不会对同一竖栏再让一次。
-      body: RightBarInsetPadding(
-        child: MainShellScope(hasBottomNavigation: !hasVerticalBar, hasVerticalBar: hasVerticalBar, child: navigationShell),
-      ),
+      body: RightBarInsetPadding(child: MainShellScope(hasBottomNavigation: true, child: navigationShell)),
     );
   }
 }

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -195,7 +194,7 @@ class _ServiceCouponListPageState extends ConsumerState<ServiceCouponListPage> {
 
   Future<void> _onCouponTap(BuildContext context, ServiceCouponInfo coupon, ServiceCouponStatus status) async {
     if (status == ServiceCouponStatus.transferring) {
-      final action = await showModalBottomSheetOffFold<String>(
+      final action = await showModalBottomSheet<String>(
         context: context,
         backgroundColor: Colors.transparent,
         useSafeArea: true,
@@ -209,7 +208,7 @@ class _ServiceCouponListPageState extends ConsumerState<ServiceCouponListPage> {
 
     if (status != ServiceCouponStatus.valid) return;
 
-    final action = await showModalBottomSheetOffFold<String>(
+    final action = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.transparent,
       useSafeArea: true,

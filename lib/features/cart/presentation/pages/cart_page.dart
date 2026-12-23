@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -107,7 +106,7 @@ class CartPage extends ConsumerWidget {
   }
 
   Future<void> _showAddressSelector(BuildContext context, WidgetRef ref, CartPageState state) async {
-    await showModalBottomSheetOffFold<void>(
+    await showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
       showDragHandle: true,
@@ -171,54 +170,52 @@ class CartPage extends ConsumerWidget {
     return showDialog<bool>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.3),
-      builder: (dialogContext) => DialogOffFold(
-        child: Dialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 14),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          clipBehavior: Clip.antiAlias,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 414),
-            child: SizedBox(
-              height: 207,
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 24),
-                        child: Text(
-                          message,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.black, fontSize: 20, height: 1.4, fontWeight: FontWeight.w600),
-                        ),
+      builder: (dialogContext) => Dialog(
+        insetPadding: const EdgeInsets.symmetric(horizontal: 14),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        clipBehavior: Clip.antiAlias,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 414),
+          child: SizedBox(
+            height: 207,
+            child: Column(
+              children: [
+                Expanded(
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: Text(
+                        message,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: Colors.black, fontSize: 20, height: 1.4, fontWeight: FontWeight.w600),
                       ),
                     ),
                   ),
-                  const Divider(height: 1, color: CartDesignTokens.faint),
-                  SizedBox(
-                    height: 70,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () => Navigator.pop(dialogContext, false),
-                            style: TextButton.styleFrom(foregroundColor: CartDesignTokens.muted, shape: const RoundedRectangleBorder()),
-                            child: const Text('取消', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500)),
-                          ),
+                ),
+                const Divider(height: 1, color: CartDesignTokens.faint),
+                SizedBox(
+                  height: 70,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () => Navigator.pop(dialogContext, false),
+                          style: TextButton.styleFrom(foregroundColor: CartDesignTokens.muted, shape: const RoundedRectangleBorder()),
+                          child: const Text('取消', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500)),
                         ),
-                        const VerticalDivider(width: 1, color: CartDesignTokens.faint),
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () => Navigator.pop(dialogContext, true),
-                            style: TextButton.styleFrom(foregroundColor: CartDesignTokens.primary, shape: const RoundedRectangleBorder()),
-                            child: const Text('确认', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
-                          ),
+                      ),
+                      const VerticalDivider(width: 1, color: CartDesignTokens.faint),
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () => Navigator.pop(dialogContext, true),
+                          style: TextButton.styleFrom(foregroundColor: CartDesignTokens.primary, shape: const RoundedRectangleBorder()),
+                          child: const Text('确认', style: TextStyle(fontSize: 24, fontWeight: FontWeight.w600)),
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -227,7 +224,7 @@ class CartPage extends ConsumerWidget {
   }
 
   Future<void> _showCheckoutSummary(BuildContext context, CartPageState state) async {
-    await showModalBottomSheetOffFold<void>(
+    await showModalBottomSheet<void>(
       context: context,
       useSafeArea: true,
       showDragHandle: true,

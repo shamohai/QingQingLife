@@ -34,8 +34,8 @@ class HomeBottomRecommendSection extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         // 列数依据父容器实际可用宽度（而非整个窗口宽度）
-        // iphone_duo 的 DuoBreakpoints.columns 给出可容纳的列数；even 保证折叠态折痕两侧列数对称、不被折痕切卡
-        final columns = DuoBreakpoints.columns(constraints.maxWidth, tile: 150, gap: 12, even: true).clamp(1, 4);
+        // iphone_duo 的 DuoBreakpoints.columns 给出可容纳的列数；展开态最多 3 列，避免 4 列过于拥挤
+        final columns = DuoBreakpoints.columns(constraints.maxWidth, tile: 150, gap: 12).clamp(1, 3);
 
         // 按顺序分发商品到各列
         final columnCards = List.generate(columns, (_) => <Widget>[]);
@@ -162,7 +162,10 @@ class _ProductCard extends StatelessWidget {
                         child: const Icon(Icons.image_not_supported_outlined, color: Colors.grey),
                       ),
                     ),
-                    if (outOfStock) ...[Positioned.fill(child: ColoredBox(color: const Color(0x80000000))), const Positioned.fill(child: _OutOfStockStamp())],
+                    if (outOfStock) ...[
+                      Positioned.fill(child: ColoredBox(color: const Color(0x80000000))),
+                      const Positioned.fill(child: _OutOfStockStamp()),
+                    ],
                   ],
                 ),
               ),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -248,7 +247,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
   }
 
   void _showAddressSheet(BuildContext context, ServiceCartState state, WidgetRef ref, ServiceCartInitialParams params, MemberAddress? selectedAddress) {
-    showModalBottomSheetOffFold<void>(
+    showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -442,40 +441,38 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
       await showDialog<void>(
         context: context,
         barrierDismissible: false,
-        builder: (dialogContext) => DialogOffFold(
-          child: PopScope(
-            canPop: false,
-            child: Dialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.check_circle_outline, size: 40, color: AppColors.success),
-                    const SizedBox(height: 16),
-                    const Text(
-                      '订单提交成功',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.black),
-                    ),
-                    const SizedBox(height: 24),
-                    SizedBox(
-                      width: double.infinity,
-                      height: 48,
-                      child: ElevatedButton(
-                        onPressed: () => Navigator.of(dialogContext).pop(),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.serviceTabActive,
-                          foregroundColor: Colors.white,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
-                          elevation: 0,
-                        ),
-                        child: const Text('联系客服付款', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+        builder: (dialogContext) => PopScope(
+          canPop: false,
+          child: Dialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.check_circle_outline, size: 40, color: AppColors.success),
+                  const SizedBox(height: 16),
+                  const Text(
+                    '订单提交成功',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.black),
+                  ),
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.serviceTabActive,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
+                        elevation: 0,
                       ),
+                      child: const Text('联系客服付款', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -507,41 +504,39 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => DialogOffFold(
-        child: Dialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.error_outline, size: 40, color: Color(0xFFFF5252)),
-                const SizedBox(height: 16),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.black),
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  height: 48,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(ctx).pop();
-                      ref.read(serviceCartProvider(params).notifier).clearCartError();
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.serviceTabActive,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
-                      elevation: 0,
-                    ),
-                    child: const Text('我知道了', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, size: 40, color: Color(0xFFFF5252)),
+              const SizedBox(height: 16),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.black),
+              ),
+              const SizedBox(height: 24),
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: ElevatedButton(
+                  onPressed: () {
+                    Navigator.of(ctx).pop();
+                    ref.read(serviceCartProvider(params).notifier).clearCartError();
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.serviceTabActive,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
+                    elevation: 0,
                   ),
+                  child: const Text('我知道了', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500)),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

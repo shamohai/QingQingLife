@@ -208,10 +208,12 @@ class _HeroVideoPlayer extends StatelessWidget {
   final String coverUrl;
 
   void _openFullscreen(BuildContext context) {
-    Navigator.of(
-      context,
-      rootNavigator: true,
-    ).push<void>(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => _FullscreenVideoPage(videoUrl: videoUrl)));
+    Navigator.of(context, rootNavigator: true).push<void>(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => _FullscreenVideoPage(videoUrl: videoUrl),
+      ),
+    );
   }
 
   @override
@@ -325,7 +327,10 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
   void _applyOrientation(double aspectRatio) {
     if (kIsWeb) return;
     if (aspectRatio > 1) {
-      SystemChrome.setPreferredOrientations([DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
     } else if (aspectRatio > 0) {
       SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     }
@@ -396,28 +401,25 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
 
   @override
   Widget build(BuildContext context) {
-    // 全屏视频需要整屏播放：NoVerticalBar 让 iPhone Duo 合上时状态栏回到顶部，不占用右侧竖栏
-    return NoVerticalBar(
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: SafeArea(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (_loadFailed)
-                _buildLoadError(null)
-              else if (_chewieController != null)
-                Center(child: Chewie(controller: _chewieController!))
-              else
-                const Center(child: CircularProgressIndicator(color: Colors.white)),
-              // 全屏页左上角关闭入口（Android 亦可按系统返回键）
-              Positioned(
-                top: AppSpacing.sm,
-                left: AppSpacing.sm,
-                child: _CloseButton(onTap: () => Navigator.of(context).pop()),
-              ),
-            ],
-          ),
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            if (_loadFailed)
+              _buildLoadError(null)
+            else if (_chewieController != null)
+              Center(child: Chewie(controller: _chewieController!))
+            else
+              const Center(child: CircularProgressIndicator(color: Colors.white)),
+            // 全屏页左上角关闭入口（Android 亦可按系统返回键）
+            Positioned(
+              top: AppSpacing.sm,
+              left: AppSpacing.sm,
+              child: _CloseButton(onTap: () => Navigator.of(context).pop()),
+            ),
+          ],
         ),
       ),
     );

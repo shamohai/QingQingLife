@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../domain/models/notification_models.dart';
@@ -20,9 +19,7 @@ class NotificationDetailDialog extends StatelessWidget {
     return showDialog<void>(
       context: context,
       barrierColor: const Color(0x52000000),
-      builder: (_) => DialogOffFold(
-        child: NotificationDetailDialog(message: message, typeName: typeName),
-      ),
+      builder: (_) => NotificationDetailDialog(message: message, typeName: typeName),
     );
   }
 

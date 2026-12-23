@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:iphone_duo/iphone_duo.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../app/router/route_names.dart';
@@ -236,7 +235,7 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
       return;
     }
 
-    final picked = await showModalBottomSheetOffFold<Map<String, dynamic>>(
+    final picked = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
       builder: (ctx) => _TimeSlotPickerSheet(slots: _availableTimeSlotObjects, current: _selectedTimeSlotObj),
     );

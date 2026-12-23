@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -194,7 +193,7 @@ class _IntegratedCouponListPageState extends ConsumerState<IntegratedCouponListP
         if (coupon.couponCode.isEmpty) {
           await _showCouponInfo(context, coupon);
         } else {
-          await showModalBottomSheetOffFold<void>(
+          await showModalBottomSheet<void>(
             context: context,
             backgroundColor: Colors.transparent,
             isScrollControlled: true,
@@ -220,7 +219,7 @@ class _IntegratedCouponListPageState extends ConsumerState<IntegratedCouponListP
       return;
     }
 
-    final action = await showModalBottomSheetOffFold<String>(
+    final action = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: Colors.transparent,
       useSafeArea: true,
@@ -287,7 +286,7 @@ class _IntegratedCouponListPageState extends ConsumerState<IntegratedCouponListP
   }
 
   Future<void> _showCouponInfo(BuildContext context, IntegratedCouponInfo coupon) {
-    return showModalBottomSheetOffFold<void>(
+    return showModalBottomSheet<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,

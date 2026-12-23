@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../../app/router/auth_redirect.dart';
 import '../../../../../app/router/route_names.dart';
@@ -52,11 +51,7 @@ class BottomActionBar extends ConsumerWidget {
                     height: 42,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(999),
-                      gradient: const LinearGradient(
-                        begin: Alignment.centerLeft,
-                        end: Alignment.centerRight,
-                        colors: [AppColors.serviceCtaGradStart, AppColors.primary],
-                      ),
+                      gradient: const LinearGradient(begin: Alignment.centerLeft, end: Alignment.centerRight, colors: [AppColors.serviceCtaGradStart, AppColors.primary]),
                     ),
                     child: const Center(
                       child: Text(
@@ -108,7 +103,7 @@ class BottomActionBar extends ConsumerWidget {
         context: context,
         barrierColor: const Color(0x4D000000),
         barrierDismissible: false,
-        builder: (_) => const DialogOffFold(child: ExchangeConfirmDialog()),
+        builder: (_) => const ExchangeConfirmDialog(),
       );
       if (!context.mounted) return;
       if (confirmed == true) {
@@ -120,9 +115,7 @@ class BottomActionBar extends ConsumerWidget {
       await showDialog<bool>(
         context: context,
         barrierColor: const Color(0x4D000000), // rgba(0,0,0,0.3)
-        builder: (_) => DialogOffFold(
-          child: TipsDialog(title: '提示', content: (product.authTips?.isEmpty ?? true) ? '当前暂无兑换权限' : product.authTips!, confirmText: '确定'),
-        ),
+        builder: (_) => TipsDialog(title: '提示', content: (product.authTips?.isEmpty ?? true) ? '当前暂无兑换权限' : product.authTips!, confirmText: '确定'),
       );
     }
   }

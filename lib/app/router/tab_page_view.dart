@@ -63,8 +63,7 @@ class _MainTabPageViewState extends State<MainTabPageView> {
   void _onPageChanged(int index) {
     if (_programmaticScroll) return;
     if (index != widget.navigationShell.currentIndex) {
-      // 用户滑动切换 Tab：保留目标分支已保存的导航栈，不重置到分支首页
-      widget.navigationShell.goBranch(index, initialLocation: false);
+      widget.navigationShell.goBranch(index, initialLocation: true);
     }
   }
 
