@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -210,12 +211,14 @@ class _ServiceCouponUsePageState extends ConsumerState<ServiceCouponUsePage> {
     await showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (dialogContext) => PopScope(
-        canPop: false,
-        child: AlertDialog(
-          title: const Text('使用成功'),
-          content: const Text('服务券已核销使用'),
-          actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('确定'))],
+      builder: (dialogContext) => DialogOffFold(
+        child: PopScope(
+          canPop: false,
+          child: AlertDialog(
+            title: const Text('使用成功'),
+            content: const Text('服务券已核销使用'),
+            actions: [TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('确定'))],
+          ),
         ),
       ),
     );

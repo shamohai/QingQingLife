@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 /// 统一底部面板
 class AppBottomSheet {
@@ -11,7 +12,8 @@ class AppBottomSheet {
     Color? backgroundColor,
     TextStyle? titleStyle,
   }) {
-    return showModalBottomSheet<T>(
+    // 展开态由 iphone_duo 将面板放到未折叠一侧，避免跨折痕显示
+    return showModalBottomSheetOffFold<T>(
       context: context,
       isScrollControlled: isScrollControlled,
       backgroundColor: backgroundColor,

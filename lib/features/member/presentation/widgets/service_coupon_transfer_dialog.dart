@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../core/deeplink/app_link.dart';
@@ -88,7 +89,7 @@ Future<int?> showServiceCouponTransferDialog({required BuildContext context, req
   return showDialog<int>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => _ServiceCouponTransferDialog(maxCount: maxCount),
+    builder: (_) => DialogOffFold(child: _ServiceCouponTransferDialog(maxCount: maxCount)),
   );
 }
 

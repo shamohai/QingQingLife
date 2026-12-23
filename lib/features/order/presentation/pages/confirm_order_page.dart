@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -98,7 +99,7 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
   }
 
   Future<void> _showAddressSheet(BuildContext context) async {
-    await showModalBottomSheet<void>(
+    await showModalBottomSheetOffFold<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: false,
@@ -129,7 +130,7 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
   }
 
   Future<void> _showCouponSheet(BuildContext context) async {
-    await showModalBottomSheet<void>(
+    await showModalBottomSheetOffFold<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: false,
@@ -148,10 +149,7 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
   }
 
   Future<void> _showInvoicePage(BuildContext context) async {
-    final saved = await context.push<MallConfirmOrderInvoiceDraft>(
-      '${RouteNames.mallConfirmOrder}/invoice-info',
-      extra: _invoiceInfoDraft,
-    );
+    final saved = await context.push<MallConfirmOrderInvoiceDraft>('${RouteNames.mallConfirmOrder}/invoice-info', extra: _invoiceInfoDraft);
     if (saved != null && mounted) {
       _invoiceInfoDraft = saved;
       ref.read(confirmOrderProvider.notifier).setNeedInvoice(true);

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../../app/router/route_names.dart';
 import '../../../../../core/providers/repository_providers.dart';
@@ -37,7 +38,9 @@ class MonthlyBenefitActions {
     } else if (effectiveIsClaimed && effectiveSettlemented) {
       showDialog<void>(
         context: context,
-        builder: (_) => const TipsDialog(title: '提示', content: '一个月只能领取一次哦，您可以下月再次领取', confirmText: '关闭'),
+        builder: (_) => const DialogOffFold(
+          child: TipsDialog(title: '提示', content: '一个月只能领取一次哦，您可以下月再次领取', confirmText: '关闭'),
+        ),
       );
     } else {
       final path = RouteNames.serviceProductDetailPath(productId: benefit.id);

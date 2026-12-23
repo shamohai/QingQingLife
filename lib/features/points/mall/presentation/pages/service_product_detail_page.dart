@@ -81,7 +81,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
           // 返回由窗口级 WindowRailButtons 统一提供，这里只保留分享，并排在返回按钮下方
           top: SideActionRail.railTopOf(context) + 44,
           actions: [SideRailAction(icon: Icons.share_outlined, tooltip: '分享', onTap: () => _share(context, product))],
-          child: twoPane ? _buildTwoPane(context, ref, product, available, rightInset) : _buildSingle(context, ref, product, rightInset, available),
+          child: twoPane ? _buildTwoPane(context, ref, product) : _buildSingle(context, ref, product, rightInset, available),
         );
       },
     );
@@ -132,48 +132,46 @@ class ServiceProductDetailPage extends ConsumerWidget {
   }
 
   /// 双栏：左栏头图轮播（固定），右栏商品信息与详情（滚动），底部操作栏位于右栏内
-  Widget _buildTwoPane(BuildContext context, WidgetRef ref, ServiceProductDetail product, double available, double rightInset) {
+  Widget _buildTwoPane(BuildContext context, WidgetRef ref, ServiceProductDetail product) {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     final topInset = MediaQuery.viewPaddingOf(context).top;
-    final leftWidth = (available / 2).floorToDouble();
 
-    // iphone_duo 的 TwoPane：展开横屏时双栏，并按折痕与竖栏位置分栏
-    // 外层已让开竖栏，同时从子树移除右侧 padding，避免内层 SafeArea 对同一竖栏再让一次
-    return Padding(
-      padding: EdgeInsets.only(right: rightInset),
-      child: MediaQuery.removePadding(
-        context: context,
-        removeRight: true,
-        child: TwoPane(
-          start: Center(
-            child: HeroSection(
-              product: product,
-              onBack: () => _handleBack(context),
-              onShare: () => _share(context, product),
-              // 双栏时：若存在 iPhone Duo 竖栏，返回与分享由右侧操作列承担；
-              // 普通设备（如 Pixel 10 Pro Fold / 平板）没有竖栏，须在 Hero 区域按常规显示返回与分享按钮
-              showNavButtons: !AppBreakpoints.hasRightSidebar(context),
-              width: leftWidth,
+    // iphone_duo 的 TwoPane 必须直接占满页面宽度（不能套在外层 Padding 里），
+    // 否则折痕 / 铰链分栏条件失效，无法按折痕位置分栏。
+    return TwoPane(
+      start: LayoutBuilder(
+        // TwoPane 对远离竖栏的 start pane 施加 BarEdgeScope.off，因此栏内仍按有无竖栏判断；
+        // 无竖栏（普通折叠屏 / 平板）时在 Hero 区域显示返回与分享。
+        builder: (context, constraints) => Center(
+          child: HeroSection(
+            product: product,
+            onBack: () => _handleBack(context),
+            onShare: () => _share(context, product),
+            showNavButtons: !AppBreakpoints.hasRightSidebar(context),
+            width: constraints.maxWidth,
+          ),
+        ),
+      ),
+      // 右栏若处于 iPhone Duo 竖栏一侧，由 RightBarInsetPadding 让开竖栏并移除子树右侧 padding，
+      // 内部 BottomActionBar 不会再对同一竖栏重复缩进。
+      end: RightBarInsetPadding(
+        child: Stack(
+          children: [
+            CustomScrollView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              slivers: [
+                SliverPadding(padding: EdgeInsets.only(top: topInset)),
+                _infoSliver(product),
+                SliverToBoxAdapter(child: SizedBox(height: 72 + bottomInset)),
+              ],
             ),
-          ),
-          end: Stack(
-            children: [
-              CustomScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                slivers: [
-                  SliverPadding(padding: EdgeInsets.only(top: topInset)),
-                  _infoSliver(product),
-                  SliverToBoxAdapter(child: SizedBox(height: 72 + bottomInset)),
-                ],
-              ),
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 0,
-                child: BottomActionBar(product: product, productId: productId, userServiceId: userServiceId),
-              ),
-            ],
-          ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: BottomActionBar(product: product, productId: productId, userServiceId: userServiceId),
+            ),
+          ],
         ),
       ),
     );

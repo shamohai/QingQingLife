@@ -125,6 +125,11 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
       _controller = controller;
       ref.read(startupVideoProvider.notifier).startFullScreen(controller, totalSeconds: (_totalDuration.inMilliseconds / 1000).ceil());
 
+      // 开机视频全屏沉浸式：播放期间隐藏状态栏与导航栏，结束或跳过时在 _hideVideoOverlay 中恢复
+      if (!kIsWeb) {
+        SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+      }
+
       setState(() {
         _showVideoOverlay = true;
         _isReady = true;
@@ -172,7 +177,7 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
 
     // 与 HomeBanner 保持一致：贴顶全宽，展开态高度按设计稿 414:220 换算后的增量取 75%
     const baseHeight = 220.0;
-    final isWide = screenSize.width >= DuoBreakpoints.medium || TwoPane.fits(context);
+    final isWide = screenSize.width >= DuoBreakpoints.medium;
     final proportionalHeight = screenSize.width * baseHeight / 414;
     final height = isWide ? baseHeight + (proportionalHeight - baseHeight) * 0.75 : baseHeight;
     return Rect.fromLTWH(0, 0, screenSize.width, height);
@@ -265,9 +270,7 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
       if (!mounted) return;
       AppLogger.debug('shrink end', module: 'startup_video_gate');
       ref.read(startupVideoProvider.notifier).onShrinkComplete();
-      setState(() {
-        _showVideoOverlay = false;
-      });
+      _hideVideoOverlay();
       widget.onReady?.call();
     });
   }
@@ -285,11 +288,21 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
     AppLogger.debug('skip startup video (not played)', module: 'startup_video_gate');
     if (!mounted) return;
     ref.read(startupVideoProvider.notifier).finishVideo();
+    _hideVideoOverlay();
     setState(() {
-      _showVideoOverlay = false;
       _isReady = true;
     });
     widget.onReady?.call();
+  }
+
+  /// 视频层消失时恢复系统栏（回归首页常态）
+  void _hideVideoOverlay() {
+    if (!kIsWeb) {
+      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    }
+    setState(() {
+      _showVideoOverlay = false;
+    });
   }
 
   @override

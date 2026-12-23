@@ -87,9 +87,12 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
           localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
           supportedLocales: const [Locale('zh', 'CN')],
           builder: (context, child) => DuoScope(
-            child: DefaultAssetBundle(
-              bundle: _hotAssetBundle,
-              child: WindowRailButtons(child: child ?? const SizedBox.shrink()),
+            // 键盘弹出时若折痕在屏幕中间，输入框不会被折痕以下的区域遮挡
+            child: KeyboardAboveFold(
+              child: DefaultAssetBundle(
+                bundle: _hotAssetBundle,
+                child: WindowRailButtons(child: child ?? const SizedBox.shrink()),
+              ),
             ),
           ),
         ),

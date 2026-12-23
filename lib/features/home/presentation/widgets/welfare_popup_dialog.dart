@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -12,7 +13,7 @@ Future<void> showWelfarePopupDialog(BuildContext context, List<WelfareItem> welf
   return showDialog<void>(
     context: context,
     barrierDismissible: true,
-    builder: (dialogContext) => WelfarePopupDialog(welfareList: welfareList),
+    builder: (dialogContext) => DialogOffFold(child: WelfarePopupDialog(welfareList: welfareList)),
   );
 }
 

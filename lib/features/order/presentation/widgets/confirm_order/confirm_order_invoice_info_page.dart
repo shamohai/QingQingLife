@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../../app/theme/app_colors.dart';
 import '../../models/confirm_order_invoice_draft.dart';
@@ -52,7 +53,7 @@ class _MallConfirmOrderInvoiceInfoPageState extends State<MallConfirmOrderInvoic
   }
 
   Future<void> _chooseValue({required String title, required List<String> options, required ValueChanged<String> onSelected}) async {
-    final value = await showModalBottomSheet<String>(
+    final value = await showModalBottomSheetOffFold<String>(
       context: context,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),

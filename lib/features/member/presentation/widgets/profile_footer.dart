@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
@@ -48,23 +49,25 @@ class ProfileFooter extends ConsumerWidget {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        title: const Text('退出登录'),
-        content: const Text('确定要退出登录吗？'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('取消', style: TextStyle(color: AppColors.onSurfaceVariant)),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              ref.read(authProvider.notifier).logout();
-            },
-            style: FilledButton.styleFrom(backgroundColor: AppColors.error),
-            child: const Text('退出'),
-          ),
-        ],
+      builder: (ctx) => DialogOffFold(
+        child: AlertDialog(
+          title: const Text('退出登录'),
+          content: const Text('确定要退出登录吗？'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('取消', style: TextStyle(color: AppColors.onSurfaceVariant)),
+            ),
+            FilledButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                ref.read(authProvider.notifier).logout();
+              },
+              style: FilledButton.styleFrom(backgroundColor: AppColors.error),
+              child: const Text('退出'),
+            ),
+          ],
+        ),
       ),
     );
   }

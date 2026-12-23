@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
@@ -365,16 +366,18 @@ class OrderCard extends StatelessWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       barrierColor: const Color(0x4D000000),
-      builder: (dialogContext) => Dialog(
-        elevation: 0,
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 13),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 414, minHeight: 207, maxHeight: 207),
-          child: _CancelOrderDialog(
-            title: '你确定已收到货了吗？',
-            onCancel: () => Navigator.of(dialogContext).pop(false),
-            onConfirm: () => Navigator.of(dialogContext).pop(true),
+      builder: (dialogContext) => DialogOffFold(
+        child: Dialog(
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 13),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 414, minHeight: 207, maxHeight: 207),
+            child: _CancelOrderDialog(
+              title: '你确定已收到货了吗？',
+              onCancel: () => Navigator.of(dialogContext).pop(false),
+              onConfirm: () => Navigator.of(dialogContext).pop(true),
+            ),
           ),
         ),
       ),
@@ -399,16 +402,18 @@ Future<bool> showCancelOrderConfirmDialog(BuildContext context) async {
     context: context,
     barrierColor: const Color(0x4D000000),
     barrierDismissible: true,
-    builder: (dialogContext) => Dialog(
-      elevation: 0,
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 13),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 414, minHeight: 140, maxHeight: 140),
-        child: _CancelOrderDialog(
-          compact: true,
-          onCancel: () => Navigator.of(dialogContext).pop(false),
-          onConfirm: () => Navigator.of(dialogContext).pop(true),
+    builder: (dialogContext) => DialogOffFold(
+      child: Dialog(
+        elevation: 0,
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 13),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 414, minHeight: 140, maxHeight: 140),
+          child: _CancelOrderDialog(
+            compact: true,
+            onCancel: () => Navigator.of(dialogContext).pop(false),
+            onConfirm: () => Navigator.of(dialogContext).pop(true),
+          ),
         ),
       ),
     ),

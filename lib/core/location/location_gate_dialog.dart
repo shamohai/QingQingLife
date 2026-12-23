@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../app/theme/app_colors.dart';
 
@@ -18,7 +19,7 @@ Future<bool?> showLocationGateDialog(BuildContext context, LocationGateDialogCon
   return showDialog<bool>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => _LocationGateDialog(content: content),
+    builder: (_) => DialogOffFold(child: _LocationGateDialog(content: content)),
   );
 }
 

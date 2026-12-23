@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../core/widgets/app_empty.dart';
@@ -199,7 +200,7 @@ class _LockedRedPacketListPageState extends ConsumerState<LockedRedPacketListPag
       return;
     }
 
-    showModalBottomSheet<void>(
+    showModalBottomSheetOffFold<void>(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,

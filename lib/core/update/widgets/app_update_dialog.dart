@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/config/app_config.dart';
@@ -19,7 +20,9 @@ Future<void> showAppUpdateDialog(BuildContext context, AppUpdateInfo info, {OnDi
   return showDialog<void>(
     context: context,
     barrierDismissible: !info.isForceUpdate,
-    builder: (dialogContext) => _AppUpdateDialog(info: info, onDismissToday: onDismissToday),
+    builder: (dialogContext) => DialogOffFold(
+      child: _AppUpdateDialog(info: info, onDismissToday: onDismissToday),
+    ),
   );
 }
 

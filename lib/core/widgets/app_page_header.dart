@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
@@ -93,6 +94,9 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
 
   Widget? _buildBackButton(BuildContext context) {
     if (onBack == null) return null;
+    // iPhone Duo 竖栏模式下，返回按钮由窗口级 WindowRailButtons 统一提供在竖栏顶部，
+    // 避免 Header 内重复出现返回按钮
+    if (SideToolbar.show(context)) return null;
     return SizedBox(
       width: leadingWidth,
       height: height,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
@@ -213,55 +214,57 @@ class _ServiceFriendBookingFormPageState extends ConsumerState<ServiceFriendBook
       barrierColor: Colors.black26,
       barrierDismissible: false,
       builder: (context) {
-        return Dialog(
-          insetPadding: const EdgeInsets.symmetric(horizontal: 13),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // 关闭按钮
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    IconButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      icon: Icon(Icons.close, size: 24, color: Color(0xFF333333)),
-                      padding: EdgeInsets.zero,
-                      constraints: const BoxConstraints(),
-                    ),
-                  ],
-                ),
-                // 提示文案
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: Colors.black, height: 1.4),
-                ),
-                const SizedBox(height: 32),
-                // 确认按钮
-                SizedBox(
-                  width: double.infinity,
-                  height: 54,
-                  child: ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      if (showBuyWineServiceButton) {
-                        ref.read(selectedTabProvider.notifier).update('goujiu');
-                        context.go(RouteNames.service);
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.serviceTabActive,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
-                      elevation: 0,
-                    ),
-                    child: Text(showBuyWineServiceButton ? '前往购酒享服务' : '我知道了', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+        return DialogOffFold(
+          child: Dialog(
+            insetPadding: const EdgeInsets.symmetric(horizontal: 13),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // 关闭按钮
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      IconButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        icon: Icon(Icons.close, size: 24, color: Color(0xFF333333)),
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                      ),
+                    ],
                   ),
-                ),
-              ],
+                  // 提示文案
+                  Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w500, color: Colors.black, height: 1.4),
+                  ),
+                  const SizedBox(height: 32),
+                  // 确认按钮
+                  SizedBox(
+                    width: double.infinity,
+                    height: 54,
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        if (showBuyWineServiceButton) {
+                          ref.read(selectedTabProvider.notifier).update('goujiu');
+                          context.go(RouteNames.service);
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.serviceTabActive,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
+                        elevation: 0,
+                      ),
+                      child: Text(showBuyWineServiceButton ? '前往购酒享服务' : '我知道了', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500)),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -289,82 +292,82 @@ class _ServiceFriendBookingFormPageState extends ConsumerState<ServiceFriendBook
       ),
       body: SafeArea(
         bottom: false,
-          child: GestureDetector(
-            onTap: () => FocusScope.of(context).unfocus(),
-            behavior: HitTestBehavior.translucent,
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    child: AspectRatio(aspectRatio: 412 / 180, child: _buildHeroImage()),
-                  ),
+        child: GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          behavior: HitTestBehavior.translucent,
+          child: ListView(
+            padding: EdgeInsets.zero,
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  child: AspectRatio(aspectRatio: 412 / 180, child: _buildHeroImage()),
+                ),
               ),
-                Transform.translate(
-                  offset: const Offset(0, -20),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(AppRadius.md),
-                        boxShadow: const [BoxShadow(color: Color(0xFFE6E8E9), blurRadius: 7, offset: Offset(0, 2))],
-                      ),
-                      padding: const EdgeInsets.fromLTRB(24, 17, 24, 30),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          //_FriendField(
-                          //  label: '报名人数',
-                          //  icon: Icons.groups_outlined,
-                          //  child: _input(_countController, '请输入报名人数', keyboardType: TextInputType.number),
-                          //),
-                          _FriendField(label: '联系人', icon: Icons.person_outline, child: _input(_nameController, '请输入联系人姓名')),
+              Transform.translate(
+                offset: const Offset(0, -20),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      boxShadow: const [BoxShadow(color: Color(0xFFE6E8E9), blurRadius: 7, offset: Offset(0, 2))],
+                    ),
+                    padding: const EdgeInsets.fromLTRB(24, 17, 24, 30),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        //_FriendField(
+                        //  label: '报名人数',
+                        //  icon: Icons.groups_outlined,
+                        //  child: _input(_countController, '请输入报名人数', keyboardType: TextInputType.number),
+                        //),
+                        _FriendField(label: '联系人', icon: Icons.person_outline, child: _input(_nameController, '请输入联系人姓名')),
+                        _FriendField(
+                          label: '联系电话',
+                          icon: Icons.phone_in_talk_outlined,
+                          child: _input(_phoneController, '请输入联系人电话', keyboardType: TextInputType.phone),
+                        ),
+                        const Text(
+                          '是否携带亲友',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.serviceTabActive),
+                        ),
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            _Choice(selected: _bringFriend, label: '是', onTap: _isAlreadyReserved ? null : () => setState(() => _bringFriend = true)),
+                            const SizedBox(width: 54),
+                            _Choice(
+                              selected: !_bringFriend,
+                              label: '否',
+                              onTap: _isAlreadyReserved
+                                  ? null
+                                  : () => setState(() {
+                                      _bringFriend = false;
+                                      _friendCountController.clear();
+                                    }),
+                            ),
+                          ],
+                        ),
+                        if (_bringFriend) ...[
+                          const SizedBox(height: 16),
                           _FriendField(
-                            label: '联系电话',
-                            icon: Icons.phone_in_talk_outlined,
-                            child: _input(_phoneController, '请输入联系人电话', keyboardType: TextInputType.phone),
-                          ),
-                          const Text(
-                            '是否携带亲友',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.serviceTabActive),
-                          ),
-                          const SizedBox(height: 10),
-                          Row(
-                            children: [
-                              _Choice(selected: _bringFriend, label: '是', onTap: _isAlreadyReserved ? null : () => setState(() => _bringFriend = true)),
-                              const SizedBox(width: 54),
-                              _Choice(
-                                selected: !_bringFriend,
-                                label: '否',
-                                onTap: _isAlreadyReserved
-                                    ? null
-                                    : () => setState(() {
-                                        _bringFriend = false;
-                                        _friendCountController.clear();
-                                      }),
-                              ),
-                            ],
-                          ),
-                          if (_bringFriend) ...[
-                            const SizedBox(height: 16),
-                            _FriendField(
-                              label: '亲友人数',
-                              icon: Icons.people_outline,
-                              child: _input(_friendCountController, '0人', keyboardType: TextInputType.number),
+                            label: '亲友人数',
+                            icon: Icons.people_outline,
+                            child: _input(_friendCountController, '0人', keyboardType: TextInputType.number),
                           ),
                         ],
                       ],
-                      ),
+                    ),
                   ),
                 ),
               ),
-              ],
-            ),
-          ), // 闭合 GestureDetector
-        ),
+            ],
+          ),
+        ), // 闭合 GestureDetector
+      ),
       bottomNavigationBar: SafeArea(
         top: false,
         child: Container(
@@ -473,7 +476,11 @@ class _Choice extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
-          Icon(selected ? Icons.check_circle : Icons.radio_button_unchecked, size: 24, color: selected ? AppColors.serviceProjectBlue : const Color(0xFF8E8E93)),
+          Icon(
+            selected ? Icons.check_circle : Icons.radio_button_unchecked,
+            size: 24,
+            color: selected ? AppColors.serviceProjectBlue : const Color(0xFF8E8E93),
+          ),
           const SizedBox(width: 8),
           Text(label, style: TextStyle(fontSize: 16, color: selected ? Colors.black : const Color(0xFF8E8E93))),
         ],
