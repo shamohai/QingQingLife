@@ -11,6 +11,7 @@ import '../../../../order/presentation/providers/order_detail_provider.dart';
 import '../../data/models/points_payment_success_data.dart';
 import '../../../../../core/utils/app_date_format.dart';
 import '../../../../../app/theme/app_colors.dart';
+import '../widgets/order_page_background.dart';
 
 /// 积分提交订单成功页面
 ///
@@ -60,29 +61,8 @@ class PointsPaymentSuccessPage extends ConsumerWidget {
           Expanded(
             child: Stack(
               children: [
-                // ── 背景：上半部 50% 纯色 #F3F5F7，下半部 50% 背景图加图层 ──
-                Positioned.fill(
-                  child: Column(
-                    children: [
-                      // 上半部 50% 纯背景色 #F3F5F7，无渐变
-                      Expanded(flex: 50, child: Container(color: AppColors.servicePageBackground)),
-                      // 下半部 50% 背景图加图层
-                      Expanded(
-                        flex: 50,
-                        child: Container(
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [AppColors.servicePageBackground, Color(0xFFFFFFFF)]),
-                            image: DecorationImage(
-                              image: AssetImage('assets/images/order/order_bottom_bg.png'),
-                              fit: BoxFit.cover,
-                              alignment: Alignment.bottomCenter,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                // ── 背景：普通竖屏上半部纯色、下半部湖景；宽屏 / 折叠屏整页铺满（见 OrderPageBackground）──
+                const Positioned.fill(child: OrderPageBackground()),
                 // 内容滚动区域
                 Positioned.fill(
                   child: SafeArea(

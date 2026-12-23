@@ -9,7 +9,8 @@ import '../../../../app/theme/app_text_styles.dart';
 import '../../../product/domain/repositories/product_repository.dart';
 import '../../../../core/widgets/app_image.dart';
 
-/// 线下活动模块：横向滑动，每行约 2.25 个活动，图片为 16:9 横图（精简底部空白，按钮大小不变）。
+/// 线下活动模块：横向滑动，每行约 2.25 个活动，图片为 16:9 横图。
+/// 折叠屏/大屏上图片与按钮（含按钮文字）按卡片宽度同比放大，标题字号保持与首页其他模块一致。
 class HomeTopicActivitySection extends StatelessWidget {
   final List<HomeTopicActivityBlock> blocks;
   const HomeTopicActivitySection({super.key, required this.blocks});
@@ -67,13 +68,10 @@ class HomeTopicActivitySection extends StatelessWidget {
         const spacing = AppSpacing.sm; // 8.0
         // 每行大约 2.25 个活动，宽度加大 6
         final cardWidth = ((availableWidth - spacing * 1.25) / 2.25) + 6;
-        // 16:9 比例横图高度
-        final imageHeight = cardWidth * 9 / 16;
-        // 列表容器高度 = 图片高度 + 文字区(26) + 间距(6) + 按钮(20) + 上下padding(2+0) = imageHeight + 54
-        final listHeight = imageHeight + 58;
+        final metrics = _TopicCardMetrics.resolve(cardWidth: cardWidth, textScaler: MediaQuery.textScalerOf(context));
 
         return SizedBox(
-          height: listHeight,
+          height: metrics.listHeight,
           child: ListView.builder(
             scrollDirection: Axis.horizontal,
             physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -81,7 +79,7 @@ class HomeTopicActivitySection extends StatelessWidget {
             itemBuilder: (context, index) {
               return Padding(
                 padding: EdgeInsets.only(right: index < blocks.length - 1 ? spacing : 0),
-                child: _TopicCard(block: blocks[index], cardWidth: cardWidth, imageHeight: imageHeight),
+                child: _TopicCard(block: blocks[index], metrics: metrics),
               );
             },
           ),
@@ -91,23 +89,91 @@ class HomeTopicActivitySection extends StatelessWidget {
   }
 }
 
-class _TopicCard extends StatelessWidget {
-  final HomeTopicActivityBlock block;
+/// 卡片尺寸基准与按卡片宽度派生的缩放假值，避免各子元素各自使用不一致的系数。
+class _TopicCardMetrics {
+  static const double baseCardWidth = 150;
+  static const double minScale = 1;
+  // 展开态折叠屏/平板卡片宽度约为基准的 2.3 倍，上限需覆盖该范围
+  static const double maxScale = 2.2;
+  static const double baseTitleFontSize = 11;
+  static const double titleLineHeight = 1.2;
+  static const int titleMaxLines = 2;
+  static const double baseTitleGap = 6;
+  static const double baseButtonWidth = 68;
+  static const double baseButtonHeight = 22;
+  static const double baseButtonFontSize = 10;
+  static const double basePadding = 2;
+
   final double cardWidth;
   final double imageHeight;
-  const _TopicCard({required this.block, required this.cardWidth, required this.imageHeight});
+  final double scale;
+  final double titleFontSize;
+  final double titleHeight;
+  final double spacingBetween;
+  final double buttonWidth;
+  final double buttonHeight;
+  final double buttonFontSize;
+  final double paddingTop;
+  final double paddingBottom;
+
+  const _TopicCardMetrics({
+    required this.cardWidth,
+    required this.imageHeight,
+    required this.scale,
+    required this.titleFontSize,
+    required this.titleHeight,
+    required this.spacingBetween,
+    required this.buttonWidth,
+    required this.buttonHeight,
+    required this.buttonFontSize,
+    required this.paddingTop,
+    required this.paddingBottom,
+  });
+
+  factory _TopicCardMetrics.resolve({required double cardWidth, required TextScaler textScaler}) {
+    final scale = (cardWidth / baseCardWidth).clamp(minScale, maxScale);
+    // 标题字号固定为基准值，与首页其他模块保持一致；图片与按钮（含按钮文字）随卡片宽度放大
+    const titleFontSize = baseTitleFontSize;
+    // 标题高度按固定字号、行高与系统字体缩放计算，避免固定高度截断第二行
+    final titleHeight = textScaler.scale(titleFontSize) * titleLineHeight * titleMaxLines + basePadding;
+    final padding = basePadding * scale;
+
+    return _TopicCardMetrics(
+      cardWidth: cardWidth,
+      imageHeight: cardWidth * 9 / 16,
+      scale: scale,
+      titleFontSize: titleFontSize,
+      titleHeight: titleHeight,
+      spacingBetween: baseTitleGap * scale,
+      buttonWidth: baseButtonWidth * scale,
+      buttonHeight: baseButtonHeight * scale,
+      buttonFontSize: baseButtonFontSize * scale,
+      paddingTop: padding,
+      paddingBottom: padding,
+    );
+  }
+
+  double get listHeight => imageHeight + paddingTop + titleHeight + spacingBetween + buttonHeight + paddingBottom;
+}
+
+class _TopicCard extends StatelessWidget {
+  final HomeTopicActivityBlock block;
+  final _TopicCardMetrics metrics;
+
+  const _TopicCard({required this.block, required this.metrics});
 
   @override
   Widget build(BuildContext context) {
     // memCache 单位是物理像素，需按设备像素比换算，否则高分屏上图片会被放大发糊
     final dpr = MediaQuery.devicePixelRatioOf(context);
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: block.id.isEmpty ? null : () => context.push(RouteNames.activityDetail.replaceFirst(':id', block.id)),
         borderRadius: BorderRadius.circular(6),
         child: SizedBox(
-          width: cardWidth,
+          width: metrics.cardWidth,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             mainAxisSize: MainAxisSize.min,
@@ -116,52 +182,57 @@ class _TopicCard extends StatelessWidget {
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
                 child: SizedBox(
-                  width: cardWidth,
-                  height: imageHeight,
+                  width: metrics.cardWidth,
+                  height: metrics.imageHeight,
                   child: (block.imageUrl != null && block.imageUrl!.isNotEmpty)
                       ? AppNetworkImage(
                           url: block.imageUrl!,
                           fit: BoxFit.cover,
-                          width: cardWidth,
-                          height: imageHeight,
-                          memCacheWidth: (cardWidth * dpr).round(),
-                          memCacheHeight: (imageHeight * dpr).round(),
+                          width: metrics.cardWidth,
+                          height: metrics.imageHeight,
+                          memCacheWidth: (metrics.cardWidth * dpr).round(),
+                          memCacheHeight: (metrics.imageHeight * dpr).round(),
                         )
-                      : Container(width: cardWidth, height: imageHeight, color: AppColors.surfaceVariant),
+                      : Container(width: metrics.cardWidth, height: metrics.imageHeight, color: AppColors.surfaceVariant),
                 ),
               ),
 
-              // 文字 + 按钮（按钮大小保持不变，收窄底部空白）
+              // 文字 + 按钮（图片与按钮尺寸随卡片放大，按钮文字随按钮放大，标题字号保持不变）
               Padding(
-                padding: const EdgeInsets.fromLTRB(2, 2, 2, 0),
+                padding: EdgeInsets.fromLTRB(2, metrics.paddingTop, 2, metrics.paddingBottom),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
-                      height: 26,
+                      height: metrics.titleHeight,
                       child: Text(
                         block.title,
-                        style: const TextStyle(color: Color(0xFF333333), fontSize: 11, fontWeight: FontWeight.w600, height: 1.2),
-                        maxLines: 2,
+                        style: TextStyle(
+                          color: const Color(0xFF333333),
+                          fontSize: metrics.titleFontSize,
+                          fontWeight: FontWeight.w600,
+                          height: _TopicCardMetrics.titleLineHeight,
+                        ),
+                        maxLines: _TopicCardMetrics.titleMaxLines,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    SizedBox(height: metrics.spacingBetween),
                     Center(
                       child: Container(
-                        width: 68,
-                        height: 22, // 按钮大小保持不变
+                        width: metrics.buttonWidth,
+                        height: metrics.buttonHeight,
                         decoration: BoxDecoration(
                           color: block.isSignup ? Colors.white : const Color(0xFFCCCCCC),
                           border: block.isSignup ? Border.all(color: AppColors.serviceButtonRed, width: 1) : null,
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(metrics.buttonHeight / 2),
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           block.isSignup ? '立即报名' : '已结束',
                           style: TextStyle(
-                            fontSize: 10,
+                            fontSize: metrics.buttonFontSize,
                             fontWeight: FontWeight.w500,
                             color: block.isSignup ? AppColors.serviceButtonRed : Colors.white,
                           ),

@@ -17,6 +17,7 @@ import '../widgets/confirm_order_bottom_bar.dart';
 import '../widgets/confirm_order_header.dart';
 import '../widgets/confirm_order_product_card.dart';
 import '../widgets/confirm_order_redeemer_form.dart';
+import '../widgets/order_page_background.dart';
 import '../../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../../../core/widgets/app_toast.dart';
 import '../../../../../app/theme/app_colors.dart';
@@ -85,33 +86,9 @@ class ConfirmOrderPage extends ConsumerWidget {
 
     return Stack(
       children: [
-        // 背景渐变及图片：Duo 竖栏模式下与正文卡片同宽，普通手机铺满
-        Positioned.fill(
-          child: DuoBarInset(
-            child: Column(
-              children: [
-                Expanded(flex: 50, child: Container(color: AppColors.servicePageBackground)),
-                Expanded(
-                  flex: 50,
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [AppColors.servicePageBackground, Color(0xFFFFFFFF)],
-                      ),
-                      image: DecorationImage(
-                        image: AssetImage('assets/images/order/order_bottom_bg.png'),
-                        fit: BoxFit.cover,
-                        alignment: Alignment.bottomCenter,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        // 背景：普通竖屏上半部纯色、下半部湖景；宽屏 / 折叠屏整页铺满（见 OrderPageBackground）。
+        // Duo 竖栏模式下与正文卡片同宽，普通手机铺满。
+        const Positioned.fill(child: DuoBarInset(child: OrderPageBackground())),
         // 内容滚动区
         Positioned.fill(
           child: CustomScrollView(

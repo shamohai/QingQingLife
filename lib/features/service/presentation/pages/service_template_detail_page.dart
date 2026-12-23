@@ -62,7 +62,7 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
             error: (_, _) => Center(
               child: AppError(message: '加载失败，请稍后重试', onRetry: () => ref.invalidate(shareCartTemplateDetailProvider(widget.templateId))),
             ),
-            data: (detail) => _buildBody(detail, bottomInset),
+            data: (detail) => _buildBody(detail),
           ),
         ),
       ),
@@ -92,7 +92,7 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
   }
 
   /// 主体内容：Banner + 白色信息卡片 + 详情富文本 + 客服信息区
-  Widget _buildBody(ShareCartTemplateDetail detail, double bottomInset) {
+  Widget _buildBody(ShareCartTemplateDetail detail) {
     final headImg = detail.headImg;
     final requirements = detail.requirements;
     final descriptionHtml = detail.descriptionHtml;
@@ -215,7 +215,7 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
             ),
           ),
         // 底部留白，确保最后一项内容不被底部栏遮挡
-        SliverToBoxAdapter(child: SizedBox(height: 5 + bottomInset)),
+        const SliverToBoxAdapter(child: SizedBox(height: 10)),
       ],
     );
   }

@@ -98,7 +98,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
         _buildBanner(state.headImg),
         _buildAddressBar(context, state, ref, params),
         _buildContinueAddSection(context, state, ref, params),
-        const SliverToBoxAdapter(child: SizedBox(height: 96)),
+        const SliverToBoxAdapter(child: SizedBox(height: 10)),
       ],
     );
   }
