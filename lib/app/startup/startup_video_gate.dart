@@ -125,11 +125,6 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
       _controller = controller;
       ref.read(startupVideoProvider.notifier).startFullScreen(controller, totalSeconds: (_totalDuration.inMilliseconds / 1000).ceil());
 
-      // 开机视频全屏沉浸式：播放期间隐藏状态栏与导航栏，结束或跳过时在 _hideVideoOverlay 中恢复
-      if (!kIsWeb) {
-        SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-      }
-
       setState(() {
         _showVideoOverlay = true;
         _isReady = true;
@@ -270,7 +265,9 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
       if (!mounted) return;
       AppLogger.debug('shrink end', module: 'startup_video_gate');
       ref.read(startupVideoProvider.notifier).onShrinkComplete();
-      _hideVideoOverlay();
+      setState(() {
+        _showVideoOverlay = false;
+      });
       widget.onReady?.call();
     });
   }
@@ -288,21 +285,11 @@ class _StartupVideoGateState extends ConsumerState<StartupVideoGate> with Single
     AppLogger.debug('skip startup video (not played)', module: 'startup_video_gate');
     if (!mounted) return;
     ref.read(startupVideoProvider.notifier).finishVideo();
-    _hideVideoOverlay();
     setState(() {
+      _showVideoOverlay = false;
       _isReady = true;
     });
     widget.onReady?.call();
-  }
-
-  /// 视频层消失时恢复系统栏（回归首页常态）
-  void _hideVideoOverlay() {
-    if (!kIsWeb) {
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    }
-    setState(() {
-      _showVideoOverlay = false;
-    });
   }
 
   @override
