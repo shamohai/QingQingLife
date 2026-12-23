@@ -1,5 +1,4 @@
 import 'package:decimal/decimal.dart';
-import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/network/providers.dart';
@@ -11,9 +10,10 @@ import '../../../member/data/models/welfare_list_model.dart';
 /// 上次拉取福利列表的时间（接口字段 lastfetchdate）在本地存储中的 key。
 const String welfareLastFetchDateStorageKey = 'welfare_last_fetch_date';
 
-// TODO(remove-temp-mock): 测试用临时假数据（2 条积分 + 2 条卡券），仅 Chrome Web 调试生效，测通后删除本段及引用。
-List<WelfareItem>? _tempMockWelfareList() {
-  if (!kDebugMode || !kIsWeb) return null;
+// TODO(remove-temp-mock): 测试用临时假数据（2 条积分 + 2 条卡券），所有平台默认生效，测通后删除本段及引用。
+final tempWelfareMockEnabledProvider = Provider<bool>((_) => true);
+
+List<WelfareItem> _tempMockWelfareList() {
   return <WelfareItem>[
     WelfareItem(welfareType: 2, welfareId: 1001, welfareName: '会员专属积分', count: 100, money: Decimal.zero),
     WelfareItem(welfareType: 2, welfareId: 1002, welfareName: '签到积分奖励', count: 20, money: Decimal.zero),
@@ -89,9 +89,8 @@ class HomeWelfareService {
     if (ref.read(sessionProvider) != SessionState.authenticated) return;
 
     // TODO(remove-temp-mock): 测试期间每次都直接展示模拟数据，测通后删除本段。
-    final mockWelfareList = _tempMockWelfareList();
-    if (mockWelfareList != null) {
-      ref.read(homeWelfarePopupProvider.notifier).publish(mockWelfareList);
+    if (ref.read(tempWelfareMockEnabledProvider)) {
+      ref.read(homeWelfarePopupProvider.notifier).publish(_tempMockWelfareList());
       return;
     }
 
