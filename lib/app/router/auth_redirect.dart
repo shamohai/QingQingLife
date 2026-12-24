@@ -178,6 +178,7 @@ bool isProtectedPath(String path) {
     RouteNames.serviceCouponReceive,
     '${RouteNames.coupons}/service/use',
     RouteNames.memberLevel,
+    RouteNames.scanRecord, // 开瓶记录依赖用户扫码数据
     RouteNames.activityWebView,
   };
 

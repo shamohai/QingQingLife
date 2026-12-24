@@ -55,8 +55,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   static const Color _textGray = Color(0xFF8E8E93);
 
   /// 协议链接点击识别器，dispose 时释放。
-  late final TapGestureRecognizer _serviceAgreementTap = TapGestureRecognizer()..onTap = () => _openAgreement(RouteNames.userServiceAgreementUrl, '用户服务协议');
-  late final TapGestureRecognizer _privacyPolicyTap = TapGestureRecognizer()..onTap = () => _openAgreement(RouteNames.userPrivacyPolicyUrl, '用户隐私政策');
+  late final TapGestureRecognizer _serviceAgreementTap = TapGestureRecognizer()
+    ..onTap = () => _openAgreement(RouteNames.userServiceAgreementUrl, '用户服务协议');
+  late final TapGestureRecognizer _privacyPolicyTap = TapGestureRecognizer()
+    ..onTap = () => _openAgreement(RouteNames.userPrivacyPolicyUrl, '用户隐私政策');
 
   @override
   void initState() {
@@ -170,7 +172,9 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       if (previous == AuthStatus.loading && next == AuthStatus.wechatAuthenticated) {
         if (mounted) {
           final from = safeReturnTo(GoRouterState.of(context).uri.queryParameters['from']);
-          final phoneBindLocation = from == null ? RouteNames.phoneBind : Uri(path: RouteNames.phoneBind, queryParameters: {'from': from}).toString();
+          final phoneBindLocation = from == null
+              ? RouteNames.phoneBind
+              : Uri(path: RouteNames.phoneBind, queryParameters: {'from': from}).toString();
           context.push(phoneBindLocation);
         }
       } else if (next == AuthStatus.unauthenticated) {
@@ -190,9 +194,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       body: Stack(
         children: [
           // ── 背景图（全屏铺满）──
-          Positioned.fill(
-            child: Image.asset('assets/images/auth/login_bg.png', fit: BoxFit.cover),
-          ),
+          Positioned.fill(child: Image.asset('assets/images/auth/login_bg.png', fit: BoxFit.cover)),
 
           // ── 底部装饰图 ──
           // Positioned(
@@ -238,7 +240,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
                             ),
                             const Spacer(),
-                            GestureDetector(onTap: _onCloseSheet, child: Image.asset('assets/images/auth/icon_close.png', width: 24, height: 24)),
+                            GestureDetector(
+                              onTap: _onCloseSheet,
+                              child: Image.asset('assets/images/auth/icon_close.png', width: 24, height: 24),
+                            ),
                           ],
                         ),
                       ),
@@ -269,7 +274,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       ),
                       // "同意并继续" 按钮
                       const SizedBox(height: 44),
-                      Padding(padding: const EdgeInsets.symmetric(horizontal: 46), child: _buildAuthButton('同意并继续', _onAgreeAndContinue)),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 46),
+                        child: _buildAuthButton('同意并继续', _onAgreeAndContinue),
+                      ),
                     ],
                   ),
                 ),
@@ -298,19 +306,34 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   ///
   /// 大间距（heroGap）必须同时受剩余空间限制（Web 还要扣除测试登录区高度），
   /// 且整体在所有平台都可滚动，兜底真机小屏 / 系统导航栏占用导致的 bottom overflow。
+  ///
+  /// 高屏（如模拟器）上把剩余高度全部给 heroGap，让微信图标、授权按钮和
+  /// 协议行整体下移贴近底部，避免底部留下大片空白；同时预留 16px 安全裕度，
+  /// 并保证协议行不进入底部系统安全区。Web 测试登录区仍跟随在最后，
+  /// 其高度从可用空间中预先扣除，不被挤出视口。
   Widget _buildMainContent() {
     const double contentHeight = 100.0 + 60 + 54 + 28;
-    const double designGap = 60.0 + 44 + 15;
+    const double designGap = 60.0 + 44.0 + 15.0;
     // Web 测试登录区预留高度（标题 + 两个输入框 + 按钮 + 间距）
     const double webTestPanelHeight = 200.0;
+    // 预留 16 像素安全裕度，防止字体缩放或 subpixel 导致的 1px 溢出
+    const double safetyMargin = 16.0;
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final double available = constraints.maxHeight - contentHeight;
+        // 底部安全区从可用高度中统一扣除，协议行不再额外叠加，避免双重避让
+        final double bottomSafe = MediaQuery.paddingOf(context).bottom;
+        final double available = constraints.maxHeight - bottomSafe - contentHeight;
         final double scale = (available <= 0 || !available.isFinite) ? 0 : math.min(1.0, available / designGap);
         const double panelHeight = (kIsWeb && !kReleaseMode) ? webTestPanelHeight : 0;
-        // 预留 16 像素安全裕度，防止字体缩放或 subpixel 导致的 1px 溢出
-        final double heroGap = math.max(0, math.min(470 * scale, available - panelHeight - 16));
+        // 标题下方的小间距（10/28/15）也随 scale 压缩，需一并从剩余空间中扣除
+        final double scaledSmallGaps = (10.0 + 28.0 + 15.0) * scale;
+        final double maxColumnHeight = constraints.maxHeight - bottomSafe - safetyMargin - panelHeight;
+        // 剩余高度全部给 heroGap：短屏时随 scale 收缩防溢出，高屏时撑满并让协议行贴近底部
+        final double heroGap = maxColumnHeight.isFinite
+            ? math.max(0.0, maxColumnHeight - contentHeight - scaledSmallGaps)
+            : 470 * scale;
+
         final column = Column(
           children: [
             const Center(
@@ -330,7 +353,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             const Center(
               child: Text(
                 '青轻从一杯开始',
-                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500, color: Colors.white, height: 1.39, letterSpacing: -2),
+                style: TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                  height: 1.39,
+                  letterSpacing: -2,
+                ),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -339,7 +368,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             Image.asset('assets/images/auth/icon_wechat.png', width: 56, height: 56),
             SizedBox(height: 28 * scale),
             // "微信一键授权" 按钮
-            Padding(padding: const EdgeInsets.symmetric(horizontal: 40), child: _buildAuthButton('微信一键授权', _onWechatAuth)),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 40),
+              child: _buildAuthButton('微信一键授权', _onWechatAuth),
+            ),
             SizedBox(height: 15 * scale),
             // 协议文本（可勾选）
             Padding(
@@ -387,12 +419,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
               ),
             ),
             // Web 环境测试入口：仅在 Web 且非 release 状态下可见，不使用设计稿色值，低视觉权重
-            if (kIsWeb && !kReleaseMode)
-              _buildWebTestLoginPanel(),
+            if (kIsWeb && !kReleaseMode) _buildWebTestLoginPanel(),
           ],
         );
 
-        return column;
+        return SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: IntrinsicHeight(child: column),
+          ),
+        );
       },
     );
   }
