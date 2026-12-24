@@ -40,6 +40,12 @@ abstract class AuthRepository {
   /// 获取当前已登录用户的详细资料
   Future<ApiResponse<UserInfo>> getCurrentUser();
 
+  /// 使用指定的 authtoken / devid 校验凭证是否仍有效，不读写本地登录态。
+  ///
+  /// 供 Web 测试登录在切换登录态前调用：先确认凭证有效，避免过期 token
+  /// 被当作正常登录写入后触发整套数据刷新，再被 107 送回未登录。
+  Future<ApiResponse<UserInfo>> validateCredentials({required String authToken, required String deviceId});
+
   /// 检查当前是否存在有效的登录状态（通常基于 Token 是否存在）
   Future<bool> isLoggedIn();
 }

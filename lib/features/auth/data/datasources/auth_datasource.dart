@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show Options;
 
 import '../../../../core/domain/repositories/auth_repository.dart';
 import '../../../../core/network/api_client.dart';
@@ -83,6 +84,17 @@ class AuthDataSource implements AuthRepository {
       return ApiResponse.error('未登录', code: 401);
     }
     return _apiClient.post<UserInfo>('/api/sys/app/getmyprofile', fromJson: (dynamic json) => UserInfo.fromJson(json as Map<String, dynamic>));
+  }
+
+  @override
+  Future<ApiResponse<UserInfo>> validateCredentials({required String authToken, required String deviceId}) {
+    // 通过 extra 覆盖单次请求的凭证：AuthInterceptor 发现 extra 已有 authtoken/devid
+    // 时不再读取本地存储，校验过程不会改动已持久化的登录态。
+    return _apiClient.post<UserInfo>(
+      '/api/sys/app/getmyprofile',
+      fromJson: (dynamic json) => UserInfo.fromJson(json as Map<String, dynamic>),
+      options: Options(extra: {'authtoken': authToken, 'devid': deviceId}),
+    );
   }
 
   @override

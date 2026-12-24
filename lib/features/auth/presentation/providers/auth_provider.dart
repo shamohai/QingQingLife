@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/config/app_config.dart';
 import '../../../../core/domain/repositories/auth_repository.dart';
 import '../../../../core/logging/app_logger.dart';
+import '../../../../core/network/api_client.dart';
 import '../../../../core/network/api_response.dart';
+import '../../../../core/network/exceptions/exceptions.dart';
 import '../../../../core/providers/repository_providers.dart';
 import '../../../../core/providers/session_provider.dart';
 import '../../../member/presentation/providers/user_profile_provider.dart';
@@ -18,6 +20,10 @@ final fluwx.Fluwx _wechatClient = fluwx.Fluwx();
 final authProvider = NotifierProvider<AuthNotifier, AuthStatus>(() => AuthNotifier());
 
 class AuthNotifier extends Notifier<AuthStatus> {
+  /// `/api/sys/app/getmyprofile` 对失效凭证仍返回 `result: 0`，但 baseprofile
+  /// 是未登录占位资料，昵称固定为「未登录」，需据此判定凭证无效。
+  static const String _unauthenticatedPlaceholderNickname = '未登录';
+
   fluwx.FluwxCancelable? _authSubscriber;
 
   /// 本进程内已处理过的微信授权 code，防止同一个回调被重复消费（如 Activity 残留 Intent）。
@@ -82,17 +88,42 @@ class AuthNotifier extends Notifier<AuthStatus> {
 
   /// Web 测试环境专用：手动填入 authtoken / devid 模拟登录，跳过微信授权。
   ///
-  /// 与微信授权登录走完全相同的落库逻辑（[SessionNotifier.login]）：
-  /// 写入 accessToken、authtoken、devid 后再拉取用户资料，
-  /// 因此刷新页面或重启后登录态可被 [SessionNotifier] 正常恢复。
-  Future<void> webTestLogin({required String authToken, required String deviceId}) async {
+  /// 先校验凭证是否仍有效，再走微信授权登录相同的落库逻辑（[SessionNotifier.login]）：
+  /// 写入 accessToken、authtoken、devid 后拉取用户资料，刷新页面或重启后可正常恢复登录态。
+  /// 凭证无效时不写入任何本地数据，也不会触发登录后的页面刷新，直接返回错误文案供页面提示。
+  ///
+  /// 返回 null 表示登录成功，否则为可直接展示给用户的错误文案。
+  Future<String?> webTestLogin({required String authToken, required String deviceId}) async {
     state = AuthStatus.loading;
+    final ApiResponse<UserInfo> validation;
+    try {
+      validation = await _repository.validateCredentials(authToken: authToken, deviceId: deviceId);
+    } on AuthException {
+      state = AuthStatus.unauthenticated;
+      return 'authtoken 已失效，请重新获取';
+    } catch (e) {
+      AppLogger.warning('Web test login validation failed: $e', module: 'auth', event: 'web_test_login_validation_failed');
+      state = AuthStatus.unauthenticated;
+      return '登录失败，请检查网络后重试';
+    }
+    if (!validation.success) {
+      state = AuthStatus.unauthenticated;
+      if (validation.code == ApiClient.loginRequiredCode) return 'authtoken 已失效，请重新获取';
+      return validation.displayMessage.isEmpty ? '登录失败，请检查 authtoken 与设备 ID' : validation.displayMessage;
+    }
+    // 过期凭证返回的是 result=0 的未登录占位资料，不能当作登录成功。
+    if (validation.data == null || validation.data!.nickname == _unauthenticatedPlaceholderNickname) {
+      state = AuthStatus.unauthenticated;
+      return 'authtoken 已失效，请重新获取';
+    }
     try {
       await _session.login(authToken, deviceId: deviceId);
       await _onLoginSuccess();
+      return null;
     } catch (e) {
       AppLogger.warning('Web test login failed: $e', module: 'auth', event: 'web_test_login_failed');
       state = AuthStatus.unauthenticated;
+      return '登录失败，请稍后重试';
     }
   }
 

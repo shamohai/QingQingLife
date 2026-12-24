@@ -55,10 +55,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   static const Color _textGray = Color(0xFF8E8E93);
 
   /// 协议链接点击识别器，dispose 时释放。
-  late final TapGestureRecognizer _serviceAgreementTap = TapGestureRecognizer()
-    ..onTap = () => _openAgreement(RouteNames.userServiceAgreementUrl, '用户服务协议');
-  late final TapGestureRecognizer _privacyPolicyTap = TapGestureRecognizer()
-    ..onTap = () => _openAgreement(RouteNames.userPrivacyPolicyUrl, '用户隐私政策');
+  late final TapGestureRecognizer _serviceAgreementTap = TapGestureRecognizer()..onTap = () => _openAgreement(RouteNames.userServiceAgreementUrl, '用户服务协议');
+  late final TapGestureRecognizer _privacyPolicyTap = TapGestureRecognizer()..onTap = () => _openAgreement(RouteNames.userPrivacyPolicyUrl, '用户隐私政策');
 
   @override
   void initState() {
@@ -150,7 +148,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   }
 
   /// Web 测试登录：使用输入的 authtoken + devid 模拟微信授权登录成功后的结果。
-  void _doWebTestLogin() {
+  ///
+  /// 凭证校验由 [AuthNotifier.webTestLogin] 先完成，失败时不会切换登录态，
+  /// 这里只负责把失败原因提示给用户，避免过期 token 被当成登录成功跳走再被踢回。
+  Future<void> _doWebTestLogin() async {
     final authToken = _authTokenController.text.trim();
     final deviceId = _deviceIdController.text.trim();
     if (authToken.isEmpty) {
@@ -163,7 +164,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
     setState(() => _showLoading = true);
     _listenLoginResultOnce();
-    ref.read(authProvider.notifier).webTestLogin(authToken: authToken, deviceId: deviceId);
+    final error = await ref.read(authProvider.notifier).webTestLogin(authToken: authToken, deviceId: deviceId);
+    if (!mounted) return;
+    if (error != null) {
+      if (_showLoading) setState(() => _showLoading = false);
+      AppToast.show(context, error);
+    }
   }
 
   @override
@@ -172,9 +178,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       if (previous == AuthStatus.loading && next == AuthStatus.wechatAuthenticated) {
         if (mounted) {
           final from = safeReturnTo(GoRouterState.of(context).uri.queryParameters['from']);
-          final phoneBindLocation = from == null
-              ? RouteNames.phoneBind
-              : Uri(path: RouteNames.phoneBind, queryParameters: {'from': from}).toString();
+          final phoneBindLocation = from == null ? RouteNames.phoneBind : Uri(path: RouteNames.phoneBind, queryParameters: {'from': from}).toString();
           context.push(phoneBindLocation);
         }
       } else if (next == AuthStatus.unauthenticated) {
@@ -240,10 +244,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: Colors.black),
                             ),
                             const Spacer(),
-                            GestureDetector(
-                              onTap: _onCloseSheet,
-                              child: Image.asset('assets/images/auth/icon_close.png', width: 24, height: 24),
-                            ),
+                            GestureDetector(onTap: _onCloseSheet, child: Image.asset('assets/images/auth/icon_close.png', width: 24, height: 24)),
                           ],
                         ),
                       ),
@@ -274,10 +275,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       ),
                       // "同意并继续" 按钮
                       const SizedBox(height: 44),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 46),
-                        child: _buildAuthButton('同意并继续', _onAgreeAndContinue),
-                      ),
+                      Padding(padding: const EdgeInsets.symmetric(horizontal: 46), child: _buildAuthButton('同意并继续', _onAgreeAndContinue)),
                     ],
                   ),
                 ),
@@ -330,9 +328,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         final double scaledSmallGaps = (10.0 + 28.0 + 15.0) * scale;
         final double maxColumnHeight = constraints.maxHeight - bottomSafe - safetyMargin - panelHeight;
         // 剩余高度全部给 heroGap：短屏时随 scale 收缩防溢出，高屏时撑满并让协议行贴近底部
-        final double heroGap = maxColumnHeight.isFinite
-            ? math.max(0.0, maxColumnHeight - contentHeight - scaledSmallGaps)
-            : 470 * scale;
+        final double heroGap = maxColumnHeight.isFinite ? math.max(0.0, maxColumnHeight - contentHeight - scaledSmallGaps) : 470 * scale;
 
         final column = Column(
           children: [
@@ -353,13 +349,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             const Center(
               child: Text(
                 '青轻从一杯开始',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w500,
-                  color: Colors.white,
-                  height: 1.39,
-                  letterSpacing: -2,
-                ),
+                style: TextStyle(fontSize: 24, fontWeight: FontWeight.w500, color: Colors.white, height: 1.39, letterSpacing: -2),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -368,10 +358,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             Image.asset('assets/images/auth/icon_wechat.png', width: 56, height: 56),
             SizedBox(height: 28 * scale),
             // "微信一键授权" 按钮
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 40),
-              child: _buildAuthButton('微信一键授权', _onWechatAuth),
-            ),
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 40), child: _buildAuthButton('微信一键授权', _onWechatAuth)),
             SizedBox(height: 15 * scale),
             // 协议文本（可勾选）
             Padding(
