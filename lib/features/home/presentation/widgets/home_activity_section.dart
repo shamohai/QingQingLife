@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import 'package:qingqinglife/app/theme/app_colors.dart';
 import 'package:qingqinglife/app/theme/app_spacing.dart';
@@ -11,10 +12,20 @@ import 'package:qingqinglife/core/utils/activity_opener.dart';
 import 'package:qingqinglife/core/widgets/app_image.dart';
 import 'package:qingqinglife/features/product/domain/repositories/product_repository.dart';
 
-/// 首页线上活动模块：固定两列，卡片按图片原始比例自适应高度。
+/// 首页线上活动模块：固定两列，宽度自适应，普通手机按图片原始比例展示高度，
+/// 宽屏（折叠屏展开 / 阔屏）下高度增量按系数收敛，避免活动图被过度拉高。
 class HomeActivitySection extends StatelessWidget {
   final List<HomeActivityBlock> blocks;
   const HomeActivitySection({super.key, required this.blocks});
+
+  /// 设计稿屏宽与卡片内边距，用于换算普通手机上的卡片基准宽度（414dp 屏宽：单列 370，两列各 181）。
+  static const double _designScreenWidth = 414;
+  static const double _contentPadding = 12;
+  static const double _designGridWidth = _designScreenWidth - AppSpacing.compactPageMargin * 2 - _contentPadding * 2;
+  static const double _designColumnWidth = (_designGridWidth - AppSpacing.sm) / 2;
+
+  /// 宽屏下高度增量系数（首页轮播 Banner 为 0.75，活动图在此基础略收紧到 0.7）。
+  static const double _expandedScale = 0.7;
 
   @override
   Widget build(BuildContext context) {
@@ -63,9 +74,11 @@ class HomeActivitySection extends StatelessWidget {
   Widget _buildGrid(BuildContext context, List<HomeActivityBlock> blocks) {
     return LayoutBuilder(
       builder: (context, constraints) {
+        final isWide = constraints.maxWidth >= DuoBreakpoints.medium || TwoPane.fits(context);
         if (blocks.length == 1) {
-          return _ActivityCard(block: blocks.first, width: constraints.maxWidth);
+          return _ActivityCard(block: blocks.first, width: constraints.maxWidth, baseWidth: _designGridWidth, isWide: isWide);
         }
+        // 宽度自适应铺满容器；宽屏下由卡片内部按系数收敛高度
         final itemWidth = (constraints.maxWidth - AppSpacing.sm) / 2;
         final visibleBlocks = blocks.take(2).toList();
         return Row(
@@ -74,7 +87,7 @@ class HomeActivitySection extends StatelessWidget {
             for (var index = 0; index < visibleBlocks.length; index++) ...[
               if (index > 0) const SizedBox(width: AppSpacing.sm),
               Expanded(
-                child: _ActivityCard(block: visibleBlocks[index], width: itemWidth),
+                child: _ActivityCard(block: visibleBlocks[index], width: itemWidth, baseWidth: _designColumnWidth, isWide: isWide),
               ),
             ],
           ],
@@ -87,7 +100,12 @@ class HomeActivitySection extends StatelessWidget {
 class _ActivityCard extends ConsumerStatefulWidget {
   final HomeActivityBlock block;
   final double width;
-  const _ActivityCard({required this.block, required this.width});
+
+  /// 普通手机基准宽度，用于宽屏下换算收敛后的高度。
+  final double baseWidth;
+  final bool isWide;
+
+  const _ActivityCard({required this.block, required this.width, required this.baseWidth, required this.isWide});
 
   @override
   ConsumerState<_ActivityCard> createState() => _ActivityCardState();
@@ -147,7 +165,10 @@ class _ActivityCardState extends ConsumerState<_ActivityCard> {
     final imageUrl = images.isNotEmpty ? images.first : null;
     if (imageUrl != null) _resolveImageAspectRatio(imageUrl);
     final aspectRatio = imageUrl == null ? 1.0 : (_resolvedAspectRatios[imageUrl] ?? 1.0);
-    final height = widget.width / aspectRatio;
+    final proportionalHeight = widget.width / aspectRatio;
+    final baseHeight = widget.baseWidth / aspectRatio;
+    // 宽屏下按设计基准宽度换算出的高度增量只取 70%，避免活动图随宽度被过度拉高
+    final height = widget.isWide ? baseHeight + (proportionalHeight - baseHeight) * HomeActivitySection._expandedScale : proportionalHeight;
     final isTall = height > 200;
     final isFullWidth = widget.width > 250;
 

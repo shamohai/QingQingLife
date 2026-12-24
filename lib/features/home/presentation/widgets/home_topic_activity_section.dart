@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
@@ -10,7 +11,8 @@ import '../../../product/domain/repositories/product_repository.dart';
 import '../../../../core/widgets/app_image.dart';
 
 /// 线下活动模块：横向滑动，每行约 2.25 个活动，图片为 16:9 横图。
-/// 折叠屏/大屏上图片与按钮（含按钮文字）按卡片宽度同比放大，标题字号保持与首页其他模块一致。
+/// 宽度自适应铺满容器；宽屏（折叠屏展开 / 阔屏）下图片高度增量按 0.7 系数收敛，
+/// 图片与按钮（含按钮文字）最多放大到基准的 1.5 倍，标题字号保持与首页其他模块一致。
 class HomeTopicActivitySection extends StatelessWidget {
   final List<HomeTopicActivityBlock> blocks;
   const HomeTopicActivitySection({super.key, required this.blocks});
@@ -66,9 +68,10 @@ class HomeTopicActivitySection extends StatelessWidget {
         // 容器内可用宽度 (减去两边 padding 24)
         final availableWidth = constraints.maxWidth - 24;
         const spacing = AppSpacing.sm; // 8.0
-        // 每行大约 2.25 个活动，宽度加大 6
+        // 每行大约 2.25 个活动，宽度加大 6；宽度自适应，高度由 metrics 按系数收敛
         final cardWidth = ((availableWidth - spacing * 1.25) / 2.25) + 6;
-        final metrics = _TopicCardMetrics.resolve(cardWidth: cardWidth, textScaler: MediaQuery.textScalerOf(context));
+        final isWide = constraints.maxWidth >= DuoBreakpoints.medium || TwoPane.fits(context);
+        final metrics = _TopicCardMetrics.resolve(cardWidth: cardWidth, textScaler: MediaQuery.textScalerOf(context), isWide: isWide);
 
         return SizedBox(
           height: metrics.listHeight,
@@ -93,8 +96,12 @@ class HomeTopicActivitySection extends StatelessWidget {
 class _TopicCardMetrics {
   static const double baseCardWidth = 150;
   static const double minScale = 1;
-  // 展开态折叠屏/平板卡片宽度约为基准的 2.3 倍，上限需覆盖该范围
-  static const double maxScale = 2.2;
+  // 图片与按钮（含按钮文字）最大放大约 1.5 倍，与首页每月权益等模块的展开态放大比例一致，
+  // 避免按钮随卡片宽度继续放大
+  static const double maxScale = 1.5;
+  static const double imageAspectRatio = 9 / 16;
+  // 宽屏下高度增量系数（首页轮播 Banner 为 0.75，活动图在此基础略收紧到 0.7）
+  static const double expandedScale = 0.7;
   static const double baseTitleFontSize = 11;
   static const double titleLineHeight = 1.2;
   static const int titleMaxLines = 2;
@@ -130,17 +137,21 @@ class _TopicCardMetrics {
     required this.paddingBottom,
   });
 
-  factory _TopicCardMetrics.resolve({required double cardWidth, required TextScaler textScaler}) {
+  factory _TopicCardMetrics.resolve({required double cardWidth, required TextScaler textScaler, required bool isWide}) {
     final scale = (cardWidth / baseCardWidth).clamp(minScale, maxScale);
     // 标题字号固定为基准值，与首页其他模块保持一致；图片与按钮（含按钮文字）随卡片宽度放大
     const titleFontSize = baseTitleFontSize;
     // 标题高度按固定字号、行高与系统字体缩放计算，避免固定高度截断第二行
     final titleHeight = textScaler.scale(titleFontSize) * titleLineHeight * titleMaxLines + basePadding;
     final padding = basePadding * scale;
+    final proportionalImageHeight = cardWidth * imageAspectRatio;
+    const baseImageHeight = baseCardWidth * imageAspectRatio;
+    // 宽屏下 16:9 图片按设计基准宽度换算出的高度增量只取 70%，避免图片被过度拉高
+    final imageHeight = isWide ? baseImageHeight + (proportionalImageHeight - baseImageHeight) * expandedScale : proportionalImageHeight;
 
     return _TopicCardMetrics(
       cardWidth: cardWidth,
-      imageHeight: cardWidth * 9 / 16,
+      imageHeight: imageHeight,
       scale: scale,
       titleFontSize: titleFontSize,
       titleHeight: titleHeight,
