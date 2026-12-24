@@ -2,6 +2,7 @@ import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../app/router/auth_redirect.dart';
@@ -49,7 +50,6 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
   @override
   Widget build(BuildContext context) {
     final detailAsync = ref.watch(shareCartTemplateDetailProvider(widget.templateId));
-    final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
 
     return Scaffold(
       backgroundColor: AppColors.servicePageBackground,
@@ -106,7 +106,13 @@ class _ServiceTemplateDetailPageState extends ConsumerState<ServiceTemplateDetai
         SliverToBoxAdapter(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final bannerHeight = (constraints.maxWidth - 28) * (230 / 414);
+              const designWidth = 414.0;
+              const designHeight = 230.0;
+              const expandedScale = 0.6;
+              final proportionalHeight = (constraints.maxWidth - 28) * (designHeight / designWidth);
+              // 展开态（折叠屏展开 / 平板）按设计比例换算出的高度增量只取 60%，
+              // 与预约项目详情头图保持一致，避免头图过高挤占下方内容
+              final bannerHeight = TwoPane.fits(context) ? designHeight + (proportionalHeight - designHeight) * expandedScale : proportionalHeight;
               return Container(
                 margin: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
                 decoration: BoxDecoration(borderRadius: BorderRadius.circular(AppRadius.md)),
