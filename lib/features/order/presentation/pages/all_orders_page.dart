@@ -319,8 +319,9 @@ class _TabRowState extends ConsumerState<_TabRow> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final availableWidth = constraints.maxWidth - horizontalPadding * 2;
-        // 5 个 Tab 保持可读所需的最小内容宽度（文字 + 基础间距）
-        const minContentWidth = 380.0;
+        // 5 个 Tab 平分时每栏至少要能单行放下最宽的「待收货/待核销」（15 号字约 112px），
+        // 否则文字折行；按系统文字缩放同步放大，避免大字号下又出现折行。
+        final minContentWidth = MediaQuery.textScalerOf(context).scale(112.0) * _TabRow._tabs.length;
         final fitsInRow = availableWidth >= minContentWidth;
 
         if (fitsInRow) {

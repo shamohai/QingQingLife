@@ -151,14 +151,16 @@ class FriendDetailPage extends ConsumerWidget {
                     horizontalPadding: AppSpacing.compactPageMargin,
                     aspectRatio: 412 / 180,
                   ),
-                  Transform.translate(
-                    offset: const Offset(0, 8),
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpacing.sm),
                     child: FriendDetailInfoCard(detail: detail),
                   ),
                 ],
               ),
             ),
           ),
+          // 滚动到底时，卡片与底部操作栏之间保留间距，避免底部圆角被裁切
+          const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
         ],
       ),
     );
