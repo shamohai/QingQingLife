@@ -15,7 +15,7 @@ import 'address_card.dart';
 
 /// 弹出收货地址选择弹层。
 ///
-/// 高度随地址数量自适应，最小占屏幕高度的 50%，最大占 80%（不超过状态栏以下可用高度），
+/// 高度随地址数量自适应，可见内容区最小占屏幕高度的 50%（不含底部系统导航栏），最大占 80%（不超过状态栏以下可用高度），
 /// 超出后列表内部滚动。
 ///
 /// 返回值：
@@ -76,6 +76,7 @@ class _AddressSelectSheetState extends ConsumerState<AddressSelectSheet> {
       screenHeight: media.size.height,
       topInset: media.padding.top,
       contentHeight: _headerBlockHeight + bodyHeight + _bottomBarHeight + widget.bottomInset,
+      bottomInset: widget.bottomInset,
     );
     return SizedBox(
       height: height,

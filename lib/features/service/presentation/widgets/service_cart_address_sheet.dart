@@ -11,7 +11,7 @@ import '../../../../features/member/presentation/providers/member_addresses_prov
 
 /// 购酒享服务地址选择底部面板
 ///
-/// 高度随地址数量自适应，最小占屏幕高度的 50%，最大占 80%（不超过状态栏以下可用高度），
+/// 高度随地址数量自适应，可见内容区最小占屏幕高度的 50%（不含底部系统导航栏），最大占 80%（不超过状态栏以下可用高度），
 /// 超出后列表内部滚动。
 class ServiceCartAddressSheet extends ConsumerWidget {
   final MemberAddress? selectedAddress;
@@ -40,6 +40,7 @@ class ServiceCartAddressSheet extends ConsumerWidget {
       screenHeight: media.size.height,
       topInset: media.padding.top,
       contentHeight: _headerBlockHeight + bodyHeight + _bottomBarHeight + media.padding.bottom,
+      bottomInset: media.padding.bottom,
     );
     return SizedBox(
       height: height,
