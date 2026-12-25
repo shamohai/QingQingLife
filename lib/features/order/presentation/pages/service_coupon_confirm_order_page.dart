@@ -18,6 +18,7 @@ import '../providers/service_coupon_order_provider.dart';
 import 'mall_payment_success_page.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/widgets/app_bottom_sheet.dart';
 
 /// 服务券支付订单确认页。
 ///
@@ -136,6 +137,7 @@ class _ServiceCouponConfirmOrderPageState extends ConsumerState<ServiceCouponCon
 
     final selected = await showModalBottomSheet<MemberAddress>(
       context: context,
+      constraints: adaptiveBottomSheetConstraints(context),
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),

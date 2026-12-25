@@ -15,6 +15,7 @@ import '../widgets/coupon_group_card.dart';
 import '../widgets/locked_red_packet_detail_sheet.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/widgets/app_bottom_sheet.dart';
 
 /// 待解锁红包列表页（/coupons/red-packet）。
 class LockedRedPacketListPage extends ConsumerStatefulWidget {
@@ -201,6 +202,7 @@ class _LockedRedPacketListPageState extends ConsumerState<LockedRedPacketListPag
 
     showModalBottomSheet<void>(
       context: context,
+      constraints: adaptiveBottomSheetConstraints(context),
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       useSafeArea: true,

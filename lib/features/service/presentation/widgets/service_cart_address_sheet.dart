@@ -4,22 +4,43 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
+import '../../../../core/widgets/adaptive_sheet_height.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../features/member/domain/repositories/member_repository.dart';
 import '../../../../features/member/presentation/providers/member_addresses_provider.dart';
 
 /// 购酒享服务地址选择底部面板
-class ServiceCartAddressSheet extends StatelessWidget {
+///
+/// 高度随地址数量自适应，最小占屏幕高度的 50%，最大占 80%（不超过状态栏以下可用高度），
+/// 超出后列表内部滚动。
+class ServiceCartAddressSheet extends ConsumerWidget {
   final MemberAddress? selectedAddress;
   final ValueChanged<MemberAddress> onSelectAddress;
   final VoidCallback onCreateNewAddress;
 
   const ServiceCartAddressSheet({super.key, this.selectedAddress, required this.onSelectAddress, required this.onCreateNewAddress});
 
+  /// 顶部间距 + 标题行 + 标题与列表间距
+  static const double _headerBlockHeight = AppSpacing.lg + 48 + AppSpacing.lg;
+  static const double _bodyPlaceholderHeight = 160;
+  static const double _cardHeight = 98;
+  static const double _cardGap = 14;
+  static const double _bottomBarHeight = AppSpacing.md + 51 + AppSpacing.md;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final media = MediaQuery.of(context);
-    final height = (media.size.height * 0.7).clamp(0.0, media.size.height - media.padding.top - 16).toDouble();
+    final addressesAsync = ref.watch(memberAddressesProvider);
+    final bodyHeight = addressesAsync.when(
+      data: (items) => items.isEmpty ? _bodyPlaceholderHeight : items.length * _cardHeight + (items.length - 1) * _cardGap,
+      loading: () => _bodyPlaceholderHeight,
+      error: (_, _) => _bodyPlaceholderHeight,
+    );
+    final height = resolveAdaptiveSheetHeight(
+      screenHeight: media.size.height,
+      topInset: media.padding.top,
+      contentHeight: _headerBlockHeight + bodyHeight + _bottomBarHeight + media.padding.bottom,
+    );
     return SizedBox(
       height: height,
       child: Container(
@@ -109,18 +130,26 @@ class _AddressListView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final addressesAsync = ref.watch(memberAddressesProvider);
     return addressesAsync.when(
-      data: (addresses) => ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        itemCount: addresses.length,
-        separatorBuilder: (_, _) => const SizedBox(height: 14),
-        itemBuilder: (context, index) {
-          final addr = addresses[index];
-          return _AddressCardItem(address: addr, isSelected: addr.id == selectedAddress?.id, onTap: () => onSelectAddress(addr));
-        },
-      ),
-      loading: () => const Center(child: AppLoading()),
-      error: (_, _) => const Center(
-        child: Text('加载地址失败，请重试', style: TextStyle(color: Colors.grey)),
+      data: (addresses) => addresses.isEmpty
+          ? const SizedBox(
+              height: 160,
+              child: Center(child: Text('暂无收货地址', style: TextStyle(fontSize: 16))),
+            )
+          : ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              itemCount: addresses.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 14),
+              itemBuilder: (context, index) {
+                final addr = addresses[index];
+                return _AddressCardItem(address: addr, isSelected: addr.id == selectedAddress?.id, onTap: () => onSelectAddress(addr));
+              },
+            ),
+      loading: () => const SizedBox(height: 160, child: Center(child: AppLoading())),
+      error: (_, _) => const SizedBox(
+        height: 160,
+        child: Center(
+          child: Text('加载地址失败，请重试', style: TextStyle(color: Colors.grey)),
+        ),
       ),
     );
   }

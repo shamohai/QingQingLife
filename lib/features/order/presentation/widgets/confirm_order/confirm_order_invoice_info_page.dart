@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../../app/theme/app_colors.dart';
 import '../../models/confirm_order_invoice_draft.dart';
 import 'confirm_order_invoice_fields.dart';
+import '../../../../../core/widgets/app_bottom_sheet.dart';
 
 /// 发票信息页：保存后把 [MallConfirmOrderInvoiceDraft] 通过 pop 返回确认订单页。
 class MallConfirmOrderInvoiceInfoPage extends StatefulWidget {
@@ -54,6 +55,7 @@ class _MallConfirmOrderInvoiceInfoPageState extends State<MallConfirmOrderInvoic
   Future<void> _chooseValue({required String title, required List<String> options, required ValueChanged<String> onSelected}) async {
     final value = await showModalBottomSheet<String>(
       context: context,
+      constraints: adaptiveBottomSheetConstraints(context),
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
       builder: (context) => SafeArea(

@@ -21,6 +21,7 @@ import '../widgets/service_coupon_action_sheet.dart';
 import '../widgets/service_coupon_transfer_dialog.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/widgets/app_bottom_sheet.dart';
 
 class IntegratedCouponListPage extends ConsumerStatefulWidget {
   const IntegratedCouponListPage({super.key});
@@ -195,6 +196,7 @@ class _IntegratedCouponListPageState extends ConsumerState<IntegratedCouponListP
         } else {
           await showModalBottomSheet<void>(
             context: context,
+            constraints: adaptiveBottomSheetConstraints(context),
             backgroundColor: Colors.transparent,
             isScrollControlled: true,
             useSafeArea: true,
@@ -221,6 +223,7 @@ class _IntegratedCouponListPageState extends ConsumerState<IntegratedCouponListP
 
     final action = await showModalBottomSheet<String>(
       context: context,
+      constraints: adaptiveBottomSheetConstraints(context),
       backgroundColor: Colors.transparent,
       useSafeArea: true,
       builder: (_) => ServiceCouponActionSheet(
@@ -288,6 +291,7 @@ class _IntegratedCouponListPageState extends ConsumerState<IntegratedCouponListP
   Future<void> _showCouponInfo(BuildContext context, IntegratedCouponInfo coupon) {
     return showModalBottomSheet<void>(
       context: context,
+      constraints: adaptiveBottomSheetConstraints(context),
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       useSafeArea: true,

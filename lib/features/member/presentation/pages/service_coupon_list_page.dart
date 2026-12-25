@@ -19,6 +19,7 @@ import '../widgets/service_coupon_action_sheet.dart';
 import '../widgets/service_coupon_transfer_dialog.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../app/theme/app_colors.dart';
+import '../../../../core/widgets/app_bottom_sheet.dart';
 
 /// 天佑德服务券列表页（/coupons/service）
 class ServiceCouponListPage extends ConsumerStatefulWidget {
@@ -196,6 +197,7 @@ class _ServiceCouponListPageState extends ConsumerState<ServiceCouponListPage> {
     if (status == ServiceCouponStatus.transferring) {
       final action = await showModalBottomSheet<String>(
         context: context,
+        constraints: adaptiveBottomSheetConstraints(context),
         backgroundColor: Colors.transparent,
         useSafeArea: true,
         builder: (_) => ServiceCouponActionSheet(couponName: coupon.couponName, canDeliver: false, canTransfer: false, actionLabels: const ['取消转赠']),
@@ -210,6 +212,7 @@ class _ServiceCouponListPageState extends ConsumerState<ServiceCouponListPage> {
 
     final action = await showModalBottomSheet<String>(
       context: context,
+      constraints: adaptiveBottomSheetConstraints(context),
       backgroundColor: Colors.transparent,
       useSafeArea: true,
       builder: (_) => ServiceCouponActionSheet(couponName: coupon.couponName, canDeliver: coupon.canDeliver, canTransfer: coupon.canTransfer),

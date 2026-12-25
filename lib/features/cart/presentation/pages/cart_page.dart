@@ -14,6 +14,7 @@ import '../widgets/cart_recommendation_card.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/utils/money.dart';
+import '../../../../core/widgets/app_bottom_sheet.dart';
 
 class CartPage extends ConsumerWidget {
   const CartPage({super.key});
@@ -108,6 +109,7 @@ class CartPage extends ConsumerWidget {
   Future<void> _showAddressSelector(BuildContext context, WidgetRef ref, CartPageState state) async {
     await showModalBottomSheet<void>(
       context: context,
+      constraints: adaptiveBottomSheetConstraints(context),
       useSafeArea: true,
       showDragHandle: true,
       backgroundColor: Colors.white,
@@ -226,6 +228,7 @@ class CartPage extends ConsumerWidget {
   Future<void> _showCheckoutSummary(BuildContext context, CartPageState state) async {
     await showModalBottomSheet<void>(
       context: context,
+      constraints: adaptiveBottomSheetConstraints(context),
       useSafeArea: true,
       showDragHandle: true,
       backgroundColor: Colors.white,

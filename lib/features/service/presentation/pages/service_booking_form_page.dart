@@ -17,6 +17,7 @@ import '../../data/datasources/service_remote_datasource.dart';
 import '../widgets/booking_form_field.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/app_bottom_sheet.dart';
 
 /// 预约项目填写信息页面
 ///
@@ -237,6 +238,7 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
 
     final picked = await showModalBottomSheet<Map<String, dynamic>>(
       context: context,
+      constraints: adaptiveBottomSheetConstraints(context),
       builder: (ctx) => _TimeSlotPickerSheet(slots: _availableTimeSlotObjects, current: _selectedTimeSlotObj),
     );
 

@@ -7,6 +7,7 @@ import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_radius.dart';
 import '../../../../app/theme/app_spacing.dart';
 import '../../../../app/theme/app_text_styles.dart';
+import '../../../../core/widgets/app_bottom_sheet.dart';
 import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
@@ -251,6 +252,7 @@ class _ServiceCartPageState extends ConsumerState<ServiceCartPage> {
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      constraints: adaptiveBottomSheetConstraints(context),
       builder: (ctx) => ServiceCartAddressSheet(
         selectedAddress: selectedAddress,
         onSelectAddress: (addr) {

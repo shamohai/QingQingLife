@@ -18,6 +18,7 @@ import '../widgets/confirm_order/confirm_order_product_card.dart';
 import 'mall_payment_success_page.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../../core/widgets/app_bottom_sheet.dart';
 
 class ConfirmOrderPage extends ConsumerStatefulWidget {
   const ConfirmOrderPage({super.key});
@@ -120,6 +121,7 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
   Future<void> _showCouponSheet(BuildContext context) async {
     await showModalBottomSheet<void>(
       context: context,
+      constraints: adaptiveBottomSheetConstraints(context),
       isScrollControlled: true,
       showDragHandle: false,
       barrierColor: const Color(0x4D000000),
