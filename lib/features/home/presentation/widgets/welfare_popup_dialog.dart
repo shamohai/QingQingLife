@@ -78,14 +78,14 @@ class WelfarePopupDialog extends StatelessWidget {
           GestureDetector(
             onTap: () => Navigator.of(context).pop(),
             child: Container(
-              width: 36,
-              height: 36,
+              width: 48,
+              height: 48,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Colors.white.withValues(alpha: 0.9),
                 border: Border.all(color: Colors.white, width: 1.5),
               ),
-              child: const Icon(Icons.close_rounded, size: 20, color: AppColors.onSurface),
+              child: const Icon(Icons.close_rounded, size: 26, color: AppColors.onSurface),
             ),
           ),
         ],
