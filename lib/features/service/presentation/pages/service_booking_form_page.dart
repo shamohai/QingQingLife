@@ -174,14 +174,14 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
 
   String? _validateIdCard() {
     final v = _idCtrl.text.trim();
-    if (v.isEmpty) return null;
+    if (v.isEmpty) return '请输入身份证号码';
     if (!_idCardRegex.hasMatch(v.toUpperCase())) return '请输入正确的身份证号码';
     return null;
   }
 
   String? _validatePartySize() {
     final v = _partyCtrl.text.trim();
-    if (v.isEmpty) return null;
+    if (v.isEmpty) return '请输入预约人数';
     final n = int.tryParse(v);
     if (n == null || n < 1 || n > 999) return '请输入正确的预约人数';
     return null;
