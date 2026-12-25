@@ -133,8 +133,8 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                           // ── 退出登录 ─────────────────────────────────────
                           const ProfileFooter(),
 
-                          // 底部留白，避免内容贴底
-                          SizedBox(height: AppSpacing.xxl + bottomSafeInset),
+                          // 独立页面预留底部安全区；Tab 内由底部导航处理
+                          SizedBox(height: bottomSafeInset),
                         ],
                       ),
                     ),

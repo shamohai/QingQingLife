@@ -26,34 +26,59 @@ class ProfileFeatureGrid extends StatelessWidget {
     _FeatureItem(icon: Icons.domain_outlined, label: '关于我们', route: RouteNames.aboutUs),
   ];
 
+  /// 宫格单行高度 = 图标 + 图标与文字间距 + 文字行高 + 余量。
+  /// 固定行高而不是用 childAspectRatio，避免折叠屏展开态单格随宽度被撑高。
+  static double _rowExtent(BuildContext context) {
+    final labelHeight = MediaQuery.textScalerOf(context).scale(13) * 1.4;
+    return 30 + 8 + labelHeight + 4;
+  }
+
+  /// 普通手机（390dp 宽：扣页面外边距 10×2 与卡片内边距 16×2 后）的单格宽度，
+  /// 用作纵向间距的基准；宽屏下纵向间距按单格实际宽度相对此基准等比放大。
+  static const double _designCellWidth = 84.5;
+
+  /// 宽屏下纵向间距最大放大倍数，避免超宽屏过度拉伸。
+  static const double _maxVerticalGapScale = 2.5;
+
+  /// 宽屏（折叠屏展开等）单格变宽后，标题与宫格、两行之间的纵向间距同步等比放大，
+  /// 避免横向铺开后两行在竖直方向挤在一起。
+  static double _verticalGap(double cellWidth) {
+    final scale = (cellWidth / _designCellWidth).clamp(1.0, _maxVerticalGapScale).toDouble();
+    return AppSpacing.lg * scale;
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2))],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            '常用功能',
-            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.onSurface),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cellWidth = (constraints.maxWidth - AppSpacing.lg * 2) / 4;
+        final verticalGap = _verticalGap(cellWidth);
+        return Container(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2))],
           ),
-          const SizedBox(height: AppSpacing.lg),
-          GridView.count(
-            padding: EdgeInsets.zero,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            crossAxisCount: 4,
-            childAspectRatio: 1.0,
-            mainAxisSpacing: AppSpacing.lg,
-            children: _items.map((item) => _FeatureGridItem(item: item)).toList(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                '常用功能',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.onSurface),
+              ),
+              SizedBox(height: verticalGap),
+              GridView(
+                padding: EdgeInsets.zero,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisExtent: _rowExtent(context), mainAxisSpacing: verticalGap),
+                children: _items.map((item) => _FeatureGridItem(item: item)).toList(),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
