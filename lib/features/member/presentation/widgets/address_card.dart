@@ -8,9 +8,21 @@ import '../../../../app/theme/app_colors.dart';
 /// 展示：姓名 + 手机号 / 省市区 / 详细地址 / 编辑入口 / 默认地址选择 / 删除入口。
 /// 默认（选中）状态：1.5px 蓝色描边 + 蓝色勾选圆点；未选中：灰色圆环。
 class AddressCard extends StatelessWidget {
-  const AddressCard({super.key, required this.address, this.selected, this.onTap, this.onSetDefault, this.onEdit, this.onDelete});
+  const AddressCard({
+    super.key,
+    required this.address,
+    this.selected,
+    this.onTap,
+    this.onSetDefault,
+    this.onEdit,
+    this.onDelete,
+    this.backgroundColor = Colors.white,
+  });
 
   final MemberAddress address;
+
+  /// 卡片背景色（地址选择弹层使用浅色背景，管理页保持白色）
+  final Color backgroundColor;
 
   /// 选择态（地址选择弹层使用）；为 null 时按默认地址高亮（管理页原有行为）
   final bool? selected;
@@ -27,21 +39,20 @@ class AddressCard extends StatelessWidget {
   /// 删除地址
   final VoidCallback? onDelete;
 
-  /// 卡片高度（设计稿 139）
-  static const double height = 139;
+  /// 卡片高度（设计稿 139，字号与行间距收紧后为 122）
+  static const double height = 122;
 
   static const Color _defaultColor = AppColors.serviceProjectBlue;
-  static const Color _nameColor = Color(0xFF223875);
   static const Color _grayColor = Color(0xFF8E8E93);
   static const Color _labelColor = Color(0xFF171717);
-  static const Color _dividerColor = Color(0xFFF4F6F9);
+  static const Color _dividerColor = Color(0xFFDDE2EA);
 
   @override
   Widget build(BuildContext context) {
     final highlighted = selected ?? address.isDefault;
     final card = Container(
       height: height,
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6)),
+      decoration: BoxDecoration(color: backgroundColor, borderRadius: BorderRadius.circular(6)),
       // 选中态描边画在前景：与设计稿一致，两种状态内容布局完全相同（描边不挤压内容）
       foregroundDecoration: highlighted
           ? BoxDecoration(
@@ -54,34 +65,37 @@ class AddressCard extends StatelessWidget {
           // 姓名 + 手机号
           Positioned(
             left: 8.5,
-            top: 10.9,
+            top: 8,
             child: Row(
+              // 按文字基线对齐：中文字形与数字字形所属字体不同，居中对齐会让手机号视觉上偏上
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               children: [
                 Text(
                   address.name,
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: _nameColor, height: 1.2),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.addressNameColor, height: 1.2),
                 ),
                 const SizedBox(width: 6),
-                Text(address.phone, style: const TextStyle(fontSize: 18.5, color: _nameColor, height: 1.2)),
+                Text(address.phone, style: const TextStyle(fontSize: 17, color: AppColors.addressNameColor, height: 1.2)),
               ],
             ),
           ),
           // 省市区
           Positioned(
             left: 8.5,
-            top: 51.8,
+            top: 37,
             child: Text('${address.province} ${address.city} ${address.district}', style: const TextStyle(fontSize: 16, color: Colors.black, height: 1.2)),
           ),
           // 详细地址
           Positioned(
             left: 8.5,
-            top: 71.8,
-            child: Text(address.detail, style: const TextStyle(fontSize: 13.5, color: Colors.black, height: 1.2)),
+            top: 64,
+            child: Text(address.detail, style: const TextStyle(fontSize: 14, color: Colors.black, height: 1.2)),
           ),
           // 编辑
           Positioned(
             right: 8.4,
-            top: 39,
+            top: 26,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: onEdit,
@@ -95,14 +109,14 @@ class AddressCard extends StatelessWidget {
           const Positioned(
             left: 8.5,
             right: 8.9,
-            top: 97.75,
+            top: 88,
             child: SizedBox(height: 1, child: ColoredBox(color: _dividerColor)),
           ),
           // 底部行：默认地址 + 删除
           Positioned(
             left: 8,
             right: 18.5,
-            top: 98.75,
+            top: 89,
             height: 33,
             child: Row(
               children: [

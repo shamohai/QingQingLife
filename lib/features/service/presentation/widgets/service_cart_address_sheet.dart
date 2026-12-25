@@ -21,10 +21,10 @@ class ServiceCartAddressSheet extends ConsumerWidget {
   const ServiceCartAddressSheet({super.key, this.selectedAddress, required this.onSelectAddress, required this.onCreateNewAddress});
 
   /// 顶部间距 + 标题行 + 标题与列表间距
-  static const double _headerBlockHeight = AppSpacing.lg + 48 + AppSpacing.lg;
+  static const double _headerBlockHeight = AppSpacing.md + 48 + AppSpacing.md;
   static const double _bodyPlaceholderHeight = 160;
   static const double _cardHeight = 98;
-  static const double _cardGap = 14;
+  static const double _cardGap = AppSpacing.compactItemGap;
   static const double _bottomBarHeight = AppSpacing.md + 51 + AppSpacing.md;
 
   @override
@@ -56,7 +56,7 @@ class ServiceCartAddressSheet extends ConsumerWidget {
             children: [
               // 标题行
               Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.xs, 0),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.xs, 0),
                 child: SizedBox(
                   height: 48,
                   child: Stack(
@@ -64,7 +64,7 @@ class ServiceCartAddressSheet extends ConsumerWidget {
                     children: [
                       const Text(
                         '收货地址',
-                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: Colors.black),
+                        style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.black),
                       ),
                       Align(
                         alignment: Alignment.centerRight,
@@ -79,7 +79,7 @@ class ServiceCartAddressSheet extends ConsumerWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: AppSpacing.lg),
+              const SizedBox(height: AppSpacing.md),
               // 地址列表
               Expanded(
                 child: _AddressListView(selectedAddress: selectedAddress, onSelectAddress: onSelectAddress),
@@ -139,7 +139,7 @@ class _AddressListView extends ConsumerWidget {
           : ListView.separated(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               itemCount: addresses.length,
-              separatorBuilder: (_, _) => const SizedBox(height: 14),
+              separatorBuilder: (_, _) => const SizedBox(height: ServiceCartAddressSheet._cardGap),
               itemBuilder: (context, index) {
                 final addr = addresses[index];
                 return _AddressCardItem(address: addr, isSelected: addr.id == selectedAddress?.id, onTap: () => onSelectAddress(addr));
@@ -169,9 +169,9 @@ class _AddressCardItem extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
       child: Container(
-        height: 98,
+        height: ServiceCartAddressSheet._cardHeight,
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppColors.addressCardBackground,
           borderRadius: BorderRadius.circular(8),
           border: isSelected ? Border.all(color: AppColors.serviceProjectBlue, width: 1.5) : null,
         ),
@@ -180,36 +180,36 @@ class _AddressCardItem extends StatelessWidget {
             // 姓名 + 手机号
             Positioned(
               left: 10,
-              top: 10,
+              top: 8,
               child: Row(
+                // 按文字基线对齐：中文字形与数字字形所属字体不同，居中对齐会让手机号视觉上偏上
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
                 children: [
                   Text(
                     address.name,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.black),
+                    style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.addressNameColor),
                   ),
                   const SizedBox(width: 6),
-                  Text(
-                    address.phone,
-                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.black),
-                  ),
+                  Text(address.phone, style: const TextStyle(fontSize: 17, color: AppColors.addressNameColor)),
                 ],
               ),
             ),
             // 省市区
             Positioned(
               left: 10,
-              top: 42,
+              top: 38,
               child: Text('${address.province} ${address.city} ${address.district}', style: const TextStyle(fontSize: 16, color: Colors.black)),
             ),
             // 详细地址
             Positioned(
               left: 10,
-              top: 64,
-              child: Text(address.detail, style: const TextStyle(fontSize: 16, color: Colors.black)),
+              top: 66,
+              child: Text(address.detail, style: const TextStyle(fontSize: 14, color: Colors.black)),
             ),
             Positioned(
               right: 10,
-              top: 34,
+              top: 31,
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 150),
                 width: 24,

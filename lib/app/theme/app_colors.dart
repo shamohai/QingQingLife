@@ -65,6 +65,10 @@ abstract final class AppColors {
   static const Color serviceCtaGradStart = Color(0xFF3152AF);
   // serviceCtaGradEnd 与 serviceTabActive (#213775) 相同，可直接复用
 
+  // ── 收货地址卡片浅色背景与姓名色 ──
+  static const Color addressCardBackground = Color(0xFFF2F4F7);
+  static const Color addressNameColor = Color(0xFF223875);
+
   // ── 禁用态按钮色 ──
   static const Color serviceButtonDisabled = Color(0xFFCCCCCC);
   static const Color serviceButtonDisabledText = Color(0xFF999999);

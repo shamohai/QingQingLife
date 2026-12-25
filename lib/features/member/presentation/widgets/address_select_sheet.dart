@@ -49,9 +49,9 @@ class AddressSelectSheet extends ConsumerStatefulWidget {
 
 class _AddressSelectSheetState extends ConsumerState<AddressSelectSheet> {
   /// 顶部间距 + 标题行 + 标题与列表间距（与 service_cart_address_sheet 一致）
-  static const double _headerBlockHeight = AppSpacing.lg + 48 + AppSpacing.lg;
+  static const double _headerBlockHeight = AppSpacing.md + 48 + AppSpacing.md;
   static const double _bodyPlaceholderHeight = 160;
-  static const double _cardGap = 14;
+  static const double _cardGap = AppSpacing.compactItemGap;
   static const double _listBottomPadding = 14;
   static const double _bottomBarHeight = 80;
 
@@ -83,7 +83,7 @@ class _AddressSelectSheetState extends ConsumerState<AddressSelectSheet> {
       child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.xs, 0),
+            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.xs, 0),
             child: SizedBox(
               height: 48,
               child: Stack(
@@ -91,7 +91,7 @@ class _AddressSelectSheetState extends ConsumerState<AddressSelectSheet> {
                 children: [
                   const Text(
                     '收货地址',
-                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: Colors.black),
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600, color: Colors.black),
                   ),
                   Align(
                     alignment: Alignment.centerRight,
@@ -107,7 +107,7 @@ class _AddressSelectSheetState extends ConsumerState<AddressSelectSheet> {
               ),
             ),
           ),
-          const SizedBox(height: AppSpacing.lg),
+          const SizedBox(height: AppSpacing.md),
           Expanded(
             child: addressesAsync.when(
               data: (items) => items.isEmpty
@@ -123,6 +123,7 @@ class _AddressSelectSheetState extends ConsumerState<AddressSelectSheet> {
                         final address = items[index];
                         return AddressCard(
                           address: address,
+                          backgroundColor: AppColors.addressCardBackground,
                           selected: address.id == _selectedId,
                           onTap: () => Navigator.of(context).pop(address),
                           onSetDefault: address.isDefault ? null : () => _onSetDefault(address),
