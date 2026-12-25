@@ -16,7 +16,8 @@ class ProfileFooter extends ConsumerWidget {
     if (!isAuthenticated) return const SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.xl),
+      // 顶部间距由页面统一控制（SizedBox），底部与 TabBar 保持 AppSpacing.md，上下一致。
+      padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xl),
       child: GestureDetector(
         onTap: () => _showLogoutDialog(context, ref),
         behavior: HitTestBehavior.opaque,

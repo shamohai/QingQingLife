@@ -129,6 +129,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
 
                           // ── 常用功能宫格 ─────────────────────────────────
                           const Padding(padding: AppSpacing.pageHorizontal, child: ProfileFeatureGrid()),
+                          const SizedBox(height: AppSpacing.md),
 
                           // ── 退出登录 ─────────────────────────────────────
                           const ProfileFooter(),
