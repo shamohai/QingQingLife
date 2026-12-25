@@ -26,67 +26,70 @@ class ServiceCartAddressSheet extends StatelessWidget {
           borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
           boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
         ),
-        child: Column(
-          children: [
-            // 拖拽条
-            SizedBox(
-              height: 29,
-              child: Center(
-                child: Container(
-                  width: 250,
-                  height: 4,
-                  decoration: BoxDecoration(color: AppColors.outlineVariant, borderRadius: BorderRadius.circular(2)),
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              // 拖拽条
+              SizedBox(
+                height: 29,
+                child: Center(
+                  child: Container(
+                    width: 250,
+                    height: 4,
+                    decoration: BoxDecoration(color: AppColors.outlineVariant, borderRadius: BorderRadius.circular(2)),
+                  ),
                 ),
               ),
-            ),
-            // 标题行
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-              child: Row(
-                children: [
-                  const Text(
-                    '收货地址',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w400, color: Colors.black),
-                  ),
-                  const Spacer(),
-                  IconButton(icon: const Icon(Icons.close, size: 24), onPressed: () => Navigator.pop(context)),
-                ],
-              ),
-            ),
-            // 地址列表
-            Expanded(
-              child: _AddressListView(selectedAddress: selectedAddress, onSelectAddress: onSelectAddress),
-            ),
-            // 创建新地址按钮
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.md),
-              child: SizedBox(
-                width: double.infinity,
-                height: 51,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    padding: EdgeInsets.zero,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
-                  ),
-                  onPressed: onCreateNewAddress,
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      borderRadius: BorderRadius.all(Radius.circular(999)),
-                      gradient: LinearGradient(colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive]),
+              // 标题行
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+                child: Row(
+                  children: [
+                    const Text(
+                      '收货地址',
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w400, color: Colors.black),
                     ),
-                    child: const Center(
-                      child: Text(
-                        '创建新地址',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white),
+                    const Spacer(),
+                    IconButton(icon: const Icon(Icons.close, size: 24), onPressed: () => Navigator.pop(context)),
+                  ],
+                ),
+              ),
+              // 地址列表
+              Expanded(
+                child: _AddressListView(selectedAddress: selectedAddress, onSelectAddress: onSelectAddress),
+              ),
+              // 创建新地址按钮
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.md),
+                child: SizedBox(
+                  width: double.infinity,
+                  height: 51,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.transparent,
+                      shadowColor: Colors.transparent,
+                      padding: EdgeInsets.zero,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppRadius.round)),
+                    ),
+                    onPressed: onCreateNewAddress,
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        borderRadius: BorderRadius.all(Radius.circular(999)),
+                        gradient: LinearGradient(colors: [AppColors.serviceCtaGradStart, AppColors.serviceTabActive]),
+                      ),
+                      child: const Center(
+                        child: Text(
+                          '创建新地址',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.white),
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
