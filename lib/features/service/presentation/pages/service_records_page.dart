@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -10,6 +11,7 @@ import '../../../../app/theme/app_radius.dart';
 import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_error.dart';
+import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../providers/offline_activity_record_provider.dart';
 import '../../domain/models/offline_activity_record_item.dart';
@@ -35,62 +37,72 @@ class ServiceRecordsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedTab = ref.watch(serviceRecordsTabProvider);
-    // 背景图与导航栏白底都不延伸进 iPhone Duo 右侧竖栏
+    // 背景图不延伸进 iPhone Duo 右侧竖栏；前景内容已由 RightBarInsetPadding 让开
     final rightInset = RightBarInsetPadding.insetOf(context);
 
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      // Scaffold 会给 appBar 下发整屏宽的紧约束，白色底必须靠让位壳收窄，
-      // 否则会一路铺进右侧竖栏
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: RightBarInsetPadding(
-          child: AppBar(
-            backgroundColor: Colors.white,
-            elevation: 0,
-            scrolledUnderElevation: 0,
-            leading: IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
-              onPressed: () => context.pop(),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: AppColors.servicePageBackground,
+        body: Stack(
+          children: [
+            // 全屏背景图（让开右侧竖栏）
+            Positioned(
+              left: 0,
+              top: 0,
+              right: rightInset,
+              bottom: 0,
+              child: Image.asset('assets/images/service/service_record_bg.png', fit: BoxFit.cover),
             ),
-            title: Text('预约/报名记录', style: AppTextStyles.headlineSmall.copyWith(fontSize: 18, color: Colors.black)),
-            centerTitle: false,
-          ),
-        ),
-      ),
-      body: Stack(
-        children: [
-          // 全屏背景图（让开右侧竖栏）
-          Positioned(
-            left: 0,
-            top: 0,
-            right: rightInset,
-            bottom: 0,
-            child: Image.asset('assets/images/service/service_record_bg.png', fit: BoxFit.cover),
-          ),
-          // 内容区
-          SafeArea(
-            bottom: false,
-            child: Column(
-              children: [
-                // 单级 Tab：服务预约 / 活动报名
-                _buildTabs(context, ref, selectedTab),
-                // 列表内容：IndexedStack 保持两个 Tab 状态
-                Expanded(
-                  child: IndexedStack(
-                    index: selectedTab == 'reservation' ? 0 : 1,
-                    children: [
-                      _buildReservationList(ref), // 0: 服务预约
-                      _buildActivityList(context, ref), // 1: 活动报名
-                    ],
+            // 内容区（让开右侧竖栏，白色顶部区块因此不会铺进竖栏）
+            RightBarInsetPadding(
+              child: Column(
+                children: [
+                  // 白色顶部区块：状态栏白底 + 导航栏 + Tab，底部圆角
+                  ClipRRect(
+                    borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppRadius.lg)),
+                    child: Container(
+                      width: double.infinity,
+                      color: Colors.white,
+                      child: SafeArea(
+                        bottom: false,
+                        child: Column(
+                          children: [
+                            // 导航栏顶部间距与字号、字重、返回按钮对齐 /points/detail
+                            Padding(
+                              padding: const EdgeInsets.only(top: AppSpacing.pageTopGap),
+                              child: AppPageHeader(
+                                title: '预约/报名记录',
+                                onBack: () => context.pop(),
+                                titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+                              ),
+                            ),
+                            // 单级 Tab：服务预约 / 活动报名
+                            _buildTabs(context, ref, selectedTab),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                  // 列表内容：IndexedStack 保持两个 Tab 状态
+                  Expanded(
+                    child: SafeArea(
+                      top: false,
+                      bottom: false,
+                      child: IndexedStack(
+                        index: selectedTab == 'reservation' ? 0 : 1,
+                        children: [
+                          _buildReservationList(ref), // 0: 服务预约
+                          _buildActivityList(context, ref), // 1: 活动报名
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

@@ -9,6 +9,7 @@ import '../../../../core/network/exceptions/exceptions.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_image.dart';
 import '../../../../core/widgets/app_loading.dart';
+import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../domain/models/offline_activity_detail_model.dart';
@@ -94,7 +95,14 @@ class ServiceBookingRecordDetailPage extends ConsumerWidget {
             bottom: false,
             child: Column(
               children: [
-                const _DetailHeader(),
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.pageTopGap),
+                  child: AppPageHeader(
+                    title: '记录详情',
+                    onBack: () => context.pop(),
+                    titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+                  ),
+                ),
                 Expanded(child: detailContent),
               ],
             ),
@@ -115,39 +123,6 @@ String _detailLoadErrorMessage(Object error) {
     return error.toDisplayMessage(fallback: '加载失败，请稍后重试');
   }
   return '加载失败，请稍后重试';
-}
-
-class _DetailHeader extends StatelessWidget {
-  const _DetailHeader();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 52,
-      width: double.infinity,
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Padding(
-          padding: const EdgeInsets.only(left: 4),
-          child: Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new, size: 22, color: Colors.black),
-                onPressed: context.pop,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              ),
-              const SizedBox(width: 2),
-              Text(
-                '记录详情',
-                style: AppTextStyles.headlineSmall.copyWith(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.black, height: 1.5),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _DetailCard extends StatelessWidget {
