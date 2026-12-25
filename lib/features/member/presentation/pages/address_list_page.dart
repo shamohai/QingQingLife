@@ -6,17 +6,15 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../../core/providers/repository_providers.dart';
-import '../../../../core/widgets/app_dialog.dart';
 import '../../../../core/widgets/app_empty.dart';
 import '../../../../core/widgets/app_error.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../address_actions.dart';
 import '../../domain/repositories/member_repository.dart';
 import '../providers/member_addresses_provider.dart';
 import '../widgets/address_card.dart';
-import '../../../../core/widgets/app_toast.dart';
 
 /// 收货地址列表页（/address）
 ///
@@ -141,18 +139,8 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
 
   /// 设为默认地址（通过地址编辑接口 isdefult=true）
   Future<void> _onSetDefault(MemberAddress address) async {
-    final id = address.id;
-    if (id == null) return;
-    // 复用地址编辑接口：isdefult 取自 address.isDefault，故将当前地址标记为默认后提交。
-    final response = await ref.read(memberRepositoryProvider).saveAddress(address.copyWith(isDefault: true));
-    if (!mounted) return;
-    if (response.success) {
-      // 修改后刷新列表（该 provider 正被本页 watch，invalidate 会立即重新拉取）
-      ref.invalidate(memberAddressesProvider);
-      AppToast.show(context, '默认地址已更新');
-    } else {
-      AppToast.show(context, response.message);
-    }
+    // 修改后刷新列表（该 provider 正被本页 watch，invalidate 会立即重新拉取）
+    await setDefaultAddress(ref, context, address);
   }
 
   /// 编辑地址：进入编辑页（带入原地址）
@@ -162,19 +150,8 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
 
   /// 删除地址（二次确认后，通过更新接口 isdelete=true 逻辑删除）
   Future<void> _onDelete(MemberAddress address) async {
-    final id = address.id;
-    if (id == null) return;
-    final confirmed = await AppDialog.show(context: context, title: '删除地址', content: '确定要删除该收货地址吗？');
-    if (confirmed != true || !mounted) return;
-    final response = await ref.read(memberRepositoryProvider).saveAddress(address, isDelete: true);
-    if (!mounted) return;
-    if (response.success) {
-      // 删除后刷新列表（该 provider 正被本页 watch，invalidate 会立即重新拉取）
-      ref.invalidate(memberAddressesProvider);
-      AppToast.show(context, '地址已删除');
-    } else {
-      AppToast.show(context, response.message);
-    }
+    // 删除后刷新列表（该 provider 正被本页 watch，invalidate 会立即重新拉取）
+    await deleteAddress(ref, context, address);
   }
 
   /// 新增收货地址：进入新增页（空表单）

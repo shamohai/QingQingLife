@@ -8,9 +8,15 @@ import '../../../../app/theme/app_colors.dart';
 /// 展示：姓名 + 手机号 / 省市区 / 详细地址 / 编辑入口 / 默认地址选择 / 删除入口。
 /// 默认（选中）状态：1.5px 蓝色描边 + 蓝色勾选圆点；未选中：灰色圆环。
 class AddressCard extends StatelessWidget {
-  const AddressCard({super.key, required this.address, this.onSetDefault, this.onEdit, this.onDelete});
+  const AddressCard({super.key, required this.address, this.selected, this.onTap, this.onSetDefault, this.onEdit, this.onDelete});
 
   final MemberAddress address;
+
+  /// 选择态（地址选择弹层使用）；为 null 时按默认地址高亮（管理页原有行为）
+  final bool? selected;
+
+  /// 整卡点击（地址选择弹层用于选中地址）
+  final VoidCallback? onTap;
 
   /// 设为默认地址（当前已是默认地址时传 null）
   final VoidCallback? onSetDefault;
@@ -32,11 +38,12 @@ class AddressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final highlighted = selected ?? address.isDefault;
+    final card = Container(
       height: height,
       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(6)),
       // 选中态描边画在前景：与设计稿一致，两种状态内容布局完全相同（描边不挤压内容）
-      foregroundDecoration: address.isDefault
+      foregroundDecoration: highlighted
           ? BoxDecoration(
               borderRadius: BorderRadius.circular(6),
               border: Border.all(color: _defaultColor, width: 1.5),
@@ -141,6 +148,8 @@ class AddressCard extends StatelessWidget {
         ],
       ),
     );
+    if (onTap == null) return card;
+    return GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: card);
   }
 
   /// 默认地址指示圆点：选中为蓝色实心 + 白色对勾；未选中为灰色圆环

@@ -9,6 +9,7 @@ import '../../../../../app/router/route_names.dart';
 import '../../../../home/presentation/providers/home_monthly_benefit_state_providers.dart';
 import '../../../../home/presentation/providers/home_static_data_provider.dart';
 import '../../../../member/domain/repositories/member_repository.dart';
+import '../../../../member/presentation/widgets/address_select_sheet.dart';
 import '../../data/models/points_payment_success_data.dart';
 import '../../data/models/pre_credit_order_info_model.dart';
 import '../../data/models/service_product_detail_model.dart';
@@ -100,26 +101,11 @@ class ConfirmOrderPage extends ConsumerWidget {
                   child: orderState.addressAsync.when(
                     data: (address) => ConfirmOrderHeader(
                       address: address,
-                      onAddAddress: () async {
-                        await context.push(RouteNames.addressAdd);
-                        ref.read(pointsConfirmOrderProvider(arg).notifier).refreshAddress();
-                      },
-                      onEditAddress: () async {
-                        final selected = await context.push<MemberAddress>(RouteNames.address);
-                        if (selected != null) {
-                          ref.read(pointsConfirmOrderProvider(arg).notifier).setAddress(selected);
-                        } else {
-                          ref.read(pointsConfirmOrderProvider(arg).notifier).refreshAddress();
-                        }
-                      },
+                      onAddAddress: () => _addAddress(context, ref, arg),
+                      onEditAddress: () => _selectAddress(context, ref, arg, address),
                     ),
                     loading: () => const ConfirmOrderHeader(isLoading: true),
-                    error: (_, _) => ConfirmOrderHeader(
-                      onAddAddress: () async {
-                        await context.push(RouteNames.addressAdd);
-                        ref.read(pointsConfirmOrderProvider(arg).notifier).refreshAddress();
-                      },
-                    ),
+                    error: (_, _) => ConfirmOrderHeader(onAddAddress: () => _addAddress(context, ref, arg)),
                   ),
                 ),
 
@@ -174,6 +160,29 @@ class ConfirmOrderPage extends ConsumerWidget {
       loading: () => const SizedBox(height: 56),
       error: (_, _) => const SizedBox(height: 56),
     );
+  }
+
+  Future<void> _selectAddress(BuildContext context, WidgetRef ref, PointsConfirmOrderArg arg, MemberAddress? current) async {
+    final selected = await showAddressSelectSheet(context, selectedId: current?.id);
+    if (!context.mounted) return;
+    final notifier = ref.read(pointsConfirmOrderProvider(arg).notifier);
+    if (selected != null) {
+      notifier.setAddress(selected);
+    } else {
+      // 未点选（仅管理地址或直接关闭）：按最新地址列表回读，处理编辑、删除、设默认后的结果。
+      await notifier.syncAddressFromList();
+    }
+  }
+
+  Future<void> _addAddress(BuildContext context, WidgetRef ref, PointsConfirmOrderArg arg) async {
+    final saved = await context.push<MemberAddress>(RouteNames.addressAdd);
+    if (!context.mounted) return;
+    final notifier = ref.read(pointsConfirmOrderProvider(arg).notifier);
+    if (saved != null) {
+      notifier.setAddress(saved);
+    } else {
+      await notifier.refreshAddress();
+    }
   }
 
   Future<void> _handleSubmit(BuildContext context, WidgetRef ref, PointsConfirmOrderArg arg) async {

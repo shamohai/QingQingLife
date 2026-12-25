@@ -70,7 +70,9 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     _city = initial?.city;
     _district = initial?.district;
     _areaId = initial?.areaId;
-    _isDefault = initial?.isDefault ?? false;
+    // 首条地址默认设为默认地址；已有地址时保持关闭，由用户自行决定。
+    final cachedAddresses = ref.read(memberAddressesProvider).value;
+    _isDefault = initial?.isDefault ?? (cachedAddresses != null && cachedAddresses.isEmpty);
   }
 
   @override
@@ -424,9 +426,10 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     if (response.success) {
       ref.invalidate(memberAddressesProvider);
       AppToast.show(context, _isEdit ? '地址修改成功' : '地址添加成功');
-      // 常规入口从列表页 push 进入可直接返回；deep link 直达时回退到地址列表
+      // 常规入口从列表页 / 确认页弹层 push 进入，回传保存后的地址供调用方选中或刷新；
+      // deep link 直达时没有可回退的上一页，回退到地址列表。
       if (context.canPop()) {
-        context.pop();
+        context.pop(response.data);
       } else {
         context.go(RouteNames.address);
       }
@@ -434,7 +437,6 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
       AppToast.show(context, response.message);
     }
   }
-
 }
 
 /// 表单字段标签（设计稿：15 / w500 / #213775）

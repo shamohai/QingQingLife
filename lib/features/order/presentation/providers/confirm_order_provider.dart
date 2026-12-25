@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/network/api_response.dart';
 import '../../../../core/providers/repository_providers.dart';
 import '../../../member/domain/repositories/member_repository.dart';
+import '../../../member/presentation/providers/member_addresses_provider.dart';
 import '../../domain/repositories/order_repository.dart';
 
 class ConfirmOrderState {
@@ -42,6 +43,7 @@ class ConfirmOrderState {
   ConfirmOrderState copyWith({
     OrderItem? product,
     MemberAddress? address,
+    bool clearAddress = false,
     int? quantity,
     bool? needInvoice,
     String? couponName,
@@ -52,7 +54,7 @@ class ConfirmOrderState {
   }) {
     return ConfirmOrderState(
       product: product ?? this.product,
-      address: address ?? this.address,
+      address: clearAddress ? null : (address ?? this.address),
       quantity: quantity ?? this.quantity,
       needInvoice: needInvoice ?? this.needInvoice,
       couponName: clearCoupon ? null : (couponName ?? this.couponName),
@@ -76,6 +78,21 @@ class ConfirmOrderNotifier extends Notifier<ConfirmOrderState> {
   }
 
   void setAddress(MemberAddress value) => state = state.copyWith(address: value);
+
+  /// 从最新地址列表回读当前地址：地址选择弹层关闭后同步编辑/删除/设默认的结果。
+  Future<void> syncAddressFromList() async {
+    final currentId = state.address?.id;
+    List<MemberAddress> addresses;
+    try {
+      addresses = await ref.read(memberAddressesProvider.future);
+    } catch (_) {
+      return;
+    }
+    if (!ref.mounted) return;
+    final resolved = resolveSelectedAddress(addresses, currentId);
+    state = resolved == null ? state.copyWith(clearAddress: true) : state.copyWith(address: resolved);
+  }
+
   void setNeedInvoice(bool value) => state = state.copyWith(needInvoice: value);
   void setPaymentMethod(String value) => state = state.copyWith(paymentMethod: value);
 

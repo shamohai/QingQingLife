@@ -18,8 +18,10 @@ class ServiceCartAddressSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final height = (media.size.height * 0.7).clamp(0.0, media.size.height - media.padding.top - 16).toDouble();
     return SizedBox(
-      height: 648,
+      height: height,
       child: Container(
         decoration: const BoxDecoration(
           color: Colors.white,
@@ -30,31 +32,32 @@ class ServiceCartAddressSheet extends StatelessWidget {
           top: false,
           child: Column(
             children: [
-              // 拖拽条
-              SizedBox(
-                height: 29,
-                child: Center(
-                  child: Container(
-                    width: 250,
-                    height: 4,
-                    decoration: BoxDecoration(color: AppColors.outlineVariant, borderRadius: BorderRadius.circular(2)),
+              // 标题行
+              Padding(
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.lg, AppSpacing.xs, 0),
+                child: SizedBox(
+                  height: 48,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      const Text(
+                        '收货地址',
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: Colors.black),
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: IconButton(
+                          icon: const Icon(Icons.close, size: 30, color: Colors.black),
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              // 标题行
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
-                child: Row(
-                  children: [
-                    const Text(
-                      '收货地址',
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w400, color: Colors.black),
-                    ),
-                    const Spacer(),
-                    IconButton(icon: const Icon(Icons.close, size: 24), onPressed: () => Navigator.pop(context)),
-                  ],
-                ),
-              ),
+              const SizedBox(height: AppSpacing.lg),
               // 地址列表
               Expanded(
                 child: _AddressListView(selectedAddress: selectedAddress, onSelectAddress: onSelectAddress),

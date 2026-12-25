@@ -5,10 +5,10 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/route_names.dart';
 import '../../../../app/theme/app_colors.dart';
 import '../../../../app/theme/app_spacing.dart';
-import '../../../member/presentation/providers/member_addresses_provider.dart';
+import '../../../member/domain/repositories/member_repository.dart';
+import '../../../member/presentation/widgets/address_select_sheet.dart';
 import '../models/confirm_order_invoice_draft.dart';
 import '../providers/confirm_order_provider.dart';
-import '../widgets/confirm_order/confirm_order_address_sheet.dart';
 import '../widgets/confirm_order/confirm_order_amount_card.dart';
 import '../widgets/confirm_order/confirm_order_bottom_bar.dart';
 import '../widgets/confirm_order/confirm_order_coupon_sheet.dart';
@@ -98,34 +98,23 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
   }
 
   Future<void> _showAddressSheet(BuildContext context) async {
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: false,
-      barrierColor: const Color(0x4D000000),
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
-      builder: (sheetContext) {
-        final media = MediaQuery.of(sheetContext);
-        final height = (media.size.height - media.padding.top - 16).clamp(0.0, 648.0).toDouble();
-        return SizedBox(
-          height: height,
-          child: MallConfirmOrderAddressSheet(
-            selectedAddressId: ref.read(confirmOrderProvider).address?.id,
-            bottomInset: media.padding.bottom,
-            onSelect: (address) {
-              ref.read(confirmOrderProvider.notifier).setAddress(address);
-              Navigator.of(sheetContext).pop();
-            },
-            onCreate: () async {
-              Navigator.of(sheetContext).pop();
-              await context.push(RouteNames.addressAdd);
-              if (mounted) ref.invalidate(memberAddressesProvider);
-            },
-          ),
-        );
-      },
-    );
+    final current = ref.read(confirmOrderProvider).address;
+    // 还没有收货地址时直接进新增页，保存后自动选中，不经过空列表弹层。
+    if (current == null) {
+      final saved = await context.push<MemberAddress>(RouteNames.addressAdd);
+      if (!mounted) return;
+      if (saved != null) ref.read(confirmOrderProvider.notifier).setAddress(saved);
+      return;
+    }
+    final selected = await showAddressSelectSheet(context, selectedId: current.id);
+    if (!mounted) return;
+    final notifier = ref.read(confirmOrderProvider.notifier);
+    if (selected != null) {
+      notifier.setAddress(selected);
+    } else {
+      // 未点选（仅管理地址或直接关闭）：按最新地址列表回读，处理编辑、删除、设默认后的结果。
+      await notifier.syncAddressFromList();
+    }
   }
 
   Future<void> _showCouponSheet(BuildContext context) async {
@@ -148,10 +137,7 @@ class _ConfirmOrderPageState extends ConsumerState<ConfirmOrderPage> {
   }
 
   Future<void> _showInvoicePage(BuildContext context) async {
-    final saved = await context.push<MallConfirmOrderInvoiceDraft>(
-      '${RouteNames.mallConfirmOrder}/invoice-info',
-      extra: _invoiceInfoDraft,
-    );
+    final saved = await context.push<MallConfirmOrderInvoiceDraft>('${RouteNames.mallConfirmOrder}/invoice-info', extra: _invoiceInfoDraft);
     if (saved != null && mounted) {
       _invoiceInfoDraft = saved;
       ref.read(confirmOrderProvider.notifier).setNeedInvoice(true);

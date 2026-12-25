@@ -4,6 +4,7 @@ import '../../../../../core/logging/app_logger.dart';
 import '../../../../../core/network/api_response.dart';
 import '../../../../../core/providers/repository_providers.dart';
 import '../../../../member/domain/repositories/member_repository.dart';
+import '../../../../member/presentation/providers/member_addresses_provider.dart';
 import '../../data/models/points_submit_order_models.dart';
 import '../../data/models/pre_credit_order_info_model.dart';
 import '../../data/models/recharge_mobile_validator.dart';
@@ -156,11 +157,25 @@ class PointsConfirmOrderNotifier extends Notifier<PointsConfirmOrderState> {
 
     if (!ref.mounted) return;
 
-    if (response.success && response.data != null && response.data!.isNotEmpty) {
-      state = state.copyWith(addressAsync: AsyncValue.data(response.data!.first));
+    if (response.success && response.data != null) {
+      state = state.copyWith(addressAsync: AsyncValue.data(resolveSelectedAddress(response.data!, null)));
     } else {
       state = state.copyWith(addressAsync: const AsyncValue.data(null));
     }
+  }
+
+  /// 从最新地址列表回读当前地址：地址选择弹层关闭后同步编辑/删除/设默认的结果。
+  Future<void> syncAddressFromList() async {
+    if (!ref.mounted) return;
+    final currentId = state.addressAsync.value?.id;
+    List<MemberAddress> addresses;
+    try {
+      addresses = await ref.read(memberAddressesProvider.future);
+    } catch (_) {
+      return;
+    }
+    if (!ref.mounted) return;
+    state = state.copyWith(addressAsync: AsyncValue.data(resolveSelectedAddress(addresses, currentId)));
   }
 
   void setAddress(MemberAddress address) {

@@ -45,56 +45,62 @@ class MallConfirmOrderHeader extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 26),
-          SizedBox(
-            height: 21,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Row(
-                children: [
-                  Image.asset('assets/images/points/confirm_order_location.png', width: 17, height: 20),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      current == null ? '请选择收货地址' : '${current.province} ${current.city} ${current.district}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF8E8E93)),
+          const SizedBox(height: 14),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onEditAddress,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(
+                  height: 21,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Row(
+                      children: [
+                        Image.asset('assets/images/points/confirm_order_location.png', width: 17, height: 20),
+                        const SizedBox(width: 4),
+                        Expanded(
+                          child: Text(
+                            current == null ? '请选择收货地址' : '${current.province} ${current.city} ${current.district}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 14, height: 1.5, color: Color(0xFF8E8E93)),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          SizedBox(
-            height: 27,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      current?.detail ?? '',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w500, color: Colors.black),
+                ),
+                const SizedBox(height: 4),
+                SizedBox(
+                  height: 27,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            current?.detail ?? '',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w500, color: Colors.black),
+                          ),
+                        ),
+                        const Text('修改地址>', style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.primary)),
+                      ],
                     ),
                   ),
-                  GestureDetector(
-                    onTap: onEditAddress,
-                    child: const Text('修改地址>', style: TextStyle(fontSize: 14, height: 1.5, color: AppColors.primary)),
+                ),
+                const SizedBox(height: 4),
+                SizedBox(
+                  height: 21,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 24),
+                    child: Text('${current?.name ?? ''}   ${current?.phone ?? ''}', style: const TextStyle(fontSize: 14, height: 1.5, color: Colors.black)),
                   ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          SizedBox(
-            height: 21,
-            child: Padding(
-              padding: const EdgeInsets.only(left: 24),
-              child: Text('${current?.name ?? ''}   ${current?.phone ?? ''}', style: const TextStyle(fontSize: 14, height: 1.5, color: Colors.black)),
+                ),
+              ],
             ),
           ),
         ],
