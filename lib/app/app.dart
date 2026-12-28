@@ -86,10 +86,14 @@ class _AppState extends ConsumerState<App> with WidgetsBindingObserver {
           routerConfig: router,
           localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
           supportedLocales: const [Locale('zh', 'CN')],
+          // iphone_duo 官方要求：DuoScope 之下、navigator 之上放 KeyboardAboveFold，
+          // 竖直展开时键盘抬到折叠线附近，让输入框保持在折叠线上方
           builder: (context, child) => DuoScope(
-            child: DefaultAssetBundle(
-              bundle: _hotAssetBundle,
-              child: WindowRailButtons(child: child ?? const SizedBox.shrink()),
+            child: KeyboardAboveFold(
+              child: DefaultAssetBundle(
+                bundle: _hotAssetBundle,
+                child: WindowRailButtons(child: child ?? const SizedBox.shrink()),
+              ),
             ),
           ),
         ),

@@ -55,7 +55,6 @@ class ButlerServiceRailButton extends ConsumerWidget {
       icon: Image.asset('assets/images/points/icon-service.png', width: 20, height: 20, color: Colors.white),
       tooltip: '管家服务',
       onPressed: onServiceTap ?? () => launchButlerMiniProgram(context, ref),
-      size: 36,
       iconSize: 20,
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,

@@ -2,12 +2,14 @@ import 'package:flutter/widgets.dart';
 import 'package:iphone_duo/iphone_duo.dart';
 
 /// 青轻生活响应式屏幕断点规范（基于 Material 3 Adaptive 断点标准）
+///
+/// 数值与 iphone_duo 官方 [DuoBreakpoints] / [WindowClass] 保持一致，直接复用其常量。
 abstract final class AppBreakpoints {
-  /// 紧凑屏上限断点（手机竖屏 / 折叠屏折叠态）
-  static const double compact = 600.0;
+  /// 紧凑屏上限断点（手机竖屏 / 折叠屏折叠态），即 [DuoBreakpoints.medium]
+  static const double compact = DuoBreakpoints.medium;
 
-  /// 中等屏上限断点（折叠屏展开态 / 小平板）
-  static const double medium = 840.0;
+  /// 中等屏上限断点（折叠屏展开态 / 小平板），即 [DuoBreakpoints.expanded]
+  static const double medium = DuoBreakpoints.expanded;
 
   /// 大屏最大内容显示宽度（超过后居中，避免无限制水平延伸）
   static const double maxContentWidth = medium;

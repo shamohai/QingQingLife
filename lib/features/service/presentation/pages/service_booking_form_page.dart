@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/router/route_names.dart';
 import '../../../../core/network/exceptions/exceptions.dart';
@@ -367,12 +368,16 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
       backgroundColor: AppColors.servicePageBackground,
       elevation: 0,
       scrolledUnderElevation: 0,
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
-        onPressed: () => context.pop(),
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-      ),
+      // 竖栏模式下返回由竖栏操作列（WindowRailButtons）提供，顶部栏只保留标题
+      automaticallyImplyLeading: false,
+      leading: SideToolbar.show(context)
+          ? null
+          : IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+              onPressed: () => context.pop(),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            ),
       title: Text(title ?? '报名信息', style: AppTextStyles.headlineSmall.copyWith(fontSize: 18, color: Colors.black)),
       centerTitle: false,
     );

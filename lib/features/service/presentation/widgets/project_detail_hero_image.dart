@@ -251,7 +251,9 @@ class _HeroVideoPlayer extends StatelessWidget {
 /// 点击画面切换显隐，并在 [hideControlsTimer] 后自动隐藏。
 ///
 /// 进入全屏时按视频原始宽高比自动选择横屏或竖屏（web 端跳过系统旋转）；
-/// 退出时恢复竖屏与系统 UI。
+/// 退出时按 iphone_duo 的 [DuoDesignSize.orientationsFor] 恢复当前设备允许的方向
+/// （手机竖屏，平板与展开的 Duo 四向可转），不再写死竖屏，避免锁住展开的 Duo。
+/// 页面用 [NoVerticalBar] 包裹，显示期间保持顶部状态栏与横向栏，按手机布局。
 ///
 /// 播放器在该路由内创建、由该路由 dispose，避免在上层 widget 的事件回调中
 /// 同步销毁引擎导致的时序崩溃。移动端加载超时走失败态并可重试，web 端
@@ -274,10 +276,23 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
   Timer? _loadWatchdog;
   bool _loadFailed = false;
 
+  /// 退出全屏视频后恢复的方向：按 iphone_duo 官方要求使用
+  /// [DuoDesignSize.orientationsFor]（手机保持竖屏，平板与展开的 Duo 可四向旋转），
+  /// 不能写死 portraitUp——否则退出视频后展开的 Duo 会被锁在竖屏。
+  List<DeviceOrientation> _restoreOrientations = const [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown];
+
   @override
   void initState() {
     super.initState();
     _setupPlayer();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final view = View.of(context);
+    final display = view.display;
+    _restoreOrientations = DuoDesignSize.orientationsFor(display.size / display.devicePixelRatio, window: MediaQuery.sizeOf(context));
   }
 
   Future<void> _setupPlayer() async {
@@ -306,7 +321,7 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
         showControlsOnInitialize: true,
         hideControlsTimer: _hideControlsTimer,
         aspectRatio: controller.value.aspectRatio > 0 ? controller.value.aspectRatio : null,
-        deviceOrientationsAfterFullScreen: const [DeviceOrientation.portraitUp],
+        deviceOrientationsAfterFullScreen: _restoreOrientations,
         errorBuilder: (context, message) => _buildLoadError(message),
       );
 
@@ -392,34 +407,38 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
   void dispose() {
     _disposePlayer();
     if (!kIsWeb) {
-      // 退出全屏：恢复竖屏与系统 UI（状态栏/导航栏）
+      // 退出全屏：恢复系统 UI，并恢复当前设备允许的方向（不能锁死竖屏，否则会锁住展开的 Duo）
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
+      SystemChrome.setPreferredOrientations(_restoreOrientations);
     }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (_loadFailed)
-              _buildLoadError(null)
-            else if (_chewieController != null)
-              Center(child: Chewie(controller: _chewieController!))
-            else
-              const Center(child: CircularProgressIndicator(color: Colors.white)),
-            // 全屏页左上角关闭入口（Android 亦可按系统返回键）
-            Positioned(
-              top: AppSpacing.sm,
-              left: AppSpacing.sm,
-              child: _CloseButton(onTap: () => Navigator.of(context).pop()),
-            ),
-          ],
+    // 全屏视频页不适合侧栏：用 iphone_duo 的 NoVerticalBar 保持顶部状态栏与横向栏，
+    // 页面内按手机布局（等价于 Apple 的 preferredVerticalBarBehavior = .disabled）
+    return NoVerticalBar(
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (_loadFailed)
+                _buildLoadError(null)
+              else if (_chewieController != null)
+                Center(child: Chewie(controller: _chewieController!))
+              else
+                const Center(child: CircularProgressIndicator(color: Colors.white)),
+              // 全屏页左上角关闭入口（Android 亦可按系统返回键）
+              Positioned(
+                top: AppSpacing.sm,
+                left: AppSpacing.sm,
+                child: _CloseButton(onTap: () => Navigator.of(context).pop()),
+              ),
+            ],
+          ),
         ),
       ),
     );

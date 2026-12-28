@@ -63,7 +63,6 @@ class ServiceRecordsRailButton extends StatelessWidget {
       icon: const Icon(Icons.assignment_outlined, size: 20, color: Colors.white),
       tooltip: '预约记录',
       onPressed: () => context.push(RouteNames.serviceRecords),
-      size: 36,
       iconSize: 20,
       backgroundColor: AppColors.primary,
       foregroundColor: Colors.white,

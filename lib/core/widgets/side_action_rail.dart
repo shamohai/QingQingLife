@@ -60,7 +60,7 @@ class SideActionRail extends StatelessWidget {
             icon: Icon(action.icon),
             tooltip: action.tooltip,
             onPressed: action.onTap,
-            size: 36,
+            // 保持 iphone_duo 默认的 44（Apple 最小点击目标），不要改小
             iconSize: 20,
             backgroundColor: railButtonColor(context),
             foregroundColor: Colors.white,

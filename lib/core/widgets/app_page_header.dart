@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
@@ -57,7 +58,9 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    final leading = left ?? _buildBackButton(context);
+    // iphone_duo 官方约定：状态栏在侧边（iPhone Duo 合上 / 横置展开）时，返回按钮属于
+    // 竖栏操作列（由 WindowRailButtons 统一提供），顶部栏只保留标题与横向栏文字按钮
+    final leading = left ?? (SideToolbar.show(context) ? null : _buildBackButton(context));
     final centerContent = center ?? _buildTitle();
     final trailing = right ?? (centerTitle && leading != null ? SizedBox(width: leadingWidth, height: height) : null);
 

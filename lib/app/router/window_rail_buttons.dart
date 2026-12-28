@@ -73,9 +73,14 @@ class WindowRailButtons extends ConsumerWidget {
         // 必须递归取 ShellRouteMatch 里最深的 leaf，才能区分「Tab 根页面」和「Shell 内的子页面」
         final matches = router.routerDelegate.currentConfiguration.matches;
         final location = _normalizeLocation(_leafLocation(matches));
-        final show = context.barEdge != null && onScreen(context);
+        final edge = context.barEdge;
+        final show = edge != null && onScreen(context);
         final isTabRoot = _tabRoots.contains(location);
         final isServiceRoot = _showsRecordsButton(location);
+
+        // 竖栏按玻璃物理侧（BarEdge.left / right）定位，不写死右侧
+        final isLeft = edge == BarEdge.left;
+        final columnWidth = isLeft ? context.windowInsets.left : context.windowInsets.right;
 
         // 基准高度与 Tab 栏底部对齐（安全区 + bottomGap）；Tab 根页面再抬高到 Tab 栏上方
         final baseBottom = context.windowInsets.bottom + _tabStyle.bottomGap;
@@ -88,7 +93,7 @@ class WindowRailButtons extends ConsumerWidget {
               icon: const Icon(Icons.assignment_outlined, size: 20, color: Colors.white),
               tooltip: '预约记录',
               onPressed: () => router.push(RouteNames.serviceRecords),
-              size: 36,
+              // 保持 iphone_duo 默认的 44（Apple 最小点击目标）
               iconSize: 20,
               // 颜色与管家服务一致，由 _railButtonColor 决定（浅色藏青、暗色半透明黑底）
               backgroundColor: railButtonColor(context),
@@ -101,7 +106,6 @@ class WindowRailButtons extends ConsumerWidget {
               final navContext = rootNavigatorKey.currentContext;
               if (navContext != null) launchButlerMiniProgram(navContext, ref);
             },
-            size: 36,
             iconSize: 20,
             backgroundColor: railButtonColor(context),
             foregroundColor: Colors.white,
@@ -114,8 +118,9 @@ class WindowRailButtons extends ConsumerWidget {
             child,
             if (show)
               Positioned(
-                right: 0,
-                width: context.windowInsets.right,
+                left: isLeft ? 0 : null,
+                right: isLeft ? null : 0,
+                width: columnWidth,
                 bottom: bottom,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -127,8 +132,9 @@ class WindowRailButtons extends ConsumerWidget {
             // 二级、三级页面：竖栏顶部返回按钮，位置与商品详情页原返回按钮一致（系统遮挡区下方）
             if (show && !isTabRoot)
               Positioned(
-                right: 0,
-                width: context.windowInsets.right,
+                left: isLeft ? 0 : null,
+                right: isLeft ? null : 0,
+                width: columnWidth,
                 top: SideActionRail.railTopOf(context),
                 child: Center(
                   child: SideToolbarButton(
@@ -136,7 +142,6 @@ class WindowRailButtons extends ConsumerWidget {
                     tooltip: '返回',
                     // 能返回则出栈；否则（如直接深链进入）回到首页，避免按钮无效
                     onPressed: () => router.canPop() ? router.pop() : router.go(RouteNames.home),
-                    size: 36,
                     iconSize: 20,
                     backgroundColor: railButtonColor(context),
                     foregroundColor: Colors.white,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../core/widgets/app_empty.dart';
 
@@ -28,12 +29,16 @@ class ProductDetailPage extends ConsumerWidget {
       appBar: detail.asData?.value == null
           ? AppBar(
               title: const Text('商品详情'),
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back_ios_new, size: 22),
-                onPressed: () => _back(context),
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-              ),
+              // 竖栏模式下返回由竖栏操作列（WindowRailButtons）提供，顶部栏只保留标题
+              automaticallyImplyLeading: false,
+              leading: SideToolbar.show(context)
+                  ? null
+                  : IconButton(
+                      icon: const Icon(Icons.arrow_back_ios_new, size: 22),
+                      onPressed: () => _back(context),
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+                    ),
             )
           : null,
       body: SafeArea(

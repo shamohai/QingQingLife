@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 import '../../../../app/router/route_names.dart';
 
 import '../../../../app/theme/app_text_styles.dart';
@@ -218,12 +219,16 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
       elevation: 0,
       scrolledUnderElevation: 0,
       leadingWidth: 52,
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
-        onPressed: () => Navigator.of(context).pop(),
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-      ),
+      // 竖栏模式下返回由竖栏操作列（WindowRailButtons）提供，顶部栏只保留标题
+      automaticallyImplyLeading: false,
+      leading: SideToolbar.show(context)
+          ? null
+          : IconButton(
+              icon: const Icon(Icons.arrow_back_ios_new, color: Colors.black, size: 22),
+              onPressed: () => Navigator.of(context).pop(),
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+            ),
       title: Text(widget.detail.title, style: AppTextStyles.headlineSmall.copyWith(fontSize: 18, color: Colors.black)),
       centerTitle: false,
     );

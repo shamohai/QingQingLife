@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -14,6 +15,7 @@ import '../../share/image_save_provider.dart';
 import '../../webview/app_webview_user_agent.dart';
 import '../../webview/app_webview_widget.dart';
 import '../../webview/h5_bridge_handler.dart';
+import '../../widgets/side_action_rail.dart';
 
 /// 活动定位失败时的提示文案（沿用原文案）。
 const String _locationErrorMessage = '无法获取当前位置，请开启定位权限后重试';
@@ -190,34 +192,43 @@ class _ActivityWebViewPageState extends ConsumerState<ActivityWebViewPage> with 
   Widget build(BuildContext context) {
     final controller = _controller;
     final canOpenSettings = _locationFailure?.canOpenSettings ?? false;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.title),
-        actions: [IconButton(onPressed: _reload, icon: const Icon(Icons.refresh))],
-      ),
-      body: kIsWeb || controller == null
-          ? const Center(child: Text('已在新窗口打开活动页面'))
-          : SafeArea(
-              top: false,
-              bottom: true,
-              child: Stack(
-                children: [
-                  if (_errorMessage == null) buildAppWebViewWidget(controller),
-                  if (_errorMessage != null)
-                    Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(_errorMessage!),
-                          const SizedBox(height: 12),
-                          FilledButton(onPressed: _onErrorAction, child: Text(canOpenSettings ? '打开定位设置' : '重新加载')),
-                        ],
+    // iphone_duo 官方约定：状态栏在侧边时，返回与图标动作按钮都位于竖栏操作列，
+    // 顶部栏只保留标题（返回由 WindowRailButtons 提供，刷新排在返回下方 44 + 8）
+    final side = SideToolbar.show(context);
+    return SideActionRail(
+      top: SideActionRail.railTopOf(context) + 52,
+      actions: [SideRailAction(icon: Icons.refresh, tooltip: '重新加载', onTap: _reload)],
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(widget.title),
+          automaticallyImplyLeading: false,
+          leading: side ? null : BackButton(onPressed: () => Navigator.of(context).maybePop()),
+          actions: [if (!side) IconButton(onPressed: _reload, icon: const Icon(Icons.refresh))],
+        ),
+        body: kIsWeb || controller == null
+            ? const Center(child: Text('已在新窗口打开活动页面'))
+            : SafeArea(
+                top: false,
+                bottom: true,
+                child: Stack(
+                  children: [
+                    if (_errorMessage == null) buildAppWebViewWidget(controller),
+                    if (_errorMessage != null)
+                      Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(_errorMessage!),
+                            const SizedBox(height: 12),
+                            FilledButton(onPressed: _onErrorAction, child: Text(canOpenSettings ? '打开定位设置' : '重新加载')),
+                          ],
+                        ),
                       ),
-                    ),
-                  if (_loadingProgress < 100 && _errorMessage == null) LinearProgressIndicator(value: _loadingProgress / 100),
-                ],
+                    if (_loadingProgress < 100 && _errorMessage == null) LinearProgressIndicator(value: _loadingProgress / 100),
+                  ],
+                ),
               ),
-            ),
+      ),
     );
   }
 }
