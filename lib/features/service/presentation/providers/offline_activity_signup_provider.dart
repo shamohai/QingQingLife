@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/datasources/service_remote_datasource.dart';
 import '../../../../core/network/exceptions/exceptions.dart';
+import 'offline_activity_record_provider.dart';
 
 /// 线下活动报名提交（挚友会 / 活动报名共用）
 ///
@@ -18,4 +19,6 @@ final signupOfflineActivityProvider = FutureProvider.family.autoDispose<void, Ma
   );
   // 仅校验 success，不要求 data（报名接口成功时可能无数据载荷）
   if (!response.success) throw ApiException(code: response.code, message: response.message);
+  // 报名成功后刷新活动报名记录，否则记录页需手动刷新才能看到新记录
+  ref.invalidate(myOfflineActivityRecordProvider);
 });

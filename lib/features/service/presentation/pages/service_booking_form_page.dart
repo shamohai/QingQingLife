@@ -14,6 +14,7 @@ import '../../../../app/theme/app_spacing.dart';
 import '../../domain/models/reservation_service_detail_model.dart';
 import '../../domain/models/service_booking_success_data.dart';
 import '../../data/datasources/service_remote_datasource.dart';
+import '../providers/reservation_record_provider.dart';
 import '../widgets/booking_form_field.dart';
 import '../../../../core/widgets/app_toast.dart';
 import '../../../../core/widgets/app_image.dart';
@@ -298,6 +299,8 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
         remark: _notesCtrl.text.trim(),
       );
       final reservationId = response.requireData;
+      // 报名成功后刷新服务预约记录，否则记录页需手动刷新才能看到新记录
+      ref.invalidate(myReservationListProvider);
 
       if (!mounted) return;
       setState(() {
