@@ -26,7 +26,7 @@ class ConfirmOrderNavBar extends StatelessWidget implements PreferredSizeWidget 
           title: '确认订单',
           onBack: onBack ?? () => Navigator.of(context).pop(),
           backgroundColor: Colors.white,
-          titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Color(0xFF1F2024)),
+          titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
           iconColor: AppColors.onSurface,
           titleSpacing: 0,
           height: kToolbarHeight,

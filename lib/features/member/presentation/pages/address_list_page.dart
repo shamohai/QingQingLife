@@ -95,9 +95,7 @@ class _AddressListPageState extends ConsumerState<AddressListPage> {
     return AppPageHeader(
       title: '收货地址',
       onBack: () => context.pop(),
-      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: AppColors.onSurface),
-      height: 56,
-      titleSpacing: 4,
+      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
     );
   }
 

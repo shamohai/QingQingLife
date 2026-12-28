@@ -161,7 +161,7 @@ PreferredSizeWidget _buildAppBar(BuildContext context) {
     title: '订单详情',
     onBack: () => context.pop(),
     backgroundColor: _OrderDetailTokens.headerStart,
-    titleStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w500, color: AppColors.onSurface),
+    titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
     iconColor: AppColors.onSurface,
     height: kToolbarHeight,
     safeAreaTop: true,

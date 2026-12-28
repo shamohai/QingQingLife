@@ -167,7 +167,7 @@ class _InvoiceDetailPageState extends ConsumerState<InvoiceDetailPage> {
     return AppPageHeader(
       title: '申请记录',
       onBack: () => context.pop(),
-      titleStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white, height: 1.2),
+      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white),
       iconColor: Colors.white,
     );
   }
@@ -228,7 +228,10 @@ class _ProductSection extends StatelessWidget {
                       style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.onSurface),
                       children: [
                         const TextSpan(text: '¥', style: TextStyle(fontSize: 11)),
-                        TextSpan(text: Money.formatCents(detail.amountCents, currency: ''), style: const TextStyle(fontSize: 15)),
+                        TextSpan(
+                          text: Money.formatCents(detail.amountCents, currency: ''),
+                          style: const TextStyle(fontSize: 15),
+                        ),
                       ],
                     ),
                   ),

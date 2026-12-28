@@ -83,8 +83,8 @@ class _CouponListPageState extends ConsumerState<CouponListPage> {
     return AppPageHeader(
       title: '天佑德优惠券',
       onBack: () => context.pop(),
-      titleStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Color(0xFF000000), height: 1.2),
-      iconColor: Colors.black,
+      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+      iconColor: AppColors.onSurface,
     );
   }
 

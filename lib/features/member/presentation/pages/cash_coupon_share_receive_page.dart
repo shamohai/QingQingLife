@@ -116,7 +116,10 @@ class _CashCouponShareReceivePageState extends ConsumerState<CashCouponShareRece
         onPressed: () => context.go(RouteNames.home),
         icon: const Icon(Icons.home_outlined, size: 21, color: Colors.white),
       ),
-      center: const Text('红包领取', style: TextStyle(fontSize: 13, color: Colors.white)),
+      center: const Text(
+        '红包领取',
+        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white),
+      ),
     );
   }
 
@@ -178,7 +181,8 @@ class _CashCouponShareReceivePageState extends ConsumerState<CashCouponShareRece
           ),
           if (productName.isNotEmpty) _detailRow('限定商品', productName),
           _detailRow('老用户返利', '￥$rebate'),
-          if (startTime != null || endTime != null) _detailRow('使用期限', '${AppDateFormat.date(startTime?.toLocal(), fallback: '—')} 至 ${AppDateFormat.date(endTime?.toLocal(), fallback: '—')}'),
+          if (startTime != null || endTime != null)
+            _detailRow('使用期限', '${AppDateFormat.date(startTime?.toLocal(), fallback: '—')} 至 ${AppDateFormat.date(endTime?.toLocal(), fallback: '—')}'),
           if (activityHtml.trim().isNotEmpty) ...[
             const SizedBox(height: 12),
             Text(activityHtml, style: const TextStyle(fontSize: 12, color: Color(0xFF555555), height: 1.6)),
@@ -299,5 +303,4 @@ class _CashCouponShareReceivePageState extends ConsumerState<CashCouponShareRece
     if (!success) return;
     AppToast.show(context, '领取成功，红包已放入我的卡包');
   }
-
 }

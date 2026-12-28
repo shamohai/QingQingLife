@@ -182,8 +182,8 @@ class _AccountDeletionPageState extends ConsumerState<AccountDeletionPage> {
     return AppPageHeader(
       title: '注销协议',
       onBack: () => context.pop(),
-      titleStyle: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w400, color: Color(0xFF000000), height: 1.2),
-      iconColor: const Color(0xFF000000),
+      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+      iconColor: AppColors.onSurface,
     );
   }
 

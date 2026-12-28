@@ -54,7 +54,7 @@ class ScanRecordPage extends ConsumerWidget {
                     centerTitle: true,
                     onBack: () => context.pop(),
                     iconColor: Colors.white,
-                    titleStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white),
+                    titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white),
                   ),
                   _buildSummary(summary),
                   Expanded(child: _buildPanel(context, ref)),

@@ -197,7 +197,7 @@ class _TopNavBar extends StatelessWidget {
         children: [
           const Text(
             '全部订单',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.black),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -334,11 +334,7 @@ class _TabRowState extends ConsumerState<_TabRow> {
                 return Expanded(
                   child: Container(
                     key: _tabKeys[index],
-                    child: _TabLabel(
-                      text: _TabRow._tabs[index],
-                      isActive: isSelected,
-                      onTap: () => notifier.selectTab(index),
-                    ),
+                    child: _TabLabel(text: _TabRow._tabs[index], isActive: isSelected, onTap: () => notifier.selectTab(index)),
                   ),
                 );
               }),
@@ -359,11 +355,7 @@ class _TabRowState extends ConsumerState<_TabRow> {
                 padding: EdgeInsets.only(right: index == _TabRow._tabs.length - 1 ? 0 : 32.0),
                 child: Container(
                   key: _tabKeys[index],
-                  child: _TabLabel(
-                    text: _TabRow._tabs[index],
-                    isActive: isSelected,
-                    onTap: () => notifier.selectTab(index),
-                  ),
+                  child: _TabLabel(text: _TabRow._tabs[index], isActive: isSelected, onTap: () => notifier.selectTab(index)),
                 ),
               );
             }),

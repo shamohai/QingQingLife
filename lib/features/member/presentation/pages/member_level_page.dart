@@ -136,7 +136,7 @@ class _MemberLevelPageState extends ConsumerState<MemberLevelPage> {
     return AppPageHeader(
       title: '会员详情',
       onBack: () => context.pop(),
-      titleStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Colors.white),
+      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white),
       iconColor: Colors.white,
       centerTitle: true,
     );

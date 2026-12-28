@@ -91,7 +91,7 @@ class _MemberSignInPageState extends ConsumerState<MemberSignInPage> {
     return AppPageHeader(
       title: '会员签到',
       onBack: () => context.pop(),
-      titleStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFF1A2A47)),
+      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF1A2A47)),
       iconColor: const Color(0xFF1A2A47),
     );
   }

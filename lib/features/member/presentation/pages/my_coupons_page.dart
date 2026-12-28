@@ -81,9 +81,8 @@ class MyCouponsPage extends StatelessWidget {
     return AppPageHeader(
       title: '我的卡券',
       onBack: () => context.pop(),
-      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF000000), height: 1.2),
-      iconColor: Colors.black,
-      titleSpacing: AppSpacing.sm,
+      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+      iconColor: AppColors.onSurface,
     );
   }
 

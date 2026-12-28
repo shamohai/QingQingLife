@@ -144,9 +144,7 @@ class _AddressFormPageState extends ConsumerState<AddressFormPage> {
     return AppPageHeader(
       title: _isEdit ? '编辑地址' : '新增地址',
       onBack: () => context.pop(),
-      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: AppColors.onSurface),
-      height: 56,
-      titleSpacing: 4,
+      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
     );
   }
 

@@ -120,9 +120,8 @@ class _NotificationListPageState extends ConsumerState<NotificationListPage> {
     return AppPageHeader(
       title: '通知列表',
       onBack: () => context.pop(),
-      titleStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: AppColors.notificationTextPrimary),
-      iconColor: AppColors.notificationTextPrimary,
-      titleSpacing: 2,
+      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+      iconColor: AppColors.onSurface,
       right: _buildMarkAllReadButton(state, notifier),
     );
   }

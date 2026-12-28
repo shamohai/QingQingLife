@@ -24,9 +24,11 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
     this.centerAlignment = Alignment.centerLeft,
     this.centerTitle = false,
     this.safeAreaTop = false,
+    this.topGap = 0,
     super.key,
   }) : assert(height >= 44),
        assert(leadingWidth >= 44),
+       assert(topGap >= 0),
        assert(center == null || title == null);
 
   final String? title;
@@ -45,6 +47,10 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
   final AlignmentGeometry centerAlignment;
   final bool centerTitle;
   final bool safeAreaTop;
+
+  /// 头部与状态栏之间的顶部间距（页面级标准为 AppSpacing.pageTopGap）。
+  /// 作为 Scaffold.appBar 使用（safeAreaTop）时保持 0。
+  final double topGap;
 
   @override
   Size get preferredSize => Size.fromHeight(height);
@@ -88,7 +94,12 @@ class AppPageHeader extends StatelessWidget implements PreferredSizeWidget {
         ),
       );
     }
-    return Container(height: height, color: backgroundColor, child: row);
+    final content = Container(height: height, color: backgroundColor, child: row);
+    if (topGap == 0) return content;
+    return Padding(
+      padding: EdgeInsets.only(top: topGap),
+      child: content,
+    );
   }
 
   Widget? _buildBackButton(BuildContext context) {

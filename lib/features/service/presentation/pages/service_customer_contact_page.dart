@@ -318,7 +318,7 @@ class _NavRow extends StatelessWidget {
             title?.isNotEmpty == true ? title! : '联系客服',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.black, height: 1.33),
+            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface, height: 1.33),
           ),
         ),
       ),

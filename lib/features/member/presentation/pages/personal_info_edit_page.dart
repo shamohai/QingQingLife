@@ -130,7 +130,7 @@ class _PersonalInfoEditPageState extends ConsumerState<PersonalInfoEditPage> {
     return AppPageHeader(
       title: '个人信息',
       onBack: () => context.pop(),
-      titleStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: Colors.white, height: 1.2),
+      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white),
       iconColor: Colors.white,
     );
   }

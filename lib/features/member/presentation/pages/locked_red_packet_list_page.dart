@@ -80,8 +80,8 @@ class _LockedRedPacketListPageState extends ConsumerState<LockedRedPacketListPag
     return AppPageHeader(
       title: '待解锁红包',
       onBack: () => context.pop(),
-      titleStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: Color(0xFF000000), height: 1.2),
-      iconColor: Colors.black,
+      titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+      iconColor: AppColors.onSurface,
     );
   }
 
