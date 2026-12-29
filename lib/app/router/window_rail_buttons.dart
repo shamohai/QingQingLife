@@ -36,6 +36,9 @@ class WindowRailButtons extends ConsumerWidget {
 
   static const _tabRoots = {RouteNames.home, RouteNames.points, RouteNames.service, RouteNames.profile};
 
+  /// 登录、绑定手机号页不展示「管家服务」按钮
+  static const _authRoutes = {RouteNames.login, RouteNames.phoneBind};
+
   /// 取路由栈最深的叶子页面路径。
   ///
   /// go_router 的 Shell 内页面，外层列表里最后一个 match 是 [ShellRouteMatch]，
@@ -77,6 +80,7 @@ class WindowRailButtons extends ConsumerWidget {
         final show = edge != null && onScreen(context);
         final isTabRoot = _tabRoots.contains(location);
         final isServiceRoot = _showsRecordsButton(location);
+        final isAuthPage = _authRoutes.contains(location);
 
         // 竖栏按玻璃物理侧（BarEdge.left / right）定位，不写死右侧
         final isLeft = edge == BarEdge.left;
@@ -99,17 +103,18 @@ class WindowRailButtons extends ConsumerWidget {
               backgroundColor: railButtonColor(context),
               foregroundColor: Colors.white,
             ),
-          SideToolbarButton(
-            icon: Image.asset('assets/images/points/icon-service.png', width: 20, height: 20, color: Colors.white),
-            tooltip: '管家服务',
-            onPressed: () {
-              final navContext = rootNavigatorKey.currentContext;
-              if (navContext != null) launchButlerMiniProgram(navContext, ref);
-            },
-            iconSize: 20,
-            backgroundColor: railButtonColor(context),
-            foregroundColor: Colors.white,
-          ),
+          if (!isAuthPage)
+            SideToolbarButton(
+              icon: Image.asset('assets/images/points/icon-service.png', width: 20, height: 20, color: Colors.white),
+              tooltip: '管家服务',
+              onPressed: () {
+                final navContext = rootNavigatorKey.currentContext;
+                if (navContext != null) launchButlerMiniProgram(navContext, ref);
+              },
+              iconSize: 20,
+              backgroundColor: railButtonColor(context),
+              foregroundColor: Colors.white,
+            ),
         ];
 
         return Stack(

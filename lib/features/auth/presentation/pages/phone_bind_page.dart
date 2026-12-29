@@ -11,8 +11,8 @@ import 'package:go_router/go_router.dart';
 import '../../../../app/router/auth_redirect.dart';
 import '../../../../app/router/route_names.dart';
 import '../providers/auth_provider.dart';
-import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 
 /// 绑定手机号页（微信授权后补手机号）
@@ -162,6 +162,9 @@ class _PhoneBindPageState extends ConsumerState<PhoneBindPage> {
     });
 
     final screenW = MediaQuery.sizeOf(context).width;
+    // 背景图止于左右竖栏边缘，竖栏露出
+    final leftInset = AppBreakpoints.sideBarInset(context, right: false);
+    final rightInset = AppBreakpoints.sideBarInset(context, right: true);
     // 限制缩放基准宽度，防止在平板/PC等宽屏设备上元素过大
     final scale = math.min(screenW, 500.0) / 440;
 
@@ -183,9 +186,8 @@ class _PhoneBindPageState extends ConsumerState<PhoneBindPage> {
           // ── 顶部背景图（与登录页一致）──
           Positioned(
             top: 0,
-            left: 0,
-            right: 0,
-            child: Image.asset('assets/images/auth/bind_bg.png', width: screenW, height: screenW * (624 / 440), fit: BoxFit.cover),
+            left: leftInset,
+            child: Image.asset('assets/images/auth/bind_bg.png', width: screenW - leftInset - rightInset, height: screenW * (624 / 440), fit: BoxFit.cover),
           ),
 
           // ── 底部装饰图（与登录页一致）──
@@ -197,7 +199,8 @@ class _PhoneBindPageState extends ConsumerState<PhoneBindPage> {
           // ),
 
           // ── 主内容 ──
-          RightBarInsetPadding(
+          Padding(
+            padding: EdgeInsets.only(left: AppBreakpoints.sideBarInset(context, right: false), right: AppBreakpoints.sideBarInset(context, right: true)),
             child: SafeArea(
               top: true,
               bottom: true,

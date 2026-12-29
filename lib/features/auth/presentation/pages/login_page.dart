@@ -15,8 +15,8 @@ import '../../../../core/storage/device_storage.dart';
 import '../../../../core/storage/secure_storage.dart';
 import '../../../../core/widgets/app_loading.dart';
 import '../providers/auth_provider.dart';
-import '../../../../core/widgets/right_bar_inset_padding.dart';
 import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_breakpoints.dart';
 import '../../../../app/theme/app_colors.dart';
 
 /// 登录页（微信授权）
@@ -197,8 +197,14 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       backgroundColor: Colors.white,
       body: Stack(
         children: [
-          // ── 背景图（全屏铺满）──
-          Positioned.fill(child: Image.asset('assets/images/auth/login_bg.png', fit: BoxFit.cover)),
+          // ── 背景图（铺满到左右竖栏边缘，竖栏露出）──
+          Positioned(
+            top: 0,
+            bottom: 0,
+            left: AppBreakpoints.sideBarInset(context, right: false),
+            right: AppBreakpoints.sideBarInset(context, right: true),
+            child: Image.asset('assets/images/auth/login_bg.png', fit: BoxFit.cover),
+          ),
 
           // ── 底部装饰图 ──
           // Positioned(
@@ -209,7 +215,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
           // ),
 
           // ── 主内容 ──
-          RightBarInsetPadding(
+          Padding(
+            padding: EdgeInsets.only(left: AppBreakpoints.sideBarInset(context, right: false), right: AppBreakpoints.sideBarInset(context, right: true)),
             child: Padding(padding: const EdgeInsets.only(top: 80), child: _buildMainContent()),
           ),
 
