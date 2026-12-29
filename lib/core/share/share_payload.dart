@@ -29,7 +29,7 @@ class SharePayload {
     final cleanedUri = _cleanShareUri(shareUri);
     if (!wrapWithDrinkMapOpenApp) return cleanedUri;
     final appLink = 'qqsh://app/activity/drinkmap/index?from=share&url=${Uri.encodeComponent(cleanedUri.toString())}';
-    return Uri(scheme: 'https', host: 'm.mall.qkj.com.cn', path: '/mob/common/openapp', queryParameters: {'appurl': appLink});
+    return Uri(scheme: 'https', host: 'wx.mall.qkj.com.cn', path: '/mob/common/openapp', queryParameters: {'appurl': appLink});
   }
 
   static Uri _cleanShareUri(Uri uri) {
@@ -45,9 +45,7 @@ class SharePayload {
         final fragmentQueryStr = fragmentParts.sublist(1).join('?');
         final fragmentParams = Uri.splitQueryString(fragmentQueryStr)..removeWhere((key, _) => keysToRemove.contains(key.toLowerCase()));
         if (fragmentParams.isNotEmpty) {
-          final encodedFragmentQuery = fragmentParams.entries
-              .map((e) => '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}')
-              .join('&');
+          final encodedFragmentQuery = fragmentParams.entries.map((e) => '${Uri.encodeQueryComponent(e.key)}=${Uri.encodeQueryComponent(e.value)}').join('&');
           cleanedFragment = '$fragmentPath?$encodedFragmentQuery';
         } else {
           cleanedFragment = fragmentPath;
@@ -114,7 +112,7 @@ class SharePayload {
   /// 构造商城 H5 openapp 包装链接，appUrl 必须是 App 已注册的真实 Schema URI。
   ///
   /// 业务页面优先使用 [SharePayload.appPage]，避免手工拼接 Schema。
-  static Uri buildOpenAppUrl({required String appUrl, String baseUrl = 'https://m.mall.qkj.com.cn/mob/common/openapp'}) {
+  static Uri buildOpenAppUrl({required String appUrl, String baseUrl = 'https://wx.mall.qkj.com.cn/mob/common/openapp'}) {
     final uri = Uri.tryParse(appUrl);
     if (uri == null || uri.scheme.isEmpty) {
       throw ArgumentError.value(appUrl, 'appUrl', '必须是带 Scheme 的 App Deep Link URI');
