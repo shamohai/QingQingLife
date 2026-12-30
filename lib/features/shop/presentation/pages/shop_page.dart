@@ -43,6 +43,7 @@ class ShopPage extends ConsumerWidget {
                       child: Column(
                         children: [
                           _ShopHeader(catalog: catalog, scale: scale),
+                          SizedBox(height: 10 * scale),
                           Expanded(
                             child: _ShopBody(catalog: catalog, scale: scale),
                           ),
@@ -206,7 +207,6 @@ class _ShopBody extends ConsumerWidget {
           width: 135 * scale,
           child: Column(
             children: [
-              SizedBox(height: 8 * scale),
               for (var index = 0; index < catalog.categories.length; index++) ...[
                 if (index > 0) SizedBox(height: 4 * scale),
                 _ShopCategoryItem(
@@ -221,7 +221,10 @@ class _ShopBody extends ConsumerWidget {
         ),
         Expanded(
           child: Container(
-            color: Colors.white,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.only(topLeft: Radius.circular(14 * scale)),
+            ),
             child: section == null
                 ? const AppEmpty(message: '暂无商品')
                 : Column(
