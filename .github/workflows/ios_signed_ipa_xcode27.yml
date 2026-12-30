@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 env:
-  BUILD_NUMBER: "57"
+  BUILD_NUMBER: "58"
 
 jobs:
   build-signed-ipa:

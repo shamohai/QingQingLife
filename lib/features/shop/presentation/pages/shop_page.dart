@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iphone_duo/iphone_duo.dart';
 
 import '../../../../app/theme/app_colors.dart';
 import '../../../../core/widgets/app_empty.dart';
@@ -31,7 +34,8 @@ class ShopPage extends ConsumerWidget {
           bottom: false,
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final scale = constraints.maxWidth / _designWidth;
+              // 手机宽度下按设计稿等比缩小；展开态宽度变大时封顶为 1，避免字体和图片被放大
+              final scale = math.min(constraints.maxWidth / _designWidth, 1.0);
               return Column(
                 children: [
                   catalogAsync.when(
@@ -199,6 +203,7 @@ class _ShopBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedCategoryId = ref.watch(shopSelectedCategoryProvider);
     final section = catalog.sections[selectedCategoryId];
+    final isExpanded = TwoPane.fits(context);
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -241,10 +246,16 @@ class _ShopBody extends ConsumerWidget {
                       ),
                       SizedBox(height: 12 * scale),
                       Expanded(
-                        child: ListView.separated(
+                        // 大屏（iPhone Duo 展开态）与积分商城一致显示 2 列；普通手机保持单列
+                        child: GridView.builder(
                           padding: EdgeInsets.only(left: 10 * scale, right: 20 * scale, bottom: 16 * scale),
+                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: isExpanded ? 2 : 1,
+                            crossAxisSpacing: 10 * scale,
+                            mainAxisSpacing: 8 * scale,
+                            mainAxisExtent: 112 * scale,
+                          ),
                           itemCount: section.products.length,
-                          separatorBuilder: (_, _) => SizedBox(height: 8 * scale),
                           itemBuilder: (context, index) => ShopProductItem(
                             product: section.products[index],
                             scale: scale,

@@ -25,8 +25,8 @@ class WindowRailButtons extends ConsumerWidget {
   /// 竖栏 Tab 栏的默认样式（与 DuoNavigationShell 使用的 SideTabBarStyle 默认值一致）
   static const _tabStyle = SideTabBarStyle();
 
-  /// Tab 栏的 Tab 数量（首页、积分商城、服务中心、我的）
-  static const _tabCount = 4;
+  /// Tab 栏的 Tab 数量（首页、积分商城、特色商城、服务预约、我的），需与 app_router.dart 的 _tabLabels 保持一致
+  static const _tabCount = 5;
 
   /// 按钮与 Tab 栏之间的间距
   static const _gapAboveTabBar = 12.0;
@@ -34,7 +34,7 @@ class WindowRailButtons extends ConsumerWidget {
   /// 按 SideTabBarStyle 默认值换算的 Tab 栏高度
   static double get _tabBarHeight => _tabCount * _tabStyle.itemSize + (_tabCount - 1) * _tabStyle.spacing + _tabStyle.padding * 2;
 
-  static const _tabRoots = {RouteNames.home, RouteNames.points, RouteNames.service, RouteNames.profile};
+  static const _tabRoots = {RouteNames.home, RouteNames.points, RouteNames.shop, RouteNames.service, RouteNames.profile};
 
   /// 登录、绑定手机号页不展示「管家服务」按钮
   static const _authRoutes = {RouteNames.login, RouteNames.phoneBind};
