@@ -184,7 +184,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
     final isService = item.isService;
     return GestureDetector(
       onTap: () =>
-          GoRouter.of(context).push((isService ? RouteNames.serviceProductDetail : RouteNames.productDetail).replaceFirst(':id', item.productId.toString())),
+          GoRouter.of(context).push(RouteNames.productDetail.replaceFirst(':id', item.productId.toString())),
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
@@ -281,7 +281,7 @@ class _CreditProductListPanelState extends ConsumerState<CreditProductListPanel>
                         const SizedBox(width: 4),
                         if (isService)
                           OutlinedButton(
-                            onPressed: () => GoRouter.of(context).push(RouteNames.serviceProductDetail.replaceFirst(':id', item.productId.toString())),
+                            onPressed: () => GoRouter.of(context).push(RouteNames.productDetail.replaceFirst(':id', item.productId.toString())),
                             style: OutlinedButton.styleFrom(
                               side: const BorderSide(color: AppColors.serviceButtonRed, width: 1),
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),

@@ -13,7 +13,7 @@ import 'app_link.dart';
 class DeepLinkReceiver extends StatefulWidget {
   const DeepLinkReceiver({super.key, required this.onLocation, required this.child});
 
-  /// 收到可用链接后回调应用内路由，例如 `/points/service/12?from=share`。
+  /// 收到可用链接后回调应用内路由，例如 `/product/12?from=share`。
   final ValueChanged<String> onLocation;
 
   final Widget child;

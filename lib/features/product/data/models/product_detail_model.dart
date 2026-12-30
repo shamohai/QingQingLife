@@ -5,8 +5,8 @@ library;
 
 import 'package:decimal/decimal.dart';
 
-import '../../../../../core/utils/json_value.dart';
-import 'get_recommend_product_list_model.dart';
+import '../../../../core/utils/json_value.dart';
+import '../../../points/mall/data/models/get_recommend_product_list_model.dart';
 
 // ── BaiLiHui 产品类型枚举 ────────────────────────────────────────────────────
 
@@ -175,7 +175,7 @@ class ServiceCouponInfo {
 ///   carouselimg[0]    → mainImageUrl / heroImageUrl
 ///   parameter         → specs（规格参数列表）
 ///   tags              → parameter[x].value（商品标签展示列表）
-class ServiceProductDetail {
+class ProductDetail {
   final String id;
   final String? heroImageUrl;
   final String title;
@@ -193,8 +193,11 @@ class ServiceProductDetail {
   /// 商品id（API: pid）
   final int productId;
 
-  /// 商品单价（API: price，单位：分）
+  /// 商品单价（API: price，积分商品为积分整数，普通商品为售价）
   final int priceCents;
+
+  /// 普通商品售价（API: price，Decimal，单位：元；积分商品不使用）
+  final Decimal sellPrice;
 
   /// 价格+规格描述文字（API: pricedesc）
   final String? priceDesc;
@@ -259,7 +262,7 @@ class ServiceProductDetail {
   /// 产品关联的服务券配置（API: servicecoupon）
   final ServiceCouponInfo? serviceCoupon;
 
-  const ServiceProductDetail({
+  const ProductDetail({
     required this.id,
     this.heroImageUrl,
     required this.title,
@@ -274,6 +277,7 @@ class ServiceProductDetail {
     // API 原始字段
     this.productId = 0,
     this.priceCents = 0,
+    required this.sellPrice,
     this.priceDesc,
     this.isTemplate = false,
     this.isCredit = false,
@@ -297,7 +301,7 @@ class ServiceProductDetail {
     this.serviceCoupon,
   });
 
-  factory ServiceProductDetail.fromJson(Map<String, dynamic> json, {int? fallbackProductId}) {
+  factory ProductDetail.fromJson(Map<String, dynamic> json, {int? fallbackProductId}) {
     final carouselImages = _parseCarouselImages(json['carouselimg']);
     final mainImage = carouselImages.isNotEmpty ? carouselImages.first : '';
     final heroImage = carouselImages.length > 1 ? carouselImages[1] : mainImage;
@@ -305,7 +309,7 @@ class ServiceProductDetail {
     final serviceCoupon = json['servicecoupon'] == null ? null : ServiceCouponInfo.fromJson(json['servicecoupon'] as Map<String, dynamic>);
     final productId = (json['pid'] as num?)?.toInt() ?? fallbackProductId ?? 0;
 
-    return ServiceProductDetail(
+    return ProductDetail(
       id: productId == 0 ? '' : productId.toString(),
       heroImageUrl: heroImage.isEmpty ? null : heroImage,
       title: json['name'] as String? ?? '',
@@ -321,6 +325,7 @@ class ServiceProductDetail {
       // API 原始字段
       productId: productId,
       priceCents: asInt(json['price']), // 积分
+      sellPrice: asDecimal(json['price']),
       priceDesc: json['pricedesc'] as String?,
       isTemplate: asBool(json['istemplate']),
       isCredit: asBool(json['iscredit']),

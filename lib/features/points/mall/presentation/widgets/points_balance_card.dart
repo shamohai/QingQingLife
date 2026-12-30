@@ -186,7 +186,7 @@ class HotProductsListView extends ConsumerWidget {
                 PointsHotProductCard(
                   product: items[i],
                   onTap: () {
-                    GoRouter.of(context).push('/points/service/${items[i].id}');
+                    GoRouter.of(context).push('/product/${items[i].id}');
                   },
                 ),
               ],

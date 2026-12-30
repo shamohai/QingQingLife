@@ -99,7 +99,7 @@ class SharePayload {
   /// 分享一个 App 内页面，点击分享链接后回到 App 并打开 [location]。
   ///
   /// [location] 必须是应用内绝对路由，可携带 query 参数，例如
-  /// `/points/service/12?from=share`。
+  /// `/product/12?from=share`。
   factory SharePayload.appPage({required String title, required String location, String? description, String? imageUrl}) {
     return SharePayload(
       title: title,

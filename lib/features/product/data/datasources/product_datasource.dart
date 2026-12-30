@@ -5,12 +5,10 @@ import '../../../../core/network/api_response.dart';
 import '../../../../core/network/providers.dart';
 import '../../../home/data/models/carousel_model.dart';
 import '../../../home/data/models/home_info_model.dart';
-import '../../domain/models/product_detail_content.dart';
-import '../../domain/repositories/product_detail_content_repository.dart';
 import '../../domain/repositories/product_repository.dart';
 
-/// 统一商品数据源（实现 ProductRepository 与 ProductDetailContentRepository 接口）
-class ProductDataSource implements ProductRepository, ProductDetailContentRepository {
+/// 统一商品数据源（实现 ProductRepository 接口）
+class ProductDataSource implements ProductRepository {
   final ApiClient _apiClient;
 
   ProductDataSource({required this._apiClient});
@@ -54,11 +52,6 @@ class ProductDataSource implements ProductRepository, ProductDetailContentReposi
       ),
     );
   }
-
-  // ── ProductDetailContentRepository 结构化详情 ─────────────────────────────
-  // TODO(API): 实物商品详情接口尚未在项目中定义，接口就绪前返回 null，页面展示"暂无商品详情"。
-  @override
-  Future<ProductDetailContent?> getDetail(String id) async => null;
 }
 
 final productDataSourceProvider = Provider<ProductDataSource>((ref) {

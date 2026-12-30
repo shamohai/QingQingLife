@@ -53,10 +53,9 @@ import '../../features/service/presentation/pages/service_template_detail_page.d
 import '../../features/service/presentation/pages/service_customer_contact_page.dart';
 import '../../features/service/domain/models/reservation_service_detail_model.dart';
 import '../../features/service/domain/models/offline_activity_detail_model.dart';
-import '../../features/product/presentation/pages/product_detail_page.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
 import '../../features/auth/presentation/pages/phone_bind_page.dart';
-import '../../features/points/mall/presentation/pages/service_product_detail_page.dart';
+import '../../features/product/presentation/pages/product_detail_page.dart';
 import '../../features/points/mall/presentation/pages/confirm_order_page.dart';
 import '../../features/points/mall/presentation/pages/all_products_page.dart';
 import '../../features/points/mall/presentation/pages/points_payment_success_page.dart';
@@ -130,7 +129,7 @@ final appRouter = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: RouteNames.productDetail,
-        pageBuilder: (c, s) => SwipeBackPage(child: ProductDetailPage(productId: s.pathParameters['id']!)),
+        pageBuilder: (c, s) => _productDetailRoute(s),
       ),
       StatefulShellRoute(
         builder: (c, s, ns) => MainShell(navigationShell: ns),
@@ -144,7 +143,7 @@ final appRouter = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'product/:id',
-                    pageBuilder: (c, s) => SwipeBackPage(child: ProductDetailPage(productId: s.pathParameters['id']!)),
+                    pageBuilder: (c, s) => _productDetailRoute(s),
                   ),
                 ],
               ),
@@ -341,15 +340,6 @@ final appRouter = Provider<GoRouter>((ref) {
               title: s.uri.queryParameters['title'],
               templateId: int.tryParse(s.uri.queryParameters['templateId'] ?? ''),
             ),
-          );
-        },
-      ),
-      GoRoute(
-        path: RouteNames.serviceProductDetail,
-        pageBuilder: (c, s) {
-          final userServiceId = int.tryParse(s.uri.queryParameters['userServiceId'] ?? '');
-          return SwipeBackPage(
-            child: ServiceProductDetailPage(productId: s.pathParameters['id']!, userServiceId: userServiceId),
           );
         },
       ),
@@ -551,6 +541,12 @@ class _RouterRefreshListenable extends ChangeNotifier {
 }
 
 /// 底部 Tab 主框架
+/// 商品详情路由（普通商品与积分商品共用）；userServiceId 由每月权益进入时携带
+Page<void> _productDetailRoute(GoRouterState s) {
+  final userServiceId = int.tryParse(s.uri.queryParameters['userServiceId'] ?? '');
+  return SwipeBackPage(child: ProductDetailPage(productId: s.pathParameters['id']!, userServiceId: userServiceId));
+}
+
 Widget _buildServiceTemplateDetailPage(GoRouterState state) {
   final templateId = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
   final userServiceId = int.tryParse(state.uri.queryParameters['userServiceId'] ?? '') ?? 0;

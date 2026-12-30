@@ -1,5 +1,5 @@
 import '../../../../../core/utils/json_value.dart';
-import 'service_product_detail_model.dart';
+import '../../../../product/data/models/product_detail_model.dart';
 
 /// 积分商城预下单订单信息接收人类型
 enum RecvrType {
@@ -68,7 +68,7 @@ class PreCreditOrderInfoModel {
 
   /// 默认充值账号（虚拟产品），对应接口字段 defaultrechargemobile
   final String defaultRechargeMobile;
-  final ServiceProductDetail? product;
+  final ProductDetail? product;
   final Map<String, dynamic>? rawData;
 
   const PreCreditOrderInfoModel({
@@ -92,7 +92,7 @@ class PreCreditOrderInfoModel {
 
     final productDetail = firstProduct == null
         ? null
-        : ServiceProductDetail.fromJson(<String, dynamic>{
+        : ProductDetail.fromJson(<String, dynamic>{
             ...firstProduct,
             'pid': firstProduct['productid'],
             'name': firstProduct['productname'],

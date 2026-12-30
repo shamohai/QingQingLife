@@ -40,7 +40,7 @@ class MonthlyBenefitActions {
         builder: (_) => const TipsDialog(title: '提示', content: '一个月只能领取一次哦，您可以下月再次领取', confirmText: '关闭'),
       );
     } else {
-      final path = RouteNames.serviceProductDetailPath(productId: benefit.id);
+      final path = RouteNames.productDetailPath(productId: benefit.id);
       GoRouter.of(context).push(path);
     }
   }

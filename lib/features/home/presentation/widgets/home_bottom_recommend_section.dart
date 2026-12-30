@@ -140,7 +140,7 @@ class _ProductCard extends StatelessWidget {
             ? null
             : () {
                 // 点击跳转积分商品详情页
-                context.push(RouteNames.serviceProductDetail.replaceFirst(':id', '${product.productId}'));
+                context.push(RouteNames.productDetail.replaceFirst(':id', '${product.productId}'));
               },
         borderRadius: BorderRadius.circular(AppRadius.md),
         child: Column(

@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../../app/theme/app_breakpoints.dart';
-import '../../data/models/service_product_detail_model.dart';
+import '../../../../product/data/models/product_detail_model.dart';
 import '../../../../../app/theme/app_colors.dart';
 
 class ConfirmOrderBottomBar extends ConsumerWidget {
-  final ServiceProductDetail product;
+  final ProductDetail product;
   final int quantity;
   final int pointsBalance;
   final bool isSubmitting;

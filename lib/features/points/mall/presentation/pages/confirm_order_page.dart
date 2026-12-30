@@ -12,7 +12,7 @@ import '../../../../member/domain/repositories/member_repository.dart';
 import '../../../../member/presentation/widgets/address_select_sheet.dart';
 import '../../data/models/points_payment_success_data.dart';
 import '../../data/models/pre_credit_order_info_model.dart';
-import '../../data/models/service_product_detail_model.dart';
+import '../../../../product/data/models/product_detail_model.dart';
 import '../providers/confirm_order_provider.dart';
 import '../widgets/confirm_order_bottom_bar.dart';
 import '../widgets/confirm_order_header.dart';
@@ -78,7 +78,7 @@ class ConfirmOrderPage extends ConsumerWidget {
   Widget _buildContent(
     BuildContext context,
     WidgetRef ref,
-    ServiceProductDetail product,
+    ProductDetail product,
     PointsConfirmOrderArg arg,
     PointsConfirmOrderState orderState,
     PreCreditOrderInfoModel preInfo,
@@ -145,7 +145,7 @@ class ConfirmOrderPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildBottomBar(WidgetRef ref, PointsConfirmOrderArg arg, ServiceProductDetail product) {
+  Widget _buildBottomBar(WidgetRef ref, PointsConfirmOrderArg arg, ProductDetail product) {
     final orderState = ref.watch(pointsConfirmOrderProvider(arg));
 
     return orderState.preOrderInfoAsync.when(

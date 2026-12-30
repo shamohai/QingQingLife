@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../../core/widgets/app_image.dart';
-import '../../../../../core/widgets/app_loading.dart';
-import '../../data/models/service_product_detail_model.dart';
-import '../providers/service_product_detail_provider.dart';
-import '../../../../../app/theme/app_colors.dart';
+import '../../../../core/widgets/app_image.dart';
+import '../../../../core/widgets/app_loading.dart';
+import '../../data/models/product_detail_model.dart';
+import '../providers/product_detail_provider.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 积分商城服务商品详情 — 商品图片 + 详情区域卡片
 /// - 模块外框圆角：9dp
 /// - 图片选区边距：6.5dp（对应设计稿外框 276dp、内部图片 263dp），圆角：7dp
 /// - 内容区：调用 /api/product/getproductdetailimg 接口展示商品详情图片列表
 class ProductVisualCard extends ConsumerWidget {
-  final ServiceProductDetail product;
+  final ProductDetail product;
 
   const ProductVisualCard({super.key, required this.product});
 

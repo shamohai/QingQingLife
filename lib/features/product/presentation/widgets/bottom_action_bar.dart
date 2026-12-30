@@ -2,25 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../app/router/auth_redirect.dart';
-import '../../../../../app/router/route_names.dart';
-import '../../../../../app/theme/app_breakpoints.dart';
-import '../../../../../core/providers/session_provider.dart';
-import '../../../../../core/widgets/duo_bar_inset.dart';
-import '../../../../../core/widgets/right_bar_inset_padding.dart';
-import '../../data/models/get_recommend_product_list_model.dart';
-import '../../data/models/service_product_detail_model.dart';
-import 'exchange_confirm_dialog.dart';
-import 'tips_dialog.dart';
-import '../../../../../core/widgets/app_toast.dart';
-import '../../../../../app/theme/app_colors.dart';
+import '../../../../app/router/auth_redirect.dart';
+import '../../../../app/router/route_names.dart';
+import '../../../../app/theme/app_breakpoints.dart';
+import '../../../../core/providers/session_provider.dart';
+import '../../../../core/widgets/duo_bar_inset.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../points/mall/data/models/get_recommend_product_list_model.dart';
+import '../../data/models/product_detail_model.dart';
+import 'purchase_bar.dart';
+import '../../../points/mall/presentation/widgets/exchange_confirm_dialog.dart';
+import '../../../points/mall/presentation/widgets/tips_dialog.dart';
+import '../../../../core/widgets/app_toast.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 积分商城服务商品详情 — 固定底部操作栏
 ///
 /// 深蓝色渐变胶囊按钮，固定在页面底部，不随滚动移动。
 /// 尺寸严格按设计稿归一化：bar 71px，CTA 337×42px。
 class BottomActionBar extends ConsumerWidget {
-  final ServiceProductDetail product;
+  final ProductDetail product;
   final String productId;
   final int? userServiceId;
 
@@ -28,6 +29,20 @@ class BottomActionBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // 普通商品：沿用普通商品页底栏；购物车入口与“加入购物车”仅畅销产品显示
+    if (!product.isCredit) {
+      return RightBarInsetPadding(
+        child: PurchaseBar(
+          showCart: product.productType == CreditProductType.ordinary,
+          onHome: () => context.go(RouteNames.home),
+          onService: () => AppToast.show(context, '当前为本地预览，联系客服功能待接入'),
+          onCart: () => context.push(RouteNames.cart),
+          onAdd: () => context.push(RouteNames.cart),
+          onBuy: () => context.push(RouteNames.mallConfirmOrder),
+        ),
+      );
+    }
+
     // 先让开右侧竖栏（容器止于竖栏左侧），再按页面 Body 边距内缩，左右因此对称。
     // SafeArea 不处理右侧，避免同一竖栏让两次。
     // Duo 竖栏模式下按钮直接与正文卡片左右对齐；普通手机保留 20 的设计留白。

@@ -1,35 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:iphone_duo/iphone_duo.dart';
 
-import '../../../../../app/theme/app_breakpoints.dart';
-import '../../../../../core/widgets/right_bar_inset_padding.dart';
+import '../../../../app/theme/app_breakpoints.dart';
+import '../../../../core/widgets/right_bar_inset_padding.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../../../app/router/route_names.dart';
-import '../../../../../core/widgets/app_loading.dart';
-import '../../../../../core/widgets/app_error.dart';
-import '../../../../../core/widgets/app_share_sheet.dart';
-import '../providers/service_product_detail_provider.dart';
+import '../../../../app/router/route_names.dart';
+import '../../../../core/widgets/app_loading.dart';
+import '../../../../core/widgets/app_error.dart';
+import '../../../../core/widgets/app_share_sheet.dart';
+import '../providers/product_detail_provider.dart';
 import '../widgets/bottom_action_bar.dart';
 import '../widgets/hero_section.dart';
-import '../../../../../app/theme/app_spacing.dart';
+import '../../../../app/theme/app_spacing.dart';
 import '../widgets/product_info_card.dart';
 import '../widgets/product_visual_card.dart';
-import '../../data/models/service_product_detail_model.dart';
-import '../../../../../core/widgets/side_action_rail.dart';
+import '../../data/models/product_detail_model.dart';
+import '../../../../core/widgets/side_action_rail.dart';
 
-/// 积分商城服务商品详情页
+/// 商品详情页（普通商品与积分商品共用）
 ///
-/// 来自蓝湖设计稿：/points/service/:id
-class ServiceProductDetailPage extends ConsumerWidget {
+/// 来自蓝湖设计稿：/product/:id
+class ProductDetailPage extends ConsumerWidget {
   final String productId;
 
   /// 每月权益进入时携带的用户权益 id（大于 0 表示权益进入，无需支付积分）
   final int? userServiceId;
 
-  const ServiceProductDetailPage({super.key, required this.productId, this.userServiceId});
+  const ProductDetailPage({super.key, required this.productId, this.userServiceId});
 
   bool get _isBenefit => (userServiceId ?? 0) > 0;
 
@@ -47,7 +47,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final productAsync = ref.watch(serviceProductDetailProvider(productId));
+    final productAsync = ref.watch(productDetailProvider(productId));
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -57,7 +57,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
           productAsync.when(
             loading: () => const Center(child: AppLoading()),
             error: (error, stack) => Center(
-              child: AppError(message: _friendlyErrorMessage(error), onRetry: () => ref.invalidate(serviceProductDetailProvider(productId))),
+              child: AppError(message: _friendlyErrorMessage(error), onRetry: () => ref.invalidate(productDetailProvider(productId))),
             ),
             data: (product) => _buildContent(context, ref, product),
           ),
@@ -66,7 +66,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
     );
   }
 
-  Widget _buildContent(BuildContext context, WidgetRef ref, ServiceProductDetail product) {
+  Widget _buildContent(BuildContext context, WidgetRef ref, ProductDetail product) {
     // iPhone Duo 合上时右侧竖状态栏占用的宽度；头图背景仍铺满，内容与按钮让开它
     // 外壳已统一让开时返回 0，避免与外壳缩进叠加
     final rightInset = RightBarInsetPadding.insetOf(context);
@@ -88,7 +88,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
   }
 
   /// 单列：头图与内容同一滚动区域
-  Widget _buildSingle(BuildContext context, WidgetRef ref, ServiceProductDetail product, double rightInset, double available) {
+  Widget _buildSingle(BuildContext context, WidgetRef ref, ProductDetail product, double rightInset, double available) {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     return Stack(
       children: [
@@ -132,7 +132,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
   }
 
   /// 双栏：左栏头图轮播（固定），右栏商品信息与详情（滚动），底部操作栏位于右栏内
-  Widget _buildTwoPane(BuildContext context, WidgetRef ref, ServiceProductDetail product, double available, double rightInset) {
+  Widget _buildTwoPane(BuildContext context, WidgetRef ref, ProductDetail product, double available, double rightInset) {
     final bottomInset = MediaQuery.viewPaddingOf(context).bottom;
     final topInset = MediaQuery.viewPaddingOf(context).top;
     final leftWidth = (available / 2).floorToDouble();
@@ -179,7 +179,7 @@ class ServiceProductDetailPage extends ConsumerWidget {
     );
   }
 
-  Widget _infoSliver(ServiceProductDetail product) {
+  Widget _infoSliver(ProductDetail product) {
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
@@ -207,12 +207,12 @@ class ServiceProductDetailPage extends ConsumerWidget {
     }
   }
 
-  void _share(BuildContext context, ServiceProductDetail product) {
+  void _share(BuildContext context, ProductDetail product) {
     AppShareSheet.showAppPage(
       context: context,
       title: product.title,
       description: product.description,
-      location: RouteNames.serviceProductDetailPath(productId: productId),
+      location: RouteNames.productDetailPath(productId: productId),
       imageUrl: product.mainImageUrl.isEmpty ? null : product.mainImageUrl,
     );
   }

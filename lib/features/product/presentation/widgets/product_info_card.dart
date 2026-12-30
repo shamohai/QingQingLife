@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-import '../../../../../app/theme/app_radius.dart';
-import '../../data/models/service_product_detail_model.dart';
-import '../../../../../app/theme/app_colors.dart';
+import '../../../../app/theme/app_radius.dart';
+import '../../data/models/product_detail_model.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 积分商城服务商品详情 — 积分价格卡片
 ///
 /// 橙色渐变背景，包含标题、标签胶囊、积分价格、库存/销量信息、市场价胶囊。
 /// 通过负 margin 与 HeroSection 形成视觉叠加。
 class ProductInfoCard extends StatelessWidget {
-  final ServiceProductDetail product;
+  final ProductDetail product;
 
   /// 权益进入（有 userServiceId）时，用户无需支付积分，积分价格画删除线
   final bool isBenefit;
@@ -49,47 +49,53 @@ class ProductInfoCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
 
-                  // 积分价格 + 市场价
+                  // 价格 + 市场价：积分商品显示积分，普通商品显示售价
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      SizedBox(
-                        height: 32,
-                        child: Stack(
-                          alignment: Alignment.centerLeft,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.only(right: 36),
-                              child: Text(
-                                '${product.points}',
-                                style: TextStyle(
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                  height: 1.0,
-                                  decoration: isBenefit ? TextDecoration.lineThrough : TextDecoration.none,
-                                  decorationColor: Colors.white,
+                      if (product.isCredit)
+                        SizedBox(
+                          height: 32,
+                          child: Stack(
+                            alignment: Alignment.centerLeft,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(right: 36),
+                                child: Text(
+                                  '${product.points}',
+                                  style: TextStyle(
+                                    fontSize: 32,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                    height: 1.0,
+                                    decoration: isBenefit ? TextDecoration.lineThrough : TextDecoration.none,
+                                    decorationColor: Colors.white,
+                                  ),
                                 ),
                               ),
-                            ),
-                            Positioned(
-                              right: 0,
-                              bottom: 4,
-                              child: Text(
-                                '积分',
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.white,
-                                  height: 1.0,
-                                  decoration: isBenefit ? TextDecoration.lineThrough : TextDecoration.none,
-                                  decorationColor: Colors.white,
+                              Positioned(
+                                right: 0,
+                                bottom: 4,
+                                child: Text(
+                                  '积分',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: Colors.white,
+                                    height: 1.0,
+                                    decoration: isBenefit ? TextDecoration.lineThrough : TextDecoration.none,
+                                    decorationColor: Colors.white,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
+                        )
+                      else
+                        Text(
+                          '¥${product.sellPrice.toStringAsFixed(2)}',
+                          style: const TextStyle(fontSize: 32, fontWeight: FontWeight.w600, color: Colors.white, height: 1.0),
                         ),
-                      ),
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -117,14 +123,15 @@ class ProductInfoCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
 
-                  // 剩余数量 / 已售
+                  // 剩余数量（仅积分商品）/ 已售
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '剩余数量：${product.remainingStock}张',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.white),
-                      ),
+                      if (product.isCredit)
+                        Text(
+                          '剩余数量：${product.remainingStock}张',
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.white),
+                        ),
                       Text(
                         '已售：${_formatSales(product.salesCount)}',
                         style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w400, color: Colors.white),

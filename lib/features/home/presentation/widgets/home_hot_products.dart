@@ -222,7 +222,7 @@ class HotProductsStrip extends StatelessWidget {
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0) const SizedBox(width: AppSpacing.sm),
             GestureDetector(
-              onTap: () => context.push(RouteNames.serviceProductDetail.replaceFirst(':id', '${items[i].productId}')),
+              onTap: () => context.push(RouteNames.productDetail.replaceFirst(':id', '${items[i].productId}')),
               child: HomeCreditProductCard(product: items[i]),
             ),
           ],

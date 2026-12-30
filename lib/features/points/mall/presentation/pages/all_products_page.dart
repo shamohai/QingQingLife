@@ -45,7 +45,7 @@ class _AllProductsPageState extends ConsumerState<AllProductsPage> {
   }
 
   void _onProductTap(BuildContext context, CreditProductItem item) {
-    final route = item.isService ? RouteNames.serviceProductDetail : RouteNames.productDetail;
+    final route = RouteNames.productDetail;
     GoRouter.of(context).push(route.replaceFirst(':id', item.productId.toString()));
   }
 

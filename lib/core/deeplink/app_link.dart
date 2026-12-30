@@ -9,8 +9,8 @@ import '../../app/router/route_names.dart';
 abstract final class AppLink {
   /// 将应用内路由（可包含 query 参数）转换为 Schema 链接。
   ///
-  /// 例如 `/points/service/12?from=share` 会生成
-  /// `qingqinglife://app/points/service/12?from=share`。
+  /// 例如 `/product/12?from=share` 会生成
+  /// `qingqinglife://app/product/12?from=share`。
   ///
   /// 统一使用 `app` 作为 host，避免 `qingqinglife:///...` 空 host 形式在部分
   /// Android 浏览器 / WebView 中无法正确唤起 App。
@@ -91,9 +91,9 @@ abstract final class AppLink {
   /// 从外部接收到的链接中解析应用内路由；无法识别或不允许的链接返回 null。
   ///
   /// 支持以下格式：
-  /// - `qingqinglife://app/points/service/12?from=share`
-  /// - `qingqinglife://points/service/12?from=share`
-  /// - `qingqinglife:///points/service/12?from=share`（兼容旧链接）
+  /// - `qingqinglife://app/product/12?from=share`
+  /// - `qingqinglife://product/12?from=share`
+  /// - `qingqinglife:///product/12?from=share`（兼容旧链接）
   /// - H5 openapp 链接中的 `appurl` 参数
   static String? toAppLocation(Uri link, {bool allowOpenAppWrapper = true}) {
     final unwrapped = allowOpenAppWrapper ? _unwrapOpenAppLink(link) : link;
@@ -110,7 +110,7 @@ abstract final class AppLink {
     final value = location.trim();
     final uri = Uri.tryParse(value);
     if (uri == null || uri.hasScheme || uri.hasAuthority || !uri.path.startsWith('/') || uri.path.startsWith('//')) {
-      throw ArgumentError.value(location, 'location', '必须是应用内绝对路由，例如 /points/service/12');
+      throw ArgumentError.value(location, 'location', '必须是应用内绝对路由，例如 /product/12');
     }
     return uri;
   }

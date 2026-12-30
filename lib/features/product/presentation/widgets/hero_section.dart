@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../../core/widgets/app_image.dart';
-import '../../data/models/service_product_detail_model.dart';
-import '../../../../../app/theme/app_colors.dart';
+import '../../../../core/widgets/app_image.dart';
+import '../../data/models/product_detail_model.dart';
+import '../../../../app/theme/app_colors.dart';
 
 /// 积分商城服务商品详情 — Hero 区域
 ///
 /// 包含真实设计轮播背景图、半透明返回胶囊按钮（使用设计稿 PNG 图标），
 /// 以及底部渐变遮罩过渡。
 class HeroSection extends StatefulWidget {
-  final ServiceProductDetail product;
+  final ProductDetail product;
   final VoidCallback onBack;
   final VoidCallback onShare;
 
@@ -146,7 +146,7 @@ class _HeroSectionState extends State<HeroSection> {
         if (widget.showNavButtons) ...[
           // 2. 返回按钮
           Positioned(
-            top: statusBarHeight + 4,
+            top: statusBarHeight + 8,
             left: 16,
             child: Material(
               color: const Color(0x4D000000),
@@ -164,7 +164,7 @@ class _HeroSectionState extends State<HeroSection> {
 
           // 3. 右上角分享按钮，与返回按钮保持相同的顶部安全区偏移和尺寸；
           Positioned(
-            top: statusBarHeight + 4,
+            top: statusBarHeight + 8,
             right: 16,
             child: Material(
               color: const Color(0x4D000000),
@@ -173,7 +173,7 @@ class _HeroSectionState extends State<HeroSection> {
               child: IconButton(
                 tooltip: '分享',
                 onPressed: widget.onShare,
-                icon: const Icon(Icons.share_outlined, color: Colors.white, size: 18),
+                icon: const Icon(Icons.share_outlined, color: Colors.white, size: 22),
                 constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                 padding: EdgeInsets.zero,
               ),

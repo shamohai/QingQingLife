@@ -3,12 +3,12 @@ import 'package:flutter/services.dart';
 
 import '../../../../../app/theme/app_spacing.dart';
 import '../../../../../core/widgets/app_image.dart';
-import '../../data/models/service_product_detail_model.dart';
+import '../../../../product/data/models/product_detail_model.dart';
 import '../../../../../app/theme/app_colors.dart';
 
 /// 确认订单商品卡片
 class ConfirmOrderProductCard extends StatefulWidget {
-  final ServiceProductDetail product;
+  final ProductDetail product;
   final int quantity;
   final bool isQuantityEditable;
   final bool isQuantityValidating;

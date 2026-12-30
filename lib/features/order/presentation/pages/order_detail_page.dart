@@ -392,7 +392,7 @@ class _ProductRow extends StatelessWidget {
     final targetProductId = item.productId.trim().isNotEmpty ? item.productId.trim() : item.id.trim();
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: targetProductId.isEmpty ? null : () => context.push(RouteNames.serviceProductDetailPath(productId: targetProductId)),
+      onTap: targetProductId.isEmpty ? null : () => context.push(RouteNames.productDetailPath(productId: targetProductId)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

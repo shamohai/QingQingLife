@@ -68,11 +68,8 @@ abstract final class RouteNames {
   static const String serviceRecords = '/service/records';
   static const String serviceBookingSuccess = '/service/booking-success';
   static const String serviceBookingRecordDetail = '/service/booking-record-detail';
-  // 积分商城服务商品详情
-  static const String serviceProductDetail = '/points/service/:id';
-
-  static String serviceProductDetailPath({required String productId, int? userServiceId}) {
-    final path = serviceProductDetail.replaceFirst(':id', Uri.encodeComponent(productId));
+  static String productDetailPath({required String productId, int? userServiceId}) {
+    final path = productDetail.replaceFirst(':id', Uri.encodeComponent(productId));
     if (userServiceId == null || userServiceId <= 0) return path;
     return Uri(path: path, queryParameters: {'userServiceId': '$userServiceId'}).toString();
   }
@@ -169,7 +166,6 @@ abstract final class RouteNames {
     profile,
     productDetail,
     homeProductDetail,
-    serviceProductDetail,
     reservationServiceDetail,
     friendDetail,
     activityDetail,
