@@ -74,6 +74,7 @@ flutter:
     - assets/images/product/
     - assets/images/member/
     - assets/images/service/
+    - assets/images/shop/
     - assets/images/points/
     - assets/images/order/
     - assets/video/open.mp4

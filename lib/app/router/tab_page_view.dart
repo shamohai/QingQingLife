@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
-/// 4 个主 Tab 的 PageView 容器：跟手拖动，相邻 Tab 边拖边露出，松手后吸附。
+/// 主 Tab 的 PageView 容器：跟手拖动，相邻 Tab 边拖边露出，松手后吸附。
 ///
 /// 通过 StatefulShellRoute.navigatorContainerBuilder 接入，每个 child 是一个分支的 Navigator，
 /// 因此各 Tab 的导航栈、滚动位置和页面状态保持不变。

@@ -14,6 +14,7 @@ import 'swipe_back_page.dart';
 import 'tab_page_view.dart';
 
 import '../../features/home/presentation/pages/home_page.dart';
+import '../../features/shop/presentation/pages/shop_page.dart';
 import '../../features/points/mall/presentation/pages/points_mall_page.dart';
 import '../../features/cart/presentation/pages/cart_page.dart';
 import '../../features/member/presentation/pages/profile_page.dart';
@@ -154,6 +155,14 @@ final appRouter = Provider<GoRouter>((ref) {
               GoRoute(
                 path: RouteNames.points,
                 pageBuilder: (c, s) => const NoTransitionPage(child: PointsMallPage()),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: RouteNames.shop,
+                pageBuilder: (c, s) => const NoTransitionPage(child: ShopPage()),
               ),
             ],
           ),
@@ -557,10 +566,11 @@ class MainShell extends StatelessWidget {
   static const _tabAssets = [
     (selected: 'assets/icon/tab_home_selected.png', unselected: 'assets/icon/tab_home_unselected.png'),
     (selected: 'assets/icon/tab_points_selected.png', unselected: 'assets/icon/tab_points_unselected.png'),
+    (selected: 'assets/icon/tab_shop_selected.png', unselected: 'assets/icon/tab_shop_unselected.png'),
     (selected: 'assets/icon/tab_service_selected.png', unselected: 'assets/icon/tab_service_unselected.png'),
     (selected: 'assets/icon/tab_profile_selected.png', unselected: 'assets/icon/tab_profile_unselected.png'),
   ];
-  static const _tabLabels = ['首页', '积分商城', '服务中心', '我的'];
+  static const _tabLabels = ['首页', '积分商城', '特色商城', '服务预约', '我的'];
 
   @override
   Widget build(BuildContext context) {

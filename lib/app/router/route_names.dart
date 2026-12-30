@@ -2,6 +2,7 @@
 abstract final class RouteNames {
   // 主 Tab 路由
   static const String home = '/home';
+  static const String shop = '/shop';
   static const String service = '/service';
   static const String points = '/points';
   static const String profile = '/profile';
@@ -162,6 +163,7 @@ abstract final class RouteNames {
   /// 不能加入，否则外部链接直达时会缺少页面数据。
   static const Set<String> deepLinkRoutes = {
     home,
+    shop,
     points,
     service,
     profile,
