@@ -226,7 +226,7 @@ class _ServiceCouponListPageState extends ConsumerState<ServiceCouponListPage> {
       return;
     }
 
-    if (action == '转增好友') {
+    if (action == '转赠好友') {
       await runServiceCouponTransferFlow(context: context, ref: ref, coupon: coupon);
       return;
     }

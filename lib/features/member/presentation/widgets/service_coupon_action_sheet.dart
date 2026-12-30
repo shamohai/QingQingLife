@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../../../app/theme/app_colors.dart';
 
 /// 服务券点击后的底部操作菜单。
@@ -12,7 +13,7 @@ class ServiceCouponActionSheet extends StatelessWidget {
 
   const ServiceCouponActionSheet({super.key, required this.couponName, required this.canDeliver, required this.canTransfer, this.actionLabels});
 
-  List<String> get actions => actionLabels ?? ['到店使用', if (canDeliver) '快递到家', if (canTransfer) '转增好友'];
+  List<String> get actions => actionLabels ?? ['到店使用', if (canDeliver) '快递到家', if (canTransfer) '转赠好友'];
 
   @override
   Widget build(BuildContext context) {

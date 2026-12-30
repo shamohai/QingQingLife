@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/providers/repository_providers.dart';
 import '../../data/models/service_coupon_model.dart';
 import 'service_coupon_list_provider.dart';
+import 'user_profile_provider.dart';
 
 class ServiceCouponTransferResult {
   final bool success;
@@ -33,6 +34,8 @@ class ServiceCouponTransferController {
 
     final shareGroup = response.data?.shareGroup.trim() ?? '';
     await ref.read(serviceCouponListProvider.notifier).load();
+    // 「我的」页面的卡券数量独立存放在 userProfileProvider 中，转赠后需同步刷新
+    await ref.read(userProfileProvider.notifier).refreshCouponCount();
     return ServiceCouponTransferResult(success: true, message: '转赠成功', shareGroup: shareGroup);
   }
 

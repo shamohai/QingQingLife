@@ -248,7 +248,7 @@ class _IntegratedCouponListPageState extends ConsumerState<IntegratedCouponListP
       return;
     }
 
-    if (action == '转增好友') {
+    if (action == '转赠好友') {
       final result = await runServiceCouponTransferFlow(context: context, ref: ref, coupon: serviceCoupon);
       if (result?.success == true && mounted) await ref.read(integratedCouponListProvider.notifier).load();
       return;
