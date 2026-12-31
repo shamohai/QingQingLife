@@ -223,6 +223,12 @@ class ProductDetail {
   /// 商品类型（API: producttype）
   final CreditProductType productType;
 
+  /// 商品类型原始值（API: producttype）；缺失或非数字时为 null
+  final int? productTypeValue;
+
+  /// 是否为畅销产品：producttype 明确等于 0（Ordinary）才为 true，缺失或未知值一律为 false
+  bool get isOrdinary => productTypeValue == CreditProductType.ordinary.value;
+
   /// 百礼汇产品类型（API: baiLiHuiType）
   final BaiLiHuiProductType? baiLiHuiType;
 
@@ -286,6 +292,7 @@ class ProductDetail {
     this.saleUnit,
     this.creditCount = 0,
     this.productType = CreditProductType.ordinary,
+    this.productTypeValue,
     this.baiLiHuiType,
     this.fuluType,
     this.templateType,
@@ -334,6 +341,7 @@ class ProductDetail {
       saleUnit: json['saleunit'] as String?,
       creditCount: asInt(json['creditcount']),
       productType: CreditProductType.fromJson(json['producttype']),
+      productTypeValue: (json['producttype'] as num?)?.toInt(),
       baiLiHuiType: json['baiLiHuiType'] == null ? null : BaiLiHuiProductType.fromJson(json['baiLiHuiType']),
       fuluType: (json['fulutype'] as num?)?.toInt(),
       templateType: (json['templatetype'] as num?)?.toInt(),

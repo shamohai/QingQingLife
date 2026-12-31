@@ -9,6 +9,7 @@ import '../../../../../app/router/route_names.dart';
 import '../../../../home/presentation/providers/home_monthly_benefit_state_providers.dart';
 import '../../../../home/presentation/providers/home_static_data_provider.dart';
 import '../../../../member/domain/repositories/member_repository.dart';
+import '../../../../member/presentation/providers/member_level_provider.dart';
 import '../../../../member/presentation/widgets/address_select_sheet.dart';
 import '../../data/models/points_payment_success_data.dart';
 import '../../data/models/pre_credit_order_info_model.dart';
@@ -200,6 +201,8 @@ class ConfirmOrderPage extends ConsumerWidget {
         ref
           ..invalidate(homeStaticDataProvider)
           ..invalidate(homeActiveUserServiceIdProvider);
+        // 会员详情页的每月权益同样依赖服务端领取/核销状态，需要重新拉取 getrankdetail
+        ref.read(memberLevelProvider.notifier).load();
       }
       context.push(
         RouteNames.paymentResult,

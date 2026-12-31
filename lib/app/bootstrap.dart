@@ -7,6 +7,7 @@ import 'package:fluwx/fluwx.dart' as fluwx;
 import 'config/app_config.dart';
 import 'app.dart';
 import '../core/analytics/umeng_analytics.dart';
+import '../core/network/retry_policy.dart';
 import '../core/update/services/startup_video_update_service_stub.dart' if (dart.library.io) '../core/update/services/startup_video_update_service.dart';
 
 /// 应用启动前的引导初始化过程
@@ -44,8 +45,9 @@ Future<void> bootstrap() async {
   // Web 平台通过条件导入的 stub 实现，checkAndDownloadUpdate 直接返回 false。
   unawaited(StartupVideoUpdateService().checkAndDownloadUpdate());
 
-  // 使用 Riverpod 的 ProviderScope 包裹根 Widget，开启状态管理
-  runApp(const ProviderScope(child: App()));
+  // 使用 Riverpod 的 ProviderScope 包裹根 Widget，开启状态管理。
+  // 自动重试策略由网络层统一定义（仅网络连接异常重试，业务失败不重试），见 core/network/retry_policy.dart。
+  runApp(ProviderScope(retry: apiRetryPolicy, child: const App()));
 }
 
 // 异步注册微信 SDK，不阻塞启动流程

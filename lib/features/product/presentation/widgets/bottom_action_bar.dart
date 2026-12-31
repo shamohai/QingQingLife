@@ -33,7 +33,7 @@ class BottomActionBar extends ConsumerWidget {
     if (!product.isCredit) {
       return RightBarInsetPadding(
         child: PurchaseBar(
-          showCart: product.productType == CreditProductType.ordinary,
+          showCart: product.isOrdinary,
           onHome: () => context.go(RouteNames.home),
           onService: () => AppToast.show(context, '当前为本地预览，联系客服功能待接入'),
           onCart: () => context.push(RouteNames.cart),
