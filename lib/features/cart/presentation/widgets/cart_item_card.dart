@@ -40,13 +40,14 @@ class CartItemCard extends StatelessWidget {
                   children: [
                     _ProductTitle(item: item, compact: compact),
                     const SizedBox(height: 5),
-                    Row(
-                      children: [
-                        _OutlineTag(label: item.volumeLabel),
-                        const SizedBox(width: 8),
-                        _OutlineTag(label: item.flavorLabel),
-                      ],
-                    ),
+                    if (item.volumeLabel.isNotEmpty || item.flavorLabel.isNotEmpty)
+                      Row(
+                        children: [
+                          if (item.volumeLabel.isNotEmpty) _OutlineTag(label: item.volumeLabel),
+                          if (item.volumeLabel.isNotEmpty && item.flavorLabel.isNotEmpty) const SizedBox(width: 8),
+                          if (item.flavorLabel.isNotEmpty) _OutlineTag(label: item.flavorLabel),
+                        ],
+                      ),
                     const Spacer(),
                     Row(
                       children: [

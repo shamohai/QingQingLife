@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/theme/app_colors.dart';
+import '../../../../core/widgets/app_page_header.dart';
 import '../../../../core/widgets/duo_bar_inset.dart';
 import 'cart_design_tokens.dart';
 
@@ -34,36 +36,21 @@ class CartPageHeader extends StatelessWidget {
           bottom: false,
           child: Column(
             children: [
-              SizedBox(
-                height: 52,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  child: Row(
-                    children: [
-                      IconButton(
-                        onPressed: onBack,
-                        tooltip: '返回',
-                        icon: const Icon(Icons.arrow_back_ios_new, size: 22, color: Color(0xFF111111)),
-                        padding: EdgeInsets.zero,
-                        constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-                      ),
-                      const Text(
-                        '购物车',
-                        style: TextStyle(color: Color(0xFF111111), fontSize: 18, height: 1, fontWeight: FontWeight.w600),
-                      ),
-                      const Spacer(),
-                      if (hasItems)
-                        TextButton(
-                          onPressed: onManageTap,
-                          style: TextButton.styleFrom(
-                            foregroundColor: CartDesignTokens.primary,
-                            padding: const EdgeInsets.symmetric(horizontal: 8),
-                            minimumSize: const Size(48, 40),
+              Padding(
+                padding: const EdgeInsets.only(top: 8, right: 15),
+                child: AppPageHeader(
+                  title: '购物车',
+                  onBack: onBack,
+                  titleStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.onSurface),
+                  right: hasItems
+                      ? GestureDetector(
+                          onTap: onManageTap,
+                          child: Text(
+                            isManaging ? '完成' : '管理',
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w400, color: AppColors.onSurface),
                           ),
-                          child: Text(isManaging ? '完成' : '管理', style: const TextStyle(fontSize: 16, height: 1, fontWeight: FontWeight.w600)),
-                        ),
-                    ],
-                  ),
+                        )
+                      : null,
                 ),
               ),
               Material(

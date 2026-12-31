@@ -31,7 +31,7 @@ class CartPage extends ConsumerWidget {
           : RightBarInsetPadding(
               child: CartBottomBar(
                 state: state,
-                onToggleAll: controller.toggleAll,
+                onToggleAll: (selected) => _run(context, controller.toggleAll(selected)),
                 onPrimaryAction: () => state.isManaging ? _confirmDelete(context, ref) : _showCheckoutSummary(context, state),
                 onClearAll: () => _confirmClearAll(context, ref),
               ),
@@ -52,16 +52,22 @@ class CartPage extends ConsumerWidget {
               slivers: [
                 const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
                 SliverToBoxAdapter(
-                  child: state.items.isEmpty
+                  child: state.isLoading
+                      ? const _LoadingCartPanel()
+                      : state.hasError
+                      ? _ErrorCartPanel(message: state.errorMessage, onRetry: controller.load)
+                      : state.items.isEmpty
                       ? const _EmptyCartPanel()
                       : _CartItemsPanel(
                           items: state.items,
                           isManaging: state.isManaging,
-                          onToggle: controller.toggleItem,
-                          onQuantityChanged: controller.updateQuantity,
-                          onSwipeDelete: (id) => _swipeDelete(ref, id),
+                          onToggle: (id) => _run(context, controller.toggleItem(id)),
+                          onQuantityChanged: (id, quantity) => _run(context, controller.updateQuantity(id, quantity)),
+                          onSwipeDelete: (id) => _swipeDelete(context, ref, id),
                         ),
                 ),
+                if (state.invalidItems.isNotEmpty)
+                  SliverToBoxAdapter(child: _InvalidItemsPanel(items: state.invalidItems)),
                 const SliverToBoxAdapter(child: _RecommendationHeading()),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, 0, AppSpacing.compactPageMargin, AppSpacing.xl),
@@ -80,7 +86,7 @@ class CartPage extends ConsumerWidget {
                           return CartRecommendationCard(
                             product: product,
                             onAdd: () {
-                              controller.addRecommendation(product);
+                              _run(context, controller.addRecommendation(product));
                               AppToast.show(context, '已加入购物车', duration: Duration(milliseconds: 900));
                             },
                           );
@@ -150,22 +156,33 @@ class CartPage extends ConsumerWidget {
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref) async {
     final confirmed = await _showDeleteConfirmation(context, '你确定要删除勾选商品吗？');
 
-    if (confirmed == true) {
-      ref.read(cartPageProvider.notifier).deleteSelected();
+    if (confirmed == true && context.mounted) {
+      await _run(context, ref.read(cartPageProvider.notifier).deleteSelected());
     }
   }
 
   Future<void> _confirmClearAll(BuildContext context, WidgetRef ref) async {
     final confirmed = await _showDeleteConfirmation(context, '确定要清空购物车吗？');
 
-    if (confirmed == true) {
-      ref.read(cartPageProvider.notifier).clearAll();
+    if (confirmed == true && context.mounted) {
+      await _run(context, ref.read(cartPageProvider.notifier).clearAll());
     }
   }
 
-  Future<bool> _swipeDelete(WidgetRef ref, String id) async {
-    ref.read(cartPageProvider.notifier).deleteItem(id);
-    return true;
+  Future<bool> _swipeDelete(BuildContext context, WidgetRef ref, String id) async {
+    final error = await ref.read(cartPageProvider.notifier).deleteItem(id);
+    if (error != null && error.isNotEmpty && context.mounted) {
+      AppToast.error(context, error);
+    }
+    return error == null;
+  }
+
+  /// 执行购物车操作，失败时提示用户。
+  Future<void> _run(BuildContext context, Future<String?> action) async {
+    final error = await action;
+    if (error != null && error.isNotEmpty && context.mounted) {
+      AppToast.error(context, error);
+    }
   }
 
   Future<bool?> _showDeleteConfirmation(BuildContext context, String message) {
@@ -298,6 +315,44 @@ class _SwipeDeleteBackground extends StatelessWidget {
   }
 }
 
+class _LoadingCartPanel extends StatelessWidget {
+  const _LoadingCartPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 220,
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(CartDesignTokens.panelRadius)),
+      child: const Center(child: CircularProgressIndicator()),
+    );
+  }
+}
+
+class _ErrorCartPanel extends StatelessWidget {
+  const _ErrorCartPanel({required this.message, required this.onRetry});
+
+  final String message;
+  final Future<void> Function() onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 220,
+      margin: const EdgeInsets.symmetric(horizontal: AppSpacing.compactPageMargin),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(CartDesignTokens.panelRadius)),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(message, style: const TextStyle(color: Color(0xFF555555), fontSize: 14)),
+          const SizedBox(height: AppSpacing.md),
+          TextButton(onPressed: onRetry, child: const Text('重新加载')),
+        ],
+      ),
+    );
+  }
+}
+
 class _EmptyCartPanel extends StatelessWidget {
   const _EmptyCartPanel();
 
@@ -318,6 +373,38 @@ class _EmptyCartPanel extends StatelessWidget {
           ),
           SizedBox(height: AppSpacing.xs),
           Text('看看下面为你推荐的商品吧', style: TextStyle(color: CartDesignTokens.muted, fontSize: 12)),
+        ],
+      ),
+    );
+  }
+}
+
+class _InvalidItemsPanel extends StatelessWidget {
+  const _InvalidItemsPanel({required this.items});
+
+  final List<CartDisplayItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(AppSpacing.compactPageMargin, AppSpacing.md, AppSpacing.compactPageMargin, 0),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(CartDesignTokens.panelRadius)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('失效商品（${items.length}）', style: const TextStyle(color: Color(0xFF555555), fontSize: 14, fontWeight: FontWeight.w500)),
+          const SizedBox(height: AppSpacing.sm),
+          for (final item in items)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+              child: Text(
+                '${item.name}  ×${item.quantity}',
+                style: const TextStyle(color: CartDesignTokens.muted, fontSize: 13),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
         ],
       ),
     );
