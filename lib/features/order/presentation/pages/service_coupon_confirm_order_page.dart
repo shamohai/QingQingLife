@@ -453,14 +453,14 @@ class _ServiceCouponOrderBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(20, 12, 12, MediaQuery.paddingOf(context).bottom + 12),
+      padding: EdgeInsets.fromLTRB(20, 8, 12, MediaQuery.paddingOf(context).bottom + 8),
       decoration: const BoxDecoration(
         color: Colors.white,
         boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
       ),
       child: SizedBox(
         width: double.infinity,
-        height: 47,
+        height: 40,
         child: DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(

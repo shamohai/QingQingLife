@@ -355,7 +355,7 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
         bottom: MediaQuery.viewInsetsOf(context).bottom == 0,
         child: Container(
           color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(30, AppSpacing.md, 30, AppSpacing.lg),
+          padding: const EdgeInsets.fromLTRB(30, 8, 30, 8),
           child: Align(
             alignment: Alignment.center,
             heightFactor: 1,
@@ -363,7 +363,7 @@ class _ServiceActivityBookingFormPageState extends ConsumerState<ServiceActivity
               onTap: (_isSubmitting || _isAlreadyReserved) ? null : _handleSubmit,
               child: Container(
                 width: double.infinity,
-                height: 51,
+                height: 40,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppRadius.round),
                   gradient: _isAlreadyReserved

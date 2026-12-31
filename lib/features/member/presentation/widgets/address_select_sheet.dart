@@ -53,7 +53,7 @@ class _AddressSelectSheetState extends ConsumerState<AddressSelectSheet> {
   static const double _bodyPlaceholderHeight = 160;
   static const double _cardGap = AppSpacing.compactItemGap;
   static const double _listBottomPadding = 14;
-  static const double _bottomBarHeight = 80;
+  static const double _bottomBarHeight = 56;
 
   String? _selectedId;
 
@@ -146,14 +146,14 @@ class _AddressSelectSheetState extends ConsumerState<AddressSelectSheet> {
           ),
           Container(
             height: _bottomBarHeight,
-            padding: const EdgeInsets.fromLTRB(30, 15, 30, 14),
+            padding: const EdgeInsets.fromLTRB(30, 8, 30, 8),
             decoration: const BoxDecoration(
               color: Colors.white,
               boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
             ),
             child: SizedBox(
               width: double.infinity,
-              height: 51,
+              height: 40,
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(

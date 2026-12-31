@@ -374,9 +374,9 @@ class _ServiceFriendBookingFormPageState extends ConsumerState<ServiceFriendBook
         top: false,
         child: Container(
           color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(30, 15, 30, 16),
+          padding: const EdgeInsets.fromLTRB(30, 8, 30, 8),
           child: SizedBox(
-            height: 51,
+            height: 40,
             child: ElevatedButton(
               onPressed: (_submitting || _isAlreadyReserved) ? null : _handleSubmit,
               style: ElevatedButton.styleFrom(

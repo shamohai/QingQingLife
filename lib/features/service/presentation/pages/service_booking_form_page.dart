@@ -573,7 +573,7 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
         bottom: MediaQuery.viewInsetsOf(context).bottom == 0,
         child: Container(
           color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(30, AppSpacing.md, 30, AppSpacing.lg),
+          padding: const EdgeInsets.fromLTRB(30, 8, 30, 8),
           // 键盘弹出时底栏约束会变高，GestureDetector 默认撑满导致按钮被拉伸；用高度因子锁住内容高度
           child: Align(
             alignment: Alignment.center,
@@ -582,7 +582,7 @@ class _ServiceBookingFormPageState extends ConsumerState<ServiceBookingFormPage>
               onTap: (_isSubmitting || _isAlreadyReserved) ? null : _handleSubmit,
               child: Container(
                 width: double.infinity,
-                height: 51,
+                height: 40,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(AppRadius.round),
                   gradient: _isAlreadyReserved

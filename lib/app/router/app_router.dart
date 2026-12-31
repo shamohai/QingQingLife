@@ -584,7 +584,7 @@ class MainShell extends StatelessWidget {
           ),
       ],
       bottomStyle: NavigationBarThemeData(
-        height: 54,
+        height: 56,
         backgroundColor: Colors.white,
         indicatorColor: Colors.transparent,
         labelPadding: EdgeInsets.zero,

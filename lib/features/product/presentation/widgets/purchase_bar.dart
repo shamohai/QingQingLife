@@ -32,7 +32,7 @@ class PurchaseBar extends StatelessWidget {
     child: SafeArea(
       top: false,
       child: SizedBox(
-        height: 54,
+        height: 56,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
           child: Row(
@@ -118,7 +118,7 @@ class _Cta extends StatelessWidget {
     child: InkWell(
       onTap: onTap,
       child: SizedBox(
-        height: 38,
+        height: 40,
         child: LayoutBuilder(
           builder: (context, constraints) => Center(
             child: Text(

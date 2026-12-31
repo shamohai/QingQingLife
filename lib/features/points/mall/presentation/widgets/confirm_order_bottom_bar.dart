@@ -42,7 +42,7 @@ class ConfirmOrderBottomBar extends ConsumerWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: sidePadding, vertical: 12),
+          padding: EdgeInsets.symmetric(horizontal: sidePadding, vertical: 8),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -112,7 +112,7 @@ class ConfirmOrderBottomBar extends ConsumerWidget {
                   opacity: isClickable ? 1.0 : 0.5,
                   child: Container(
                     width: 156,
-                    height: 47,
+                    height: 40,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(999),
                       gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [AppColors.serviceCtaGradStart, AppColors.primary]),

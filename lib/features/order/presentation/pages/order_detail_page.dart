@@ -136,7 +136,7 @@ class _BottomActionBar extends StatelessWidget {
                   onTap: onCancel,
                   child: Container(
                     constraints: const BoxConstraints(minWidth: 96),
-                    height: 44,
+                    height: 40,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     alignment: Alignment.center,
                     decoration: const BoxDecoration(color: AppColors.servicePageBackground, borderRadius: BorderRadius.all(Radius.circular(999))),

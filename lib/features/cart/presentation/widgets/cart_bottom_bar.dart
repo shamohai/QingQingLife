@@ -36,7 +36,7 @@ class CartBottomBar extends StatelessWidget {
               final double sidePadding = AppBreakpoints.hasRightSidebar(context) ? 0 : 14;
 
               return SizedBox(
-                height: 80,
+                height: 56,
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: sidePadding),
                   child: Row(
@@ -119,7 +119,7 @@ class _ManagementActions extends StatelessWidget {
             style: OutlinedButton.styleFrom(
               foregroundColor: deleteEnabled ? CartDesignTokens.primary : CartDesignTokens.muted,
               side: BorderSide(color: deleteEnabled ? CartDesignTokens.primary : CartDesignTokens.faint),
-              minimumSize: Size(buttonWidth, 47),
+              minimumSize: Size(buttonWidth, 40),
               padding: const EdgeInsets.symmetric(horizontal: 12),
               shape: const StadiumBorder(),
             ),
@@ -157,7 +157,7 @@ class _SettlementAction extends StatelessWidget {
               borderRadius: BorderRadius.circular(100),
               child: Ink(
                 width: buttonWidth,
-                height: 47,
+                height: 40,
                 decoration: BoxDecoration(
                   gradient: enabled
                       ? const LinearGradient(colors: [CartDesignTokens.primary, CartDesignTokens.primaryEnd])

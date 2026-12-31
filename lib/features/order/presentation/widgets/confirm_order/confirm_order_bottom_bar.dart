@@ -16,8 +16,8 @@ class MallConfirmOrderBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final amount = formatConfirmOrderMoney(state.payableCents).substring(1).split('.');
     return Container(
-      height: 80 + MediaQuery.paddingOf(context).bottom,
-      padding: EdgeInsets.fromLTRB(20, 13, 12, MediaQuery.paddingOf(context).bottom + 13),
+      height: 56 + MediaQuery.paddingOf(context).bottom,
+      padding: EdgeInsets.fromLTRB(20, 0, 12, MediaQuery.paddingOf(context).bottom),
       decoration: const BoxDecoration(
         color: Colors.white,
         boxShadow: [BoxShadow(color: Color(0x1A000000), blurRadius: 4, offset: Offset(0, -2))],
@@ -56,7 +56,7 @@ class MallConfirmOrderBottomBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 4),
                 Text('共减免${Money.formatCentsWhole(state.couponDiscountCents, currency: '')}元', style: const TextStyle(fontSize: 12, color: AppColors.serviceButtonRed)),
               ],
             ),
@@ -64,7 +64,7 @@ class MallConfirmOrderBottomBar extends StatelessWidget {
           const SizedBox(width: 20),
           SizedBox(
             width: 156,
-            height: 47,
+            height: 40,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 gradient: const LinearGradient(colors: [AppColors.serviceTabActive, AppColors.serviceCtaGradStart]),

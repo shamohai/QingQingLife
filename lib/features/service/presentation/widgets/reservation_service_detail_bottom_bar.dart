@@ -43,9 +43,9 @@ class ReservationServiceDetailBottomBar extends ConsumerWidget {
             top: false,
             bottom: true,
             child: Padding(
-              padding: EdgeInsets.fromLTRB(sidePadding, 14, sidePadding, 14),
+              padding: EdgeInsets.fromLTRB(sidePadding, 8, sidePadding, 8),
               child: SizedBox(
-                height: 51,
+                height: 40,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: hasReserved ? null : () => _handleBookTap(context, ref),

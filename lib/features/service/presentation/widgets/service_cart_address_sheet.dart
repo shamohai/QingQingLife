@@ -25,7 +25,7 @@ class ServiceCartAddressSheet extends ConsumerWidget {
   static const double _bodyPlaceholderHeight = 160;
   static const double _cardHeight = 98;
   static const double _cardGap = AppSpacing.compactItemGap;
-  static const double _bottomBarHeight = AppSpacing.md + 51 + AppSpacing.md;
+  static const double _bottomBarHeight = 56;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -86,10 +86,10 @@ class ServiceCartAddressSheet extends ConsumerWidget {
               ),
               // 创建新地址按钮
               Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.md, AppSpacing.lg, AppSpacing.md),
+                padding: const EdgeInsets.fromLTRB(AppSpacing.lg, 8, AppSpacing.lg, 8),
                 child: SizedBox(
                   width: double.infinity,
-                  height: 51,
+                  height: 40,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.transparent,
