@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../app/theme/app_colors.dart';
@@ -7,7 +6,7 @@ import '../../../../core/widgets/app_image.dart';
 
 const _blue = AppColors.serviceTabActive;
 
-TextStyle _t(double size, {Color color = Colors.black, FontWeight weight = FontWeight.w400, double height = 1.4}) =>
+TextStyle _t(double size, {Color color = Colors.black, FontWeight weight = FontWeight.w400, double height = 1.2}) =>
     AppTextStyles.bodyMedium.copyWith(fontSize: size, color: color, fontWeight: weight, height: height);
 
 class PurchaseBar extends StatelessWidget {
@@ -15,7 +14,15 @@ class PurchaseBar extends StatelessWidget {
 
   /// 是否显示购物车入口与“加入购物车”按钮（仅畅销产品）
   final bool showCart;
-  const PurchaseBar({super.key, required this.onHome, required this.onService, required this.onCart, required this.onAdd, required this.onBuy, this.showCart = true});
+  const PurchaseBar({
+    super.key,
+    required this.onHome,
+    required this.onService,
+    required this.onCart,
+    required this.onAdd,
+    required this.onBuy,
+    this.showCart = true,
+  });
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: const BoxDecoration(
@@ -24,38 +31,49 @@ class PurchaseBar extends StatelessWidget {
     ),
     child: SafeArea(
       top: false,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16.5),
-        child: Row(
-          children: [
-            _Nav(label: '首页', icon: const Icon(CupertinoIcons.house, size: 24), onTap: onHome),
-            _Nav(label: '客服', icon: const Icon(CupertinoIcons.headphones, size: 24), onTap: onService),
-            if (showCart)
+      child: SizedBox(
+        height: 54,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+          child: Row(
+            children: [
               _Nav(
-                label: '购物车',
-                icon: const AppNetworkImage(url: 'assets/images/product/detail-cart.png', width: 25, height: 24),
-                onTap: onCart,
+                label: '首页',
+                icon: const AppNetworkImage(url: 'assets/images/product/home.png', width: 22, height: 22),
+                onTap: onHome,
               ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(100),
-                child: Row(
-                  children: [
-                    if (showCart)
+              _Nav(
+                label: '客服',
+                icon: const AppNetworkImage(url: 'assets/images/product/customer.png', width: 22, height: 22),
+                onTap: onService,
+              ),
+              if (showCart)
+                _Nav(
+                  label: '购物车',
+                  icon: const AppNetworkImage(url: 'assets/images/product/cart.png', width: 22, height: 22),
+                  onTap: onCart,
+                ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(100),
+                  child: Row(
+                    children: [
+                      if (showCart)
+                        Expanded(
+                          flex: 130,
+                          child: _Cta(label: '加入购物车', color: _blue, onTap: onAdd),
+                        ),
                       Expanded(
-                        flex: 130,
-                        child: _Cta(label: '加入购物车', color: _blue, onTap: onAdd),
+                        flex: 112,
+                        child: _Cta(label: '立即购买', color: _blue, onTap: onBuy),
                       ),
-                    Expanded(
-                      flex: 112,
-                      child: _Cta(label: '立即购买', color: _blue, onTap: onBuy),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
@@ -69,15 +87,20 @@ class _Nav extends StatelessWidget {
   const _Nav({required this.label, required this.icon, required this.onTap});
   @override
   Widget build(BuildContext c) => SizedBox(
-    width: 44,
+    width: 42,
     child: InkWell(
       onTap: onTap,
+      borderRadius: BorderRadius.circular(4),
       child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         mainAxisSize: MainAxisSize.min,
         children: [
           icon,
-          const SizedBox(height: 8),
-          Text(label, style: _t(14, weight: FontWeight.w500)),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: _t(12, color: const Color(0xFF656565), weight: FontWeight.w400, height: 1.1),
+          ),
         ],
       ),
     ),
@@ -95,18 +118,18 @@ class _Cta extends StatelessWidget {
     child: InkWell(
       onTap: onTap,
       child: SizedBox(
-        height: 47,
+        height: 38,
         child: LayoutBuilder(
           builder: (context, constraints) => Center(
             child: Text(
               label,
               maxLines: 1,
               style: _t(
-                constraints.maxWidth < 90
-                    ? 14
+                constraints.maxWidth < 85
+                    ? 13
                     : constraints.maxWidth < 105
-                    ? 16
-                    : 18,
+                    ? 14
+                    : 15,
                 color: label == '立即购买' ? Colors.white : color,
                 weight: FontWeight.w500,
               ),
